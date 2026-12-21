@@ -1,6 +1,6 @@
 {
   "name": "Royal Chess",
-  "description": "Royal Chess in Bangla with AI modes, online matchmaking, friends challenges, puzzles, daily rewards, missions, and cosmetic collection.",
+  "description": "Royal Chess with AI modes, local 2-player versus, friends challenge, tactical puzzles, daily rewards, missions, and coin-only collection.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

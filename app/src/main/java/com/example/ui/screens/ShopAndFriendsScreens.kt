@@ -76,11 +76,11 @@ import com.example.ui.theme.RoyalGoldBright
 import com.example.viewmodel.RoyalChessViewModel
 
 private enum class ShopCategory(val labelBn: String) {
-    AVATARS("অ্যাভাটার"),
-    FRAMES("ফ্রেম"),
-    BOARDS("বোর্ড"),
-    PIECES("গুটি"),
-    BOOSTS("হিন্ট/আনডু")
+    AVATARS("Avatars"),
+    FRAMES("Frames"),
+    BOARDS("Boards"),
+    PIECES("Pieces"),
+    BOOSTS("Hints/Undo")
 }
 
 @Composable
@@ -95,12 +95,12 @@ fun ShopTabContent(
         // Header
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
             Text(
-                text = "রয়্যাল শপ",
+                text = "Royal Shop",
                 style = MaterialTheme.typography.headlineMedium,
                 color = RoyalGoldBright
             )
             Text(
-                text = "শুধুমাত্র কয়েন দিয়ে অ্যাভাটার, ফ্রেম, বোর্ড, গুটি ও হিন্ট/আনডু কিনুন",
+                text = "Spend Coins only to unlock Avatars, Frames, Boards, Pieces & Hints/Undos",
                 style = MaterialTheme.typography.bodySmall,
                 color = ParchmentMuted
             )
@@ -146,7 +146,7 @@ fun ShopTabContent(
                     val equipped = state.selectedAvatarId == item.id
                     ShopRowCard(
                         title = item.nameBn,
-                        subtitle = if (owned) "সংগ্রহে আছে" else "নতুন প্রোফাইল অ্যাভাটার",
+                        subtitle = if (owned) "Owned" else "New profile avatar",
                         priceCoins = item.priceCoins,
                         owned = owned,
                         equipped = equipped,
@@ -166,7 +166,7 @@ fun ShopTabContent(
                     val equipped = state.selectedFrameId == item.id
                     ShopRowCard(
                         title = item.nameBn,
-                        subtitle = if (owned) "সংগ্রহে আছে" else "অ্যাভাটারের চারপাশের রাজকীয় ফ্রেম",
+                        subtitle = if (owned) "Owned" else "Royal decorative avatar frame",
                         priceCoins = item.priceCoins,
                         owned = owned,
                         equipped = equipped,
@@ -186,7 +186,7 @@ fun ShopTabContent(
                     val equipped = state.selectedBoardId == item.id
                     ShopRowCard(
                         title = item.nameBn,
-                        subtitle = if (owned) "সংগ্রহে আছে" else "৮×৮ চেস বোর্ড থিম",
+                        subtitle = if (owned) "Owned" else "8×8 chess board theme",
                         priceCoins = item.priceCoins,
                         owned = owned,
                         equipped = equipped,
@@ -206,7 +206,7 @@ fun ShopTabContent(
                     val equipped = state.selectedPieceSetId == item.id
                     ShopRowCard(
                         title = item.nameBn,
-                        subtitle = if (owned) "সংগ্রহে আছে" else "কাস্টম গুটির ডিজাইন সেট",
+                        subtitle = if (owned) "Owned" else "Custom chess piece set",
                         priceCoins = item.priceCoins,
                         owned = owned,
                         equipped = equipped,
@@ -232,8 +232,8 @@ fun ShopTabContent(
                 ShopCategory.BOOSTS -> {
                     item {
                         ShopRowCard(
-                            title = "+${GameCatalog.HINT_PACK_QTY} হিন্ট প্যাক",
-                            subtitle = "বর্তমান হিন্ট: ${state.hintsCount} টি • সেরা চাল হাইলাইট করে",
+                            title = "+${GameCatalog.HINT_PACK_QTY} Hint Pack",
+                            subtitle = "Owned: ${state.hintsCount} • Highlights the best move",
                             priceCoins = GameCatalog.HINT_PACK_PRICE,
                             owned = false,
                             equipped = false,
@@ -247,15 +247,15 @@ fun ShopTabContent(
                                         .clip(RoundedCornerShape(12.dp))
                                         .background(Color(0x33D9AE57))
                                 ) {
-                                    Icon(Icons.Rounded.AutoAwesome, "হিন্ট", tint = RoyalGoldBright)
+                                    Icon(Icons.Rounded.AutoAwesome, "Hint", tint = RoyalGoldBright)
                                 }
                             }
                         )
                     }
                     item {
                         ShopRowCard(
-                            title = "+${GameCatalog.UNDO_PACK_QTY} আনডু প্যাক",
-                            subtitle = "বর্তমান আনডু: ${state.undosCount} টি • ভুল চাল পেছনে নিন",
+                            title = "+${GameCatalog.UNDO_PACK_QTY} Undo Pack",
+                            subtitle = "Owned: ${state.undosCount} • Take back a mistake",
                             priceCoins = GameCatalog.UNDO_PACK_PRICE,
                             owned = false,
                             equipped = false,
@@ -269,7 +269,7 @@ fun ShopTabContent(
                                         .clip(RoundedCornerShape(12.dp))
                                         .background(Color(0x332D9D78))
                                 ) {
-                                    Icon(Icons.Rounded.Replay, "আনডু", tint = RoyalEmerald)
+                                    Icon(Icons.Rounded.Replay, "Undo", tint = RoyalEmerald)
                                 }
                             }
                         )
@@ -349,9 +349,9 @@ private fun ShopRowCard(
                         .border(1.dp, RoyalEmerald, RoundedCornerShape(50))
                         .padding(horizontal = 12.dp, vertical = 7.dp)
                 ) {
-                    Icon(Icons.Rounded.Check, "সেট", tint = RoyalEmerald, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Check, "Equipped", tint = RoyalEmerald, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("চালু", style = MaterialTheme.typography.labelMedium, color = RoyalEmerald)
+                    Text("Equipped", style = MaterialTheme.typography.labelMedium, color = RoyalEmerald)
                 }
             }
             owned -> {
@@ -363,7 +363,7 @@ private fun ShopRowCard(
                         .clickable(onClick = onAction)
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
-                    Text("ব্যবহার", style = MaterialTheme.typography.labelMedium, color = RoyalGoldBright)
+                    Text("Equip", style = MaterialTheme.typography.labelMedium, color = RoyalGoldBright)
                 }
             }
             else -> {
@@ -377,7 +377,7 @@ private fun ShopRowCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.MonetizationOn,
-                        contentDescription = "কয়েন",
+                        contentDescription = "Coins",
                         tint = if (canAfford) Color(0xFF1D1506) else ParchmentMuted,
                         modifier = Modifier.size(16.dp)
                     )
@@ -412,12 +412,12 @@ fun FriendsTabContent(
     ) {
         item {
             Text(
-                text = "বন্ধু ও চ্যালেঞ্জ",
+                text = "Friends & Challenges",
                 style = MaterialTheme.typography.headlineMedium,
                 color = RoyalGoldBright
             )
             Text(
-                text = "প্লেয়ার আইডি দিয়ে বন্ধু যোগ করুন ও একই ফোনে চ্যালেঞ্জ করুন",
+                text = "Add friends by Player ID and challenge them on the same phone",
                 style = MaterialTheme.typography.bodySmall,
                 color = ParchmentMuted
             )
@@ -435,7 +435,7 @@ fun FriendsTabContent(
                     .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("আপনার প্লেয়ার আইডি", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
+                    Text("Your Player ID", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
                     Text(
                         text = state.playerId,
                         fontFamily = JetBrainsMono,
@@ -450,7 +450,7 @@ fun FriendsTabContent(
                     },
                     modifier = Modifier.testTag("copy_player_id_button")
                 ) {
-                    Icon(Icons.Rounded.ContentCopy, "আইডি কপি করুন", tint = RoyalGoldBright)
+                    Icon(Icons.Rounded.ContentCopy, "Copy ID", tint = RoyalGoldBright)
                 }
             }
         }
@@ -466,10 +466,10 @@ fun FriendsTabContent(
                     .border(1.dp, Color(0x554A8FE7), RoundedCornerShape(14.dp))
                     .padding(12.dp)
             ) {
-                Icon(Icons.Rounded.Info, "তথ্য", tint = Color(0xFF7CB6FF), modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Info, "Info", tint = Color(0xFF7CB6FF), modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "লাইভ অনলাইন ইনভাইট চালু করতে Firebase প্রয়োজন। এখন আপনি বন্ধুদের আইডি সেভ করে লোকাল ভার্সাস চ্যালেঞ্জ খেলতে পারবেন।",
+                    text = "Live cross-device invites require Firebase setup. For now, save friends by ID and play local versus challenges.",
                     style = MaterialTheme.typography.bodySmall,
                     color = IvoryText
                 )
@@ -490,7 +490,7 @@ fun FriendsTabContent(
                 OutlinedTextField(
                     value = searchId,
                     onValueChange = { searchId = it.uppercase().take(12) },
-                    label = { Text("প্লেয়ার আইডি (যেমন: RC-482190)") },
+                    label = { Text("Player ID (e.g., RC-482190)") },
                     leadingIcon = { Icon(Icons.Rounded.Search, null, tint = RoyalGold) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
@@ -506,7 +506,7 @@ fun FriendsTabContent(
                 OutlinedTextField(
                     value = friendName,
                     onValueChange = { friendName = it.take(18) },
-                    label = { Text("বন্ধুর নাম (ঐচ্ছিক)") },
+                    label = { Text("Friend Name (optional)") },
                     leadingIcon = { Icon(Icons.Rounded.PersonAdd, null, tint = RoyalEmerald) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
@@ -520,7 +520,7 @@ fun FriendsTabContent(
                     modifier = Modifier.fillMaxWidth()
                 )
                 GoldPrimaryButton(
-                    text = "বন্ধু যোগ করুন",
+                    text = "Add Friend",
                     onClick = {
                         viewModel.addFriend(searchId, friendName)
                         searchId = ""
@@ -550,12 +550,12 @@ fun FriendsTabContent(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "এখনো কোনো বন্ধু যোগ করা হয়নি",
+                        text = "No friends added yet",
                         style = MaterialTheme.typography.titleMedium,
                         color = ParchmentMuted
                     )
                     Text(
-                        text = "উপরে প্লেয়ার আইডি লিখে আপনার প্রথম বন্ধু যোগ করুন!",
+                        text = "Enter a Player ID above to add your first friend!",
                         style = MaterialTheme.typography.bodySmall,
                         color = ParchmentMuted.copy(alpha = 0.8f)
                     )
@@ -577,7 +577,7 @@ fun FriendsTabContent(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(friend.displayName, style = MaterialTheme.typography.titleMedium, color = IvoryText)
                         Text(
-                            text = "${friend.playerId} • রেটিং ${friend.rating}",
+                            text = "${friend.playerId} • Rating ${friend.rating}",
                             fontFamily = JetBrainsMono,
                             fontSize = 10.sp,
                             color = ParchmentMuted
@@ -591,12 +591,12 @@ fun FriendsTabContent(
                             .clickable { viewModel.startFriendLocalChallenge(friend) }
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        Icon(Icons.Rounded.SportsEsports, "চ্যালেঞ্জ", tint = IvoryText, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.SportsEsports, "Challenge", tint = IvoryText, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("চ্যালেঞ্জ", style = MaterialTheme.typography.labelMedium, color = IvoryText)
+                        Text("Challenge", style = MaterialTheme.typography.labelMedium, color = IvoryText)
                     }
                     IconButton(onClick = { viewModel.removeFriend(friend.playerId) }) {
-                        Icon(Icons.Rounded.DeleteOutline, "মুছুন", tint = CrimsonRuby)
+                        Icon(Icons.Rounded.DeleteOutline, "Remove", tint = CrimsonRuby)
                     }
                 }
             }

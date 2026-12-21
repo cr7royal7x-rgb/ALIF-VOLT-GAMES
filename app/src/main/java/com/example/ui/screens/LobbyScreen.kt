@@ -258,7 +258,7 @@ private fun LobbyTopBar(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Settings,
-                    contentDescription = "সেটিংস",
+                    contentDescription = "Settings",
                     tint = RoyalGoldBright,
                     modifier = Modifier.size(22.dp)
                 )
@@ -301,7 +301,7 @@ private fun LobbyHomeContent(
                     modifier = Modifier.width(86.dp)
                 ) {
                     SideQuickButton(
-                        title = "ফ্রি রিওয়ার্ড",
+                        title = "Free Reward",
                         icon = Icons.Rounded.CardGiftcard,
                         accent = RoyalEmerald,
                         showBadge = state.canClaimDailyReward,
@@ -309,7 +309,7 @@ private fun LobbyHomeContent(
                         testTag = "free_reward_button"
                     )
                     SideQuickButton(
-                        title = "মিশন",
+                        title = "Missions",
                         icon = Icons.Rounded.TaskAlt,
                         accent = RoyalBlue,
                         showBadge = state.hasClaimableMission,
@@ -334,7 +334,7 @@ private fun LobbyHomeContent(
                         color = RoyalGoldBright
                     )
                     Text(
-                        text = "ম্যাচ মোড বেছে নিন",
+                        text = "Choose a game mode",
                         style = MaterialTheme.typography.bodySmall,
                         color = ParchmentMuted
                     )
@@ -347,7 +347,7 @@ private fun LobbyHomeContent(
                     modifier = Modifier.width(86.dp)
                 ) {
                     SideQuickButton(
-                        title = "কালেকশন",
+                        title = "Collection",
                         icon = Icons.Rounded.Inventory2,
                         accent = RoyalPurple,
                         showBadge = false,
@@ -355,7 +355,7 @@ private fun LobbyHomeContent(
                         testTag = "inventory_button"
                     )
                     SideQuickButton(
-                        title = "হিন্ট/আনডু",
+                        title = "Hints/Undo",
                         icon = Icons.Rounded.AutoAwesome,
                         accent = RoyalGold,
                         showBadge = false,
@@ -370,9 +370,9 @@ private fun LobbyHomeContent(
         // Primary Mode Card: Computer
         item {
             ModeBannerCard(
-                title = "কম্পিউটার",
-                subtitle = "সহজ • মাঝারি • কঠিন — বটের সাথে কৌশলগত লড়াই",
-                badge = "খেলুন",
+                title = "Computer",
+                subtitle = "Easy • Medium • Hard — Play vs AI Bot",
+                badge = "Play",
                 icon = Icons.Rounded.SmartToy,
                 gradientStart = Color(0xFF2B2414),
                 gradientEnd = Color(0xFF191F2E),
@@ -389,8 +389,8 @@ private fun LobbyHomeContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 CompactModeCard(
-                    title = "অনলাইন",
-                    subtitle = "ম্যাচমেকিং সার্ভার",
+                    title = "Online",
+                    subtitle = "Matchmaking Server",
                     icon = Icons.Rounded.Public,
                     accent = RoyalBlue,
                     onClick = onOnlineClick,
@@ -398,8 +398,8 @@ private fun LobbyHomeContent(
                     testTag = "mode_online_button"
                 )
                 CompactModeCard(
-                    title = "বন্ধু",
-                    subtitle = "আইডি সার্চ ও ইনভাইট",
+                    title = "Friends",
+                    subtitle = "ID Search & Invite",
                     icon = Icons.Rounded.People,
                     accent = RoyalPurple,
                     onClick = onFriendsClick,
@@ -415,8 +415,8 @@ private fun LobbyHomeContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 CompactModeCard(
-                    title = "২ প্লেয়ার",
-                    subtitle = "একই ফোনে মুখোমুখি",
+                    title = "2 Players",
+                    subtitle = "Pass & Play on One Phone",
                     icon = Icons.Rounded.Groups,
                     accent = RoyalEmerald,
                     onClick = onTwoPlayerClick,
@@ -424,8 +424,8 @@ private fun LobbyHomeContent(
                     testTag = "mode_two_player_button"
                 )
                 CompactModeCard(
-                    title = "পাজল",
-                    subtitle = "${state.puzzlesSolvedCount}/৮ সমাধান • কয়েন বোনাস",
+                    title = "Puzzles",
+                    subtitle = "${state.puzzlesSolvedCount}/8 Solved • Bonus Coins",
                     icon = Icons.Rounded.Extension,
                     accent = RoyalGold,
                     onClick = onPuzzlesClick,
@@ -447,7 +447,7 @@ private fun LobbyHomeContent(
                     .padding(horizontal = 14.dp, vertical = 10.dp)
             ) {
                 Text(
-                    text = "সব অগ্রগতি স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়। ম্যাচ ও পাজল জিতে কয়েন অর্জন করুন এবং শপ থেকে নতুন অ্যাভাটার, ফ্রেম, বোর্ড ও গুটি আনলক করুন।",
+                    text = "All progress is auto-saved. Win matches and puzzles to earn Coins, then unlock Avatars, Frames, Boards & Piece Sets in the Shop.",
                     style = MaterialTheme.typography.bodySmall,
                     color = ParchmentMuted
                 )
@@ -675,10 +675,10 @@ private fun LobbyBottomBar(
             icon = {
                 Icon(
                     imageVector = if (activeTab == LobbyTab.HOME) Icons.Rounded.Home else Icons.Outlined.Home,
-                    contentDescription = "হোম"
+                    contentDescription = "Home"
                 )
             },
-            label = { Text("হোম", style = MaterialTheme.typography.labelMedium) },
+            label = { Text("Home", style = MaterialTheme.typography.labelMedium) },
             colors = navColors,
             modifier = Modifier.testTag("nav_home")
         )
@@ -689,10 +689,10 @@ private fun LobbyBottomBar(
             icon = {
                 Icon(
                     imageVector = if (activeTab == LobbyTab.SHOP) Icons.Rounded.Storefront else Icons.Outlined.Storefront,
-                    contentDescription = "শপ"
+                    contentDescription = "Shop"
                 )
             },
-            label = { Text("শপ", style = MaterialTheme.typography.labelMedium) },
+            label = { Text("Shop", style = MaterialTheme.typography.labelMedium) },
             colors = navColors,
             modifier = Modifier.testTag("nav_shop")
         )
@@ -703,10 +703,10 @@ private fun LobbyBottomBar(
             icon = {
                 Icon(
                     imageVector = if (activeTab == LobbyTab.FRIENDS) Icons.Rounded.People else Icons.Outlined.PeopleOutline,
-                    contentDescription = "বন্ধু"
+                    contentDescription = "Friends"
                 )
             },
-            label = { Text("বন্ধু", style = MaterialTheme.typography.labelMedium) },
+            label = { Text("Friends", style = MaterialTheme.typography.labelMedium) },
             colors = navColors,
             modifier = Modifier.testTag("nav_friends")
         )

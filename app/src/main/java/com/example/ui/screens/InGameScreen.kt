@@ -200,7 +200,7 @@ fun InGameScreen(
 
                 // Bottom Self / Player 1 Panel
                 PlayerHudCard(
-                    name = if (game.config.mode == GameMode.TWO_PLAYER) "প্লেয়ার ১ (${playerState.playerName})" else playerState.playerName,
+                    name = if (game.config.mode == GameMode.TWO_PLAYER) "Player 1 (${playerState.playerName})" else playerState.playerName,
                     avatarId = playerState.selectedAvatarId,
                     frameId = playerState.selectedFrameId,
                     captured = bottomCaptured,
@@ -289,16 +289,16 @@ fun InGameScreen(
         AlertDialog(
             onDismissRequest = { viewModel.setResignConfirm(false) },
             containerColor = ObsidianSurface,
-            title = { Text("হার মেনে নেবেন?", color = IvoryText) },
-            text = { Text("আপনি কি নিশ্চিত যে এই ম্যাচটি ছেড়ে হার মেনে নিতে চান?", color = ParchmentMuted) },
+            title = { Text("Resign Match?", color = IvoryText) },
+            text = { Text("Are you sure you want to resign and forfeit this match?", color = ParchmentMuted) },
             confirmButton = {
                 TextButton(onClick = viewModel::confirmResign, modifier = Modifier.testTag("confirm_resign_button")) {
-                    Text("হ্যাঁ, হার মানুন", color = CrimsonRuby)
+                    Text("Resign", color = CrimsonRuby)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.setResignConfirm(false) }) {
-                    Text("চালিয়ে যান", color = RoyalGoldBright)
+                    Text("Keep Playing", color = RoyalGoldBright)
                 }
             }
         )
@@ -309,16 +309,16 @@ fun InGameScreen(
         AlertDialog(
             onDismissRequest = { viewModel.setLeaveConfirm(false) },
             containerColor = ObsidianSurface,
-            title = { Text("ম্যাচ ছেড়ে বের হবেন?", color = IvoryText) },
-            text = { Text("চলমান ম্যাচটি বন্ধ করে সরাসরি হোম স্ক্রিনে ফিরে যাবেন?", color = ParchmentMuted) },
+            title = { Text("Leave Match?", color = IvoryText) },
+            text = { Text("Close the current match and return to the Home Lobby?", color = ParchmentMuted) },
             confirmButton = {
                 TextButton(onClick = viewModel::leaveToLobby, modifier = Modifier.testTag("confirm_leave_button")) {
-                    Text("বের হন", color = CrimsonRuby)
+                    Text("Leave", color = CrimsonRuby)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.setLeaveConfirm(false) }) {
-                    Text("ফিরে আসুন", color = RoyalGoldBright)
+                    Text("Stay", color = RoyalGoldBright)
                 }
             }
         )
@@ -329,19 +329,19 @@ fun InGameScreen(
         AlertDialog(
             onDismissRequest = { viewModel.setPlayAgainConfirm(false) },
             containerColor = ObsidianSurface,
-            title = { Text("নতুন করে খেলবেন?", color = IvoryText) },
-            text = { Text("বর্তমান বোর্ড রিসেট করে নতুন রাউন্ড শুরু করবেন?", color = ParchmentMuted) },
+            title = { Text("Start New Round?", color = IvoryText) },
+            text = { Text("Reset the current board and start a fresh match?", color = ParchmentMuted) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.setPlayAgainConfirm(false)
                     viewModel.restartCurrentMatch()
                 }) {
-                    Text("হ্যাঁ, শুরু করুন", color = RoyalGoldBright)
+                    Text("Start", color = RoyalGoldBright)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.setPlayAgainConfirm(false) }) {
-                    Text("বাতিল", color = ParchmentMuted)
+                    Text("Cancel", color = ParchmentMuted)
                 }
             }
         )
@@ -465,7 +465,7 @@ private fun PlayerHudCard(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Timer,
-                    contentDescription = "ঘড়ি",
+                    contentDescription = "Clock",
                     tint = if (lowTime) CrimsonRuby else RoyalGoldBright,
                     modifier = Modifier.size(14.dp)
                 )
@@ -501,9 +501,9 @@ private fun StatusBannerRow(
         val text = when {
             game.puzzleFeedback != null -> game.puzzleFeedback
             puzzle != null -> puzzle.objectiveBn
-            inCheck -> "সতর্কতা! রাজা চেকের মধ্যে আছেন!"
-            game.isAiThinking -> "${game.config.opponentName} চাল ভাবছে..."
-            else -> if (game.boardState.turn == PieceColor.WHITE) "সাদা গুটির চাল" else "কালো গুটির চাল"
+            inCheck -> "Check! Your King is under attack!"
+            game.isAiThinking -> "${game.config.opponentName} is thinking..."
+            else -> if (game.boardState.turn == PieceColor.WHITE) "White to move" else "Black to move"
         }
         val color = when {
             inCheck -> CrimsonRuby
@@ -529,9 +529,9 @@ private fun StatusBannerRow(
                 .padding(horizontal = 10.dp, vertical = 5.dp)
                 .testTag("in_game_hint_button")
         ) {
-            Icon(Icons.Rounded.AutoAwesome, "হিন্ট", tint = RoyalGoldBright, modifier = Modifier.size(14.dp))
+            Icon(Icons.Rounded.AutoAwesome, "Hint", tint = RoyalGoldBright, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(4.dp))
-            Text("হিন্ট ($hintsCount)", style = MaterialTheme.typography.labelMedium, color = RoyalGoldBright, fontSize = 11.sp)
+            Text("Hint ($hintsCount)", style = MaterialTheme.typography.labelMedium, color = RoyalGoldBright, fontSize = 11.sp)
         }
     }
 }
@@ -766,12 +766,12 @@ private fun InGameActionBar(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        GameActionIcon(Icons.Rounded.Settings, "সেটিংস", RoyalGoldBright, true, onSettings, "game_settings_button", Modifier.weight(1f))
-        GameActionIcon(Icons.Rounded.Mood, "ইমোজি", RoyalGold, true, onEmoji, "game_emoji_button", Modifier.weight(1f))
-        GameActionIcon(Icons.AutoMirrored.Rounded.Undo, "আনডু", RoyalEmerald, canUndo, onUndo, "game_undo_button", Modifier.weight(1f))
-        GameActionIcon(Icons.Rounded.Refresh, "আবার", IvoryText, true, onPlayAgain, "game_play_again_button", Modifier.weight(1f))
-        GameActionIcon(Icons.Rounded.Flag, "হার", CrimsonRuby, canResign, onResign, "game_resign_button", Modifier.weight(1f))
-        GameActionIcon(Icons.AutoMirrored.Rounded.ExitToApp, "বের", ParchmentMuted, true, onLeave, "game_leave_button", Modifier.weight(1f))
+        GameActionIcon(Icons.Rounded.Settings, "Settings", RoyalGoldBright, true, onSettings, "game_settings_button", Modifier.weight(1f))
+        GameActionIcon(Icons.Rounded.Mood, "Emoji", RoyalGold, true, onEmoji, "game_emoji_button", Modifier.weight(1f))
+        GameActionIcon(Icons.AutoMirrored.Rounded.Undo, "Undo", RoyalEmerald, canUndo, onUndo, "game_undo_button", Modifier.weight(1f))
+        GameActionIcon(Icons.Rounded.Refresh, "Replay", IvoryText, true, onPlayAgain, "game_play_again_button", Modifier.weight(1f))
+        GameActionIcon(Icons.Rounded.Flag, "Resign", CrimsonRuby, canResign, onResign, "game_resign_button", Modifier.weight(1f))
+        GameActionIcon(Icons.AutoMirrored.Rounded.ExitToApp, "Leave", ParchmentMuted, true, onLeave, "game_leave_button", Modifier.weight(1f))
     }
 }
 
@@ -832,7 +832,7 @@ private fun InGameSettingsDialog(
                 modifier = Modifier.padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("খেলার সেটিংস (পজ)", style = MaterialTheme.typography.headlineSmall, color = RoyalGoldBright)
+                Text("Game Settings (Paused)", style = MaterialTheme.typography.headlineSmall, color = RoyalGoldBright)
 
                 // Sound Toggle with explicit diagonal slash logo
                 Row(
@@ -848,9 +848,9 @@ private fun InGameSettingsDialog(
                     SoundToggleLogo(soundEnabled = playerState.soundEnabled, size = 32.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("সাউন্ড", style = MaterialTheme.typography.titleMedium, color = IvoryText)
+                        Text("Sound", style = MaterialTheme.typography.titleMedium, color = IvoryText)
                         Text(
-                            text = if (playerState.soundEnabled) "চালু — বন্ধ করতে ট্যাপ করুন" else "বন্ধ — চালু করতে ট্যাপ করুন",
+                            text = if (playerState.soundEnabled) "On — Tap to mute" else "Muted — Tap to unmute",
                             style = MaterialTheme.typography.bodySmall,
                             color = ParchmentMuted
                         )
@@ -866,7 +866,7 @@ private fun InGameSettingsDialog(
                         .background(ObsidianSurfaceElevated)
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
-                    Text("বৈধ চালের হাইলাইট", style = MaterialTheme.typography.titleSmall, color = IvoryText, modifier = Modifier.weight(1f))
+                    Text("Legal Move Highlights", style = MaterialTheme.typography.titleSmall, color = IvoryText, modifier = Modifier.weight(1f))
                     Switch(
                         checked = game.showMoveHints,
                         onCheckedChange = { viewModel.toggleInGameMoveHints() },
@@ -882,7 +882,7 @@ private fun InGameSettingsDialog(
                         .background(ObsidianSurfaceElevated)
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
-                    Text("কো-অর্ডিনেট (a-h, 1-8)", style = MaterialTheme.typography.titleSmall, color = IvoryText, modifier = Modifier.weight(1f))
+                    Text("Coordinates (a-h, 1-8)", style = MaterialTheme.typography.titleSmall, color = IvoryText, modifier = Modifier.weight(1f))
                     Switch(
                         checked = game.showCoords,
                         onCheckedChange = { viewModel.toggleInGameCoords() },
@@ -891,7 +891,7 @@ private fun InGameSettingsDialog(
                 }
 
                 // Board theme quick switch (owned themes only)
-                Text("বোর্ড থিম বদলান", style = MaterialTheme.typography.titleSmall, color = IvoryText)
+                Text("Switch Board Theme", style = MaterialTheme.typography.titleSmall, color = IvoryText)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -914,7 +914,7 @@ private fun InGameSettingsDialog(
 
                 // Resume Button (returns to exact same board state & unpauses clocks!)
                 GoldPrimaryButton(
-                    text = "Resume — খেলায় ফিরে যান",
+                    text = "Resume Game",
                     onClick = { viewModel.setInGameSettingsOpen(false) },
                     modifier = Modifier.fillMaxWidth(),
                     testTag = "in_game_resume_button"
@@ -941,7 +941,7 @@ private fun PromotionPickerDialog(
                 modifier = Modifier.padding(18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("সৈন্য প্রমোশন বেছে নিন", style = MaterialTheme.typography.titleLarge, color = RoyalGoldBright)
+                Text("Choose Pawn Promotion", style = MaterialTheme.typography.titleLarge, color = RoyalGoldBright)
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ChessEngine.PROMOTION_TYPES.forEach { pt ->
@@ -975,24 +975,24 @@ private fun MatchEndResultDialog(
     val playerColor = game.config.playerColor
 
     val (title, subtitle, accent) = when (status) {
-        is GameStatus.PuzzleSolved -> Triple("পাজল সম্পন্ন!", "দারুণ কৌশল! বোনাস কয়েন অর্জিত হয়েছে।", RoyalEmerald)
+        is GameStatus.PuzzleSolved -> Triple("Puzzle Solved!", "Brilliant tactic! Bonus Coins earned.", RoyalEmerald)
         is GameStatus.Checkmate -> {
             if (status.winner == playerColor || game.config.mode == GameMode.TWO_PLAYER) {
-                val winnerText = if (status.winner == PieceColor.WHITE) "সাদা পক্ষ জয়ী!" else "কালো পক্ষ জয়ী!"
-                Triple("অভিনন্দন! জয়!", "চেকমেট — $winnerText", RoyalGoldBright)
+                val winnerText = if (status.winner == PieceColor.WHITE) "White wins!" else "Black wins!"
+                Triple("Victory!", "Checkmate — $winnerText", RoyalGoldBright)
             } else {
-                Triple("পরাজয়", "চেকমেট — পরের ম্যাচে আবার চেষ্টা করুন!", CrimsonRuby)
+                Triple("Defeat", "Checkmate — try again next match!", CrimsonRuby)
             }
         }
         is GameStatus.Timeout -> {
-            if (status.winner == playerColor) Triple("সময় শেষ — জয়!", "প্রতিপক্ষের সময় শেষ হয়ে গেছে।", RoyalGoldBright)
-            else Triple("সময় শেষ — হার", "আপনার ঘড়ির সময় শেষ হয়ে গেছে।", CrimsonRuby)
+            if (status.winner == playerColor) Triple("Time Out — Win!", "Your opponent ran out of time.", RoyalGoldBright)
+            else Triple("Time Out — Loss", "Your clock ran out of time.", CrimsonRuby)
         }
         is GameStatus.Resigned -> {
-            if (status.winner == playerColor) Triple("জয়!", "প্রতিপক্ষ হার মেনে নিয়েছেন।", RoyalGoldBright)
-            else Triple("হার মেনেছেন", "পরের বার আরও শক্তিশালী হয়ে ফিরুন!", CrimsonRuby)
+            if (status.winner == playerColor) Triple("Victory!", "Your opponent resigned.", RoyalGoldBright)
+            else Triple("Resigned", "Come back stronger next match!", CrimsonRuby)
         }
-        else -> Triple("ম্যাচ ড্র", "সমান সমান লড়াই হয়েছে!", ParchmentMuted)
+        else -> Triple("Draw", "A balanced battle!", ParchmentMuted)
     }
 
     val scaleAnim by animateFloatAsState(
@@ -1026,7 +1026,7 @@ private fun MatchEndResultDialog(
                         .background(accent.copy(alpha = 0.2f))
                         .border(2.dp, accent, CircleShape)
                 ) {
-                    Icon(Icons.Rounded.EmojiEvents, "ফলাফল", tint = accent, modifier = Modifier.size(38.dp))
+                    Icon(Icons.Rounded.EmojiEvents, "Result", tint = accent, modifier = Modifier.size(38.dp))
                 }
 
                 Text(title, style = MaterialTheme.typography.headlineLarge, color = accent, textAlign = TextAlign.Center)
@@ -1050,7 +1050,7 @@ private fun MatchEndResultDialog(
                             Spacer(Modifier.width(4.dp))
                             Text("+${outcome.coinsEarned}", fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold, color = RoyalGoldBright, fontSize = 18.sp)
                         }
-                        Text("কয়েন অর্জিত", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
+                        Text("Coins Earned", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
                     }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1061,7 +1061,7 @@ private fun MatchEndResultDialog(
                             .padding(vertical = 10.dp)
                     ) {
                         Text("+${outcome.xpEarned} XP", fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold, color = RoyalEmerald, fontSize = 18.sp)
-                        Text("অভিজ্ঞতা", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
+                        Text("Experience", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
                     }
                 }
 
@@ -1076,7 +1076,7 @@ private fun MatchEndResultDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "🎉 লেভেল আপ! LV.${outcome.oldLevel} → LV.${outcome.newLevel}",
+                            text = "🎉 Level Up! LV.${outcome.oldLevel} → LV.${outcome.newLevel}",
                             style = MaterialTheme.typography.titleMedium,
                             color = Color(0xFF141106)
                         )
@@ -1084,7 +1084,7 @@ private fun MatchEndResultDialog(
                 }
 
                 GoldPrimaryButton(
-                    text = "আবার খেলুন (Play Again)",
+                    text = "Play Again",
                     onClick = onPlayAgain,
                     modifier = Modifier.fillMaxWidth(),
                     testTag = "result_play_again_button"
@@ -1095,7 +1095,7 @@ private fun MatchEndResultDialog(
                 ) {
                     Icon(Icons.Rounded.PlayArrow, null, tint = IvoryText, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("হোম স্ক্রিনে ফিরে যান", color = IvoryText)
+                    Text("Back to Home", color = IvoryText)
                 }
             }
         }

@@ -7,12 +7,12 @@ enum class PieceColor {
 }
 
 enum class PieceType(val value: Int, val symbol: Char, val bnName: String) {
-    PAWN(1, 'p', "সৈন্য"),
-    KNIGHT(3, 'n', "ঘোড়া"),
-    BISHOP(3, 'b', "হাতি"),
-    ROOK(5, 'r', "নৌকা"),
-    QUEEN(9, 'q', "মন্ত্রী"),
-    KING(0, 'k', "রাজা")
+    PAWN(1, 'p', "Pawn"),
+    KNIGHT(3, 'n', "Knight"),
+    BISHOP(3, 'b', "Bishop"),
+    ROOK(5, 'r', "Rook"),
+    QUEEN(9, 'q', "Queen"),
+    KING(0, 'k', "King")
 }
 
 data class Piece(
@@ -127,16 +127,16 @@ enum class ChessDifficulty(
     val xpReward: Int,
     val botName: String
 ) {
-    EASY("সহজ", 850, 60, 45, "নবীন বট"),
-    MEDIUM("মাঝারি", 1300, 120, 90, "রয়্যাল বট"),
-    HARD("কঠিন", 1750, 220, 160, "গ্র্যান্ডমাস্টার বট")
+    EASY("Easy", 850, 60, 45, "Novice Bot"),
+    MEDIUM("Medium", 1300, 120, 90, "Royal Bot"),
+    HARD("Hard", 1750, 220, 160, "Grandmaster Bot")
 }
 
 enum class GameMode(val bnTitle: String) {
-    COMPUTER("কম্পিউটার"),
-    TWO_PLAYER("২ প্লেয়ার"),
-    FRIEND_LOCAL("বন্ধুর চ্যালেঞ্জ"),
-    PUZZLE("পাজল")
+    COMPUTER("Computer"),
+    TWO_PLAYER("2 Players"),
+    FRIEND_LOCAL("Friend Challenge"),
+    PUZZLE("Puzzles")
 }
 
 data class PuzzleDefinition(

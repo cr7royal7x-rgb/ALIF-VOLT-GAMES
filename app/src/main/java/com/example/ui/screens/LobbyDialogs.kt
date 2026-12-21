@@ -132,7 +132,7 @@ private fun RoyalDialogCard(
                         color = RoyalGoldBright
                     )
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Rounded.Close, "বন্ধ করুন", tint = ParchmentMuted)
+                        Icon(Icons.Rounded.Close, "Close", tint = ParchmentMuted)
                     }
                 }
                 Spacer(modifier = Modifier.height(6.dp))
@@ -150,7 +150,7 @@ private fun ProfilePopupDialog(
     val clipboard = LocalClipboardManager.current
     var nameInput by remember(state.playerName) { mutableStateOf(state.playerName) }
 
-    RoyalDialogCard(title = "প্রোফাইল ও পরিসংখ্যান", onDismiss = viewModel::closeDialog) {
+    RoyalDialogCard(title = "Profile & Stats", onDismiss = viewModel::closeDialog) {
         Column(
             modifier = Modifier.heightIn(max = 520.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -160,7 +160,7 @@ private fun ProfilePopupDialog(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "লেভেল ${state.level} • ${state.xp}/${state.xpNeeded} XP",
+                        text = "Level ${state.level} • ${state.xp}/${state.xpNeeded} XP",
                         style = MaterialTheme.typography.titleSmall,
                         color = RoyalGoldBright
                     )
@@ -172,7 +172,7 @@ private fun ProfilePopupDialog(
                             color = ParchmentMuted
                         )
                         IconButton(onClick = { clipboard.setText(AnnotatedString(state.playerId)) }) {
-                            Icon(Icons.Rounded.ContentCopy, "কপি", tint = RoyalGold, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.ContentCopy, "Copy", tint = RoyalGold, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -183,7 +183,7 @@ private fun ProfilePopupDialog(
                 OutlinedTextField(
                     value = nameInput,
                     onValueChange = { nameInput = it.take(20) },
-                    label = { Text("আপনার নাম") },
+                    label = { Text("Your Name") },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = RoyalGold,
@@ -195,7 +195,7 @@ private fun ProfilePopupDialog(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 GoldPrimaryButton(
-                    text = "সেভ",
+                    text = "Save",
                     onClick = { viewModel.updatePlayerName(nameInput) }
                 )
             }
@@ -205,20 +205,20 @@ private fun ProfilePopupDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                StatChip("মোট ম্যাচ", "${state.totalGames}", IvoryText, Modifier.weight(1f))
-                StatChip("জয়", "${state.wins}", RoyalEmerald, Modifier.weight(1f))
-                StatChip("হার", "${state.losses}", CrimsonRuby, Modifier.weight(1f))
+                StatChip("Matches", "${state.totalGames}", IvoryText, Modifier.weight(1f))
+                StatChip("Wins", "${state.wins}", RoyalEmerald, Modifier.weight(1f))
+                StatChip("Losses", "${state.losses}", CrimsonRuby, Modifier.weight(1f))
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                StatChip("ড্র", "${state.draws}", ParchmentMuted, Modifier.weight(1f))
-                StatChip("জয়ের হার", "${state.winRatePercent}%", RoyalGoldBright, Modifier.weight(1f))
+                StatChip("Draws", "${state.draws}", ParchmentMuted, Modifier.weight(1f))
+                StatChip("Win Rate", "${state.winRatePercent}%", RoyalGoldBright, Modifier.weight(1f))
             }
 
             // Quick Avatar Swap (owned avatars)
-            Text("অ্যাভাটার বদলান", style = MaterialTheme.typography.titleSmall, color = IvoryText)
+            Text("Change Avatar", style = MaterialTheme.typography.titleSmall, color = IvoryText)
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -242,7 +242,7 @@ private fun ProfilePopupDialog(
             }
 
             // Quick Frame Swap (owned frames)
-            Text("ফ্রেম বদলান", style = MaterialTheme.typography.titleSmall, color = IvoryText)
+            Text("Change Frame", style = MaterialTheme.typography.titleSmall, color = IvoryText)
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -288,7 +288,7 @@ private fun LobbySettingsDialog(
 ) {
     var showResetConfirm by remember { mutableStateOf(false) }
 
-    RoyalDialogCard(title = "সেটিংস", onDismiss = viewModel::closeDialog) {
+    RoyalDialogCard(title = "Settings", onDismiss = viewModel::closeDialog) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // Sound row with signature slash speaker logo
             Row(
@@ -303,9 +303,9 @@ private fun LobbySettingsDialog(
                 SoundToggleLogo(soundEnabled = state.soundEnabled, size = 28.dp)
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("সাউন্ড ইফেক্ট", style = MaterialTheme.typography.titleMedium, color = IvoryText)
+                    Text("Sound Effects", style = MaterialTheme.typography.titleMedium, color = IvoryText)
                     Text(
-                        if (state.soundEnabled) "চালু আছে" else "বন্ধ আছে",
+                        if (state.soundEnabled) "On" else "Muted",
                         style = MaterialTheme.typography.bodySmall,
                         color = ParchmentMuted
                     )
@@ -317,15 +317,15 @@ private fun LobbySettingsDialog(
                 )
             }
 
-            SettingsSwitchRow("বৈধ চালের ইঙ্গিত (হাইলাইট)", state.showHintsDefault, viewModel::toggleHintsDefault)
-            SettingsSwitchRow("বোর্ডের কো-অর্ডিনেট (a-h, 1-8)", state.showCoordsDefault, viewModel::toggleCoordsDefault)
-            SettingsSwitchRow("ভাইব্রেশন ফিডব্যাক", state.hapticsEnabled, viewModel::toggleHaptics)
+            SettingsSwitchRow("Legal Move Highlights", state.showHintsDefault, viewModel::toggleHintsDefault)
+            SettingsSwitchRow("Board Coordinates (a-h, 1-8)", state.showCoordsDefault, viewModel::toggleCoordsDefault)
+            SettingsSwitchRow("Haptic Feedback", state.hapticsEnabled, viewModel::toggleHaptics)
 
             OutlinedButton(
                 onClick = { showResetConfirm = true },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("সব লোকাল ডেটা রিসেট করুন", color = CrimsonRuby)
+                Text("Reset All Local Data", color = CrimsonRuby)
             }
         }
     }
@@ -334,19 +334,19 @@ private fun LobbySettingsDialog(
         AlertDialog(
             onDismissRequest = { showResetConfirm = false },
             containerColor = ObsidianSurface,
-            title = { Text("ডেটা রিসেট করবেন?", color = IvoryText) },
-            text = { Text("আপনার কয়েন, লেভেল, পরিসংখ্যান ও কেনা সব আইটেম মুছে প্রথম অবস্থায় ফিরে যাবে।", color = ParchmentMuted) },
+            title = { Text("Reset all data?", color = IvoryText) },
+            text = { Text("Your coins, level, stats, and purchased items will be cleared back to default.", color = ParchmentMuted) },
             confirmButton = {
                 TextButton(onClick = {
                     showResetConfirm = false
                     viewModel.resetAllData()
                 }) {
-                    Text("রিসেট করুন", color = CrimsonRuby)
+                    Text("Reset", color = CrimsonRuby)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showResetConfirm = false }) {
-                    Text("বাতিল", color = IvoryText)
+                    Text("Cancel", color = IvoryText)
                 }
             }
         )
@@ -378,10 +378,10 @@ private fun FreeRewardDialog(
     state: PlayerState,
     viewModel: RoyalChessViewModel
 ) {
-    RoyalDialogCard(title = "ফ্রি রিওয়ার্ড ও ডেইলি চেক-ইন", onDismiss = viewModel::closeDialog) {
+    RoyalDialogCard(title = "Free Reward & Daily Check-In", onDismiss = viewModel::closeDialog) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "প্রতিদিন লগইন করে বিনামূল্যে কয়েন, হিন্ট ও আনডু সংগ্রহ করুন!",
+                text = "Log in every day to collect free Coins, Hints, and Undos!",
                 style = MaterialTheme.typography.bodySmall,
                 color = ParchmentMuted
             )
@@ -411,20 +411,20 @@ private fun FreeRewardDialog(
                     ) {
                         Text(reward.labelBn, style = MaterialTheme.typography.titleMedium, color = IvoryText, modifier = Modifier.weight(1f))
                         val bonusText = buildString {
-                            append("+${reward.coins} কয়েন")
-                            if (reward.bonusHint > 0) append(" • +${reward.bonusHint} হিন্ট")
-                            if (reward.bonusUndo > 0) append(" • +${reward.bonusUndo} আনডু")
+                            append("+${reward.coins} Coins")
+                            if (reward.bonusHint > 0) append(" • +${reward.bonusHint} Hint")
+                            if (reward.bonusUndo > 0) append(" • +${reward.bonusUndo} Undo")
                         }
                         Text(bonusText, style = MaterialTheme.typography.labelMedium, color = RoyalGoldBright)
                         Spacer(modifier = Modifier.width(8.dp))
                         if (claimed) {
-                            Icon(Icons.Rounded.CheckCircle, "নেওয়া হয়েছে", tint = RoyalEmerald, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.CheckCircle, "Claimed", tint = RoyalEmerald, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
             }
             GoldPrimaryButton(
-                text = if (state.canClaimDailyReward) "আজকের ফ্রি রিওয়ার্ড নিন" else "আজকের রিওয়ার্ড নেওয়া হয়েছে",
+                text = if (state.canClaimDailyReward) "Claim Today's Free Reward" else "Already Claimed Today",
                 enabled = state.canClaimDailyReward,
                 onClick = { viewModel.claimDailyReward() },
                 modifier = Modifier.fillMaxWidth(),
@@ -439,7 +439,7 @@ private fun MissionsDialog(
     state: PlayerState,
     viewModel: RoyalChessViewModel
 ) {
-    RoyalDialogCard(title = "মিশন ও টাস্ক", onDismiss = viewModel::closeDialog) {
+    RoyalDialogCard(title = "Missions & Tasks", onDismiss = viewModel::closeDialog) {
         LazyColumn(
             modifier = Modifier.heightIn(max = 420.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -467,7 +467,7 @@ private fun MissionsDialog(
                             Text(mission.descriptionBn, style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
                         }
                         Text(
-                            text = "+${mission.coinReward} কয়েন",
+                            text = "+${mission.coinReward} Coins",
                             style = MaterialTheme.typography.labelMedium,
                             color = RoyalGoldBright
                         )
@@ -492,12 +492,12 @@ private fun MissionsDialog(
                             color = ParchmentMuted
                         )
                         when {
-                            claimed -> Text("সংগৃহীত", style = MaterialTheme.typography.labelMedium, color = RoyalEmerald)
+                            claimed -> Text("Claimed", style = MaterialTheme.typography.labelMedium, color = RoyalEmerald)
                             completed -> GoldPrimaryButton(
-                                text = "সংগ্রহ করুন",
+                                text = "Claim",
                                 onClick = { viewModel.claimMission(mission) }
                             )
-                            else -> Text("চলমান", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
+                            else -> Text("In Progress", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
                         }
                     }
                 }
@@ -511,7 +511,7 @@ private fun InventoryDialog(
     state: PlayerState,
     viewModel: RoyalChessViewModel
 ) {
-    RoyalDialogCard(title = "কালেকশন / ইনভেন্টরি", onDismiss = viewModel::closeDialog) {
+    RoyalDialogCard(title = "Collection / Inventory", onDismiss = viewModel::closeDialog) {
         LazyColumn(
             modifier = Modifier.heightIn(max = 460.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -521,13 +521,13 @@ private fun InventoryDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    StatChip("হিন্ট বাকি", "${state.hintsCount}", RoyalGoldBright, Modifier.weight(1f))
-                    StatChip("আনডু বাকি", "${state.undosCount}", RoyalEmerald, Modifier.weight(1f))
+                    StatChip("Hints Left", "${state.hintsCount}", RoyalGoldBright, Modifier.weight(1f))
+                    StatChip("Undos Left", "${state.undosCount}", RoyalEmerald, Modifier.weight(1f))
                 }
             }
 
             item {
-                Text("আপনার অ্যাভাটার", style = MaterialTheme.typography.titleSmall, color = IvoryText)
+                Text("Your Avatars", style = MaterialTheme.typography.titleSmall, color = IvoryText)
                 Spacer(Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -554,7 +554,7 @@ private fun InventoryDialog(
             }
 
             item {
-                Text("আপনার ফ্রেম", style = MaterialTheme.typography.titleSmall, color = IvoryText)
+                Text("Your Frames", style = MaterialTheme.typography.titleSmall, color = IvoryText)
                 Spacer(Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -574,7 +574,7 @@ private fun InventoryDialog(
             }
 
             item {
-                Text("বোর্ড থিম", style = MaterialTheme.typography.titleSmall, color = IvoryText)
+                Text("Board Themes", style = MaterialTheme.typography.titleSmall, color = IvoryText)
                 Spacer(Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -599,7 +599,7 @@ private fun InventoryDialog(
             }
 
             item {
-                Text("গুটির সেট", style = MaterialTheme.typography.titleSmall, color = IvoryText)
+                Text("Piece Sets", style = MaterialTheme.typography.titleSmall, color = IvoryText)
                 Spacer(Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -628,7 +628,7 @@ private fun InventoryDialog(
 
             item {
                 GoldPrimaryButton(
-                    text = "আরও আইটেম কিনতে শপে যান",
+                    text = "Visit Shop to Unlock More",
                     onClick = {
                         viewModel.closeDialog()
                         viewModel.selectLobbyTab(LobbyTab.SHOP)
@@ -646,9 +646,9 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
     var selectedColor by remember { mutableStateOf(PieceColor.WHITE) }
     var timeSeconds by remember { mutableIntStateOf(600) }
 
-    RoyalDialogCard(title = "কম্পিউটার ম্যাচ সেটআপ", onDismiss = viewModel::closeDialog) {
+    RoyalDialogCard(title = "Computer Match Setup", onDismiss = viewModel::closeDialog) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("কঠিনতার মাত্রা বেছে নিন", style = MaterialTheme.typography.titleSmall, color = IvoryText)
+            Text("Choose Difficulty", style = MaterialTheme.typography.titleSmall, color = IvoryText)
 
             ChessDifficulty.entries.forEach { diff ->
                 val selected = selectedDifficulty == diff
@@ -675,7 +675,7 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
                     Spacer(Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text("${diff.bnName} (${diff.botName})", style = MaterialTheme.typography.titleMedium, color = IvoryText)
-                        Text("রেটিং ${diff.rating}", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
+                        Text("Rating ${diff.rating}", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.MonetizationOn, null, tint = RoyalGoldBright, modifier = Modifier.size(16.dp))
@@ -685,12 +685,12 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
                 }
             }
 
-            Text("আপনার গুটির রঙ", style = MaterialTheme.typography.titleSmall, color = IvoryText)
+            Text("Play As", style = MaterialTheme.typography.titleSmall, color = IvoryText)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 FilterChip(
                     selected = selectedColor == PieceColor.WHITE,
                     onClick = { selectedColor = PieceColor.WHITE },
-                    label = { Text("সাদা (আগে চাল)") },
+                    label = { Text("White (First)") },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = RoyalGold,
                         selectedLabelColor = Color(0xFF1D1506)
@@ -699,7 +699,7 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
                 FilterChip(
                     selected = selectedColor == PieceColor.BLACK,
                     onClick = { selectedColor = PieceColor.BLACK },
-                    label = { Text("কালো") },
+                    label = { Text("Black") },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = RoyalGold,
                         selectedLabelColor = Color(0xFF1D1506)
@@ -707,9 +707,9 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
                 )
             }
 
-            Text("সময়সীমা", style = MaterialTheme.typography.titleSmall, color = IvoryText)
+            Text("Time Control", style = MaterialTheme.typography.titleSmall, color = IvoryText)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(300 to "৫ মি.", 600 to "১০ মি.", 900 to "১৫ মি.").forEach { (sec, label) ->
+                listOf(300 to "5 min", 600 to "10 min", 900 to "15 min").forEach { (sec, label) ->
                     FilterChip(
                         selected = timeSeconds == sec,
                         onClick = { timeSeconds = sec },
@@ -723,7 +723,7 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
             }
 
             GoldPrimaryButton(
-                text = "Start — খেলা শুরু করুন",
+                text = "Start Match",
                 onClick = { viewModel.startComputerMatch(selectedDifficulty, selectedColor, timeSeconds) },
                 modifier = Modifier.fillMaxWidth(),
                 testTag = "start_computer_match_button"
@@ -738,7 +738,7 @@ private fun PuzzlePickerDialog(
     viewModel: RoyalChessViewModel
 ) {
     val puzzles = remember { viewModel.getPuzzles() }
-    RoyalDialogCard(title = "চেকমেট পাজল চ্যালেঞ্জ", onDismiss = viewModel::closeDialog) {
+    RoyalDialogCard(title = "Checkmate Puzzle Challenges", onDismiss = viewModel::closeDialog) {
         LazyColumn(
             modifier = Modifier.heightIn(max = 440.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -761,12 +761,12 @@ private fun PuzzlePickerDialog(
                             Text(pz.titleBn, style = MaterialTheme.typography.titleMedium, color = IvoryText)
                             if (solved) {
                                 Spacer(Modifier.width(6.dp))
-                                Icon(Icons.Rounded.CheckCircle, "সমাধান হয়েছে", tint = RoyalEmerald, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.CheckCircle, "Solved", tint = RoyalEmerald, modifier = Modifier.size(16.dp))
                             }
                         }
                         Text("${pz.objectiveBn} • ${pz.difficultyBn}", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
                     }
-                    Text("+${pz.coinReward} কয়েন", style = MaterialTheme.typography.labelMedium, color = RoyalGoldBright)
+                    Text("+${pz.coinReward} Coins", style = MaterialTheme.typography.labelMedium, color = RoyalGoldBright)
                 }
             }
         }
@@ -775,7 +775,7 @@ private fun PuzzlePickerDialog(
 
 @Composable
 private fun OnlineDisconnectDialog(viewModel: RoyalChessViewModel) {
-    RoyalDialogCard(title = "অনলাইন ম্যাচমেকিং", onDismiss = viewModel::closeDialog) {
+    RoyalDialogCard(title = "Online Matchmaking", onDismiss = viewModel::closeDialog) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -788,22 +788,22 @@ private fun OnlineDisconnectDialog(viewModel: RoyalChessViewModel) {
                     .clip(CircleShape)
                     .background(Color(0x33D94B57))
             ) {
-                Icon(Icons.Rounded.CloudOff, "অফলাইন", tint = CrimsonRuby, modifier = Modifier.size(34.dp))
+                Icon(Icons.Rounded.CloudOff, "Offline", tint = CrimsonRuby, modifier = Modifier.size(34.dp))
             }
             Text(
-                text = "অনলাইন সার্ভার সংযোগ বিচ্ছিন্ন",
+                text = "Online Server Disconnected",
                 style = MaterialTheme.typography.titleLarge,
                 color = IvoryText,
                 textAlign = TextAlign.Center
             )
             Text(
-                text = "লাইভ অনলাইন ম্যাচমেকিং চালু করতে Firebase ক্লাউড সেটআপ প্রয়োজন। আপনি চাইলে এখনই বটের বিপক্ষে রেটেড প্র্যাকটিস ম্যাচ খেলতে পারেন!",
+                text = "Live online matchmaking requires Firebase cloud setup. You can play a rated practice match against the Computer right now!",
                 style = MaterialTheme.typography.bodyMedium,
                 color = ParchmentMuted,
                 textAlign = TextAlign.Center
             )
             GoldPrimaryButton(
-                text = "কম্পিউটারের সাথে খেলুন",
+                text = "Play vs Computer",
                 onClick = {
                     viewModel.closeDialog()
                     viewModel.openDialog(LobbyDialog.ComputerSetup)
@@ -811,7 +811,7 @@ private fun OnlineDisconnectDialog(viewModel: RoyalChessViewModel) {
                 modifier = Modifier.fillMaxWidth()
             )
             TextButton(onClick = viewModel::closeDialog) {
-                Text("লবিতে ফিরে যান", color = ParchmentMuted)
+                Text("Back to Lobby", color = ParchmentMuted)
             }
         }
     }

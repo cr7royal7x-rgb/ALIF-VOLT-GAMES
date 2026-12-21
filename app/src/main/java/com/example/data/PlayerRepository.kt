@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.map
 import kotlin.random.Random
 
 data class PlayerState(
-    val playerName: String = "রয়্যাল প্লেয়ার",
+    val playerName: String = "Royal Player",
     val playerId: String = "RC-100001",
     val coins: Int = 350,
     val xp: Int = 0,
@@ -339,7 +339,7 @@ class PlayerRepository(
 
     suspend fun addFriend(playerId: String, name: String): Boolean {
         val cleanId = playerId.trim().uppercase()
-        val cleanName = name.trim().take(18).ifEmpty { "বন্ধু $cleanId" }
+        val cleanName = name.trim().take(18).ifEmpty { "Friend $cleanId" }
         if (cleanId.length < 4) return false
         val av = GameCatalog.avatars[Random.nextInt(GameCatalog.avatars.size)].id
         val fr = GameCatalog.frames[Random.nextInt(GameCatalog.frames.size)].id
@@ -377,7 +377,7 @@ class PlayerRepository(
         val randomNum = Random.nextInt(100000, 999999)
         return PlayerProfileEntity(
             id = 1,
-            playerName = "রয়্যাল প্লেয়ার",
+            playerName = "Royal Player",
             playerId = "RC-$randomNum",
             coins = 350,
             xp = 0,

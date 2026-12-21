@@ -56,7 +56,7 @@ data class MatchConfig(
     val difficulty: ChessDifficulty = ChessDifficulty.MEDIUM,
     val playerColor: PieceColor = PieceColor.WHITE,
     val timeControlSeconds: Int = 600,
-    val opponentName: String = "রয়্যাল বট",
+    val opponentName: String = "Royal Bot",
     val opponentAvatarId: String = "av_rook",
     val opponentFrameId: String = "fr_royal_gold",
     val puzzle: PuzzleDefinition? = null
@@ -122,7 +122,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
     private val _loadingPercent = MutableStateFlow(1)
     val loadingPercent: StateFlow<Int> = _loadingPercent.asStateFlow()
 
-    private val _loadingSubtitle = MutableStateFlow("রয়্যাল বোর্ড প্রস্তুত হচ্ছে...")
+    private val _loadingSubtitle = MutableStateFlow("Preparing Royal Board...")
     val loadingSubtitle: StateFlow<String> = _loadingSubtitle.asStateFlow()
 
     private val _inGameState = MutableStateFlow<InGameUiState?>(null)
@@ -156,10 +156,10 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
             for (p in 1..100) {
                 _loadingPercent.value = p
                 _loadingSubtitle.value = when {
-                    p < 30 -> "রয়্যাল চেস ইঞ্জিন লোড হচ্ছে..."
-                    p < 65 -> "বোর্ড ও গুটির সেট প্রস্তুত হচ্ছে..."
-                    p < 92 -> "আপনার প্রোফাইল ও কয়েন সিঙ্ক হচ্ছে..."
-                    else -> "প্রস্তুত! স্বাগতম..."
+                    p < 30 -> "Loading Royal Chess engine..."
+                    p < 65 -> "Preparing boards and piece sets..."
+                    p < 92 -> "Syncing your profile and coins..."
+                    else -> "Ready! Welcome..."
                 }
                 delay(if (p in 40..75) 14L else 18L)
             }
@@ -210,7 +210,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
             mode = GameMode.TWO_PLAYER,
             playerColor = PieceColor.WHITE,
             timeControlSeconds = timeSeconds,
-            opponentName = "প্লেয়ার ২",
+            opponentName = "Player 2",
             opponentAvatarId = "av_queen",
             opponentFrameId = "fr_amethyst"
         )
@@ -236,7 +236,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
             mode = GameMode.PUZZLE,
             playerColor = PieceColor.WHITE,
             timeControlSeconds = 0,
-            opponentName = "পাজল চ্যালেঞ্জ",
+            opponentName = "Puzzle Challenge",
             opponentAvatarId = "av_bishop",
             opponentFrameId = "fr_royal_gold",
             puzzle = puzzle
@@ -259,9 +259,9 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
             for (p in 1..100) {
                 _loadingPercent.value = p
                 _loadingSubtitle.value = when {
-                    p < 35 -> "${config.mode.bnTitle} ম্যাচ প্রস্তুত হচ্ছে..."
-                    p < 70 -> "বোর্ড ও ঘড়ি সেট করা হচ্ছে..."
-                    else -> "খেলা শুরু হচ্ছে!"
+                    p < 35 -> "Preparing ${config.mode.bnTitle} match..."
+                    p < 70 -> "Setting up board and clocks..."
+                    else -> "Starting match!"
                 }
                 delay(12L)
             }
@@ -390,7 +390,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                 it?.copy(
                     selectedSquare = null,
                     legalTargets = emptyList(),
-                    puzzleFeedback = "এটি সঠিক চাল নয় — আবার চেষ্টা করুন বা হিন্ট নিন!"
+                    puzzleFeedback = "Not the best move — try again or use a Hint!"
                 )
             }
             return
@@ -408,7 +408,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                 legalTargets = emptyList(),
                 hintMove = null,
                 puzzleStepIndex = nextStep,
-                puzzleFeedback = "দারুণ চাল!"
+                puzzleFeedback = "Great move!"
             )
         }
 
@@ -440,7 +440,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                     boardState = afterReply,
                     history = it.history + current.boardState,
                     puzzleStepIndex = nextStep + 1,
-                    puzzleFeedback = "এখন চূড়ান্ত চাল দিন!"
+                    puzzleFeedback = "Now deliver the final move!"
                 )
             }
         }
@@ -610,7 +610,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             val ok = repository.consumeHint()
             if (!ok) {
-                emitToast("পর্যাপ্ত হিন্ট নেই! শপ থেকে কয়েন দিয়ে কিনুন।")
+                emitToast("Not enough hints! Buy more with coins in the Shop.")
                 return@launch
             }
             if (g.config.mode == GameMode.PUZZLE && g.config.puzzle != null) {
@@ -639,7 +639,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                         isPaused = false
                     )
                 }
-                emitToast("সেরা চালটি বোর্ডে হাইলাইট করা হয়েছে!")
+                emitToast("Best move highlighted on the board!")
             }
         }
     }
@@ -647,14 +647,14 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
     fun undoLastMove() {
         val g = _inGameState.value ?: return
         if (g.history.isEmpty() || g.isAiThinking || !isBoardActive(g.boardState.status)) {
-            emitToast("ব্যাকে যাওয়ার মতো কোনো চাল নেই।")
+            emitToast("No moves to undo.")
             return
         }
         viewModelScope.launch {
             if (g.config.mode != GameMode.PUZZLE) {
                 val ok = repository.consumeUndo()
                 if (!ok) {
-                    emitToast("পর্যাপ্ত আনডু নেই! শপ থেকে কয়েন দিয়ে কিনুন।")
+                    emitToast("Not enough undos! Buy more with coins in the Shop.")
                     return@launch
                 }
             }
@@ -717,7 +717,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
     fun updatePlayerName(name: String) {
         viewModelScope.launch {
             repository.updateName(name)
-            emitToast("নাম সংরক্ষিত হয়েছে!")
+            emitToast("Name saved!")
         }
     }
 
@@ -750,43 +750,43 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
     fun buyAvatar(item: AvatarItem) = viewModelScope.launch {
         if (repository.buyAvatar(item)) {
             sound.playCoin()
-            emitToast("${item.nameBn} আনলক ও সেট হয়েছে!")
-        } else emitToast("পর্যাপ্ত কয়েন নেই।")
+            emitToast("${item.nameBn} unlocked and equipped!")
+        } else emitToast("Not enough coins.")
     }
 
     fun buyFrame(item: FrameItem) = viewModelScope.launch {
         if (repository.buyFrame(item)) {
             sound.playCoin()
-            emitToast("${item.nameBn} আনলক ও সেট হয়েছে!")
-        } else emitToast("পর্যাপ্ত কয়েন নেই।")
+            emitToast("${item.nameBn} unlocked and equipped!")
+        } else emitToast("Not enough coins.")
     }
 
     fun buyBoard(item: BoardThemeItem) = viewModelScope.launch {
         if (repository.buyBoard(item)) {
             sound.playCoin()
-            emitToast("${item.nameBn} আনলক ও সেট হয়েছে!")
-        } else emitToast("পর্যাপ্ত কয়েন নেই।")
+            emitToast("${item.nameBn} unlocked and equipped!")
+        } else emitToast("Not enough coins.")
     }
 
     fun buyPieceSet(item: PieceSetItem) = viewModelScope.launch {
         if (repository.buyPieceSet(item)) {
             sound.playCoin()
-            emitToast("${item.nameBn} আনলক ও সেট হয়েছে!")
-        } else emitToast("পর্যাপ্ত কয়েন নেই।")
+            emitToast("${item.nameBn} unlocked and equipped!")
+        } else emitToast("Not enough coins.")
     }
 
     fun buyHintPack() = viewModelScope.launch {
         if (repository.buyHintPack()) {
             sound.playCoin()
-            emitToast("+${GameCatalog.HINT_PACK_QTY} হিন্ট যোগ হয়েছে!")
-        } else emitToast("পর্যাপ্ত কয়েন নেই।")
+            emitToast("+${GameCatalog.HINT_PACK_QTY} Hints added!")
+        } else emitToast("Not enough coins.")
     }
 
     fun buyUndoPack() = viewModelScope.launch {
         if (repository.buyUndoPack()) {
             sound.playCoin()
-            emitToast("+${GameCatalog.UNDO_PACK_QTY} আনডু যোগ হয়েছে!")
-        } else emitToast("পর্যাপ্ত কয়েন নেই।")
+            emitToast("+${GameCatalog.UNDO_PACK_QTY} Undos added!")
+        } else emitToast("Not enough coins.")
     }
 
     fun claimDailyReward(onClaimed: (DailyRewardDay) -> Unit = {}) = viewModelScope.launch {
@@ -794,9 +794,9 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
         if (reward != null) {
             sound.playVictory()
             onClaimed(reward)
-            emitToast("+${reward.coins} কয়েন সংগ্রহ করেছেন!")
+            emitToast("+${reward.coins} Coins claimed!")
         } else {
-            emitToast("আজকের ফ্রি রিওয়ার্ড নেওয়া হয়ে গেছে।")
+            emitToast("Today's free reward has already been claimed.")
         }
     }
 
@@ -804,29 +804,29 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
         val outcome = repository.claimMission(mission)
         if (outcome != null) {
             sound.playVictory()
-            val extra = if (outcome.leveledUp) " — লেভেল আপ!" else ""
-            emitToast("+${outcome.coinsEarned} কয়েন ও +${outcome.xpEarned} XP$extra")
+            val extra = if (outcome.leveledUp) " — Level Up!" else ""
+            emitToast("+${outcome.coinsEarned} Coins & +${outcome.xpEarned} XP$extra")
         }
     }
 
     fun addFriend(playerId: String, name: String) = viewModelScope.launch {
         if (repository.addFriend(playerId, name)) {
             sound.playCoin()
-            emitToast("বন্ধু তালিকায় যোগ হয়েছে!")
+            emitToast("Friend added to your list!")
         } else {
-            emitToast("সঠিক প্লেয়ার আইডি লিখুন (কমপক্ষে ৪ অক্ষর)।")
+            emitToast("Enter a valid Player ID (at least 4 characters).")
         }
     }
 
     fun removeFriend(playerId: String) = viewModelScope.launch {
         repository.removeFriend(playerId)
-        emitToast("বন্ধু তালিকা থেকে সরানো হয়েছে।")
+        emitToast("Removed from friends list.")
     }
 
     fun resetAllData() = viewModelScope.launch {
         repository.resetAllData()
         closeDialog()
-        emitToast("সব লোকাল ডেটা রিসেট হয়েছে।")
+        emitToast("All local data has been reset.")
     }
 
     fun getPuzzles(): List<PuzzleDefinition> = PuzzleBank.all

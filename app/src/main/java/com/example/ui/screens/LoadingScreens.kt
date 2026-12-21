@@ -92,13 +92,13 @@ fun AppLaunchLoadingScreen(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "রয়্যাল চেস",
-                        style = MaterialTheme.typography.headlineMedium,
+                        text = "Classic Strategy & Tactics",
+                        style = MaterialTheme.typography.titleMedium,
                         color = IvoryText
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "রাজকীয় কৌশল ও বুদ্ধিমত্তার লড়াই",
+                        text = "Master the board. Claim the crown.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = ParchmentMuted
                     )
@@ -205,7 +205,7 @@ fun MatchLoadingScreen(
                     if (config.mode == com.example.chess.GameMode.COMPUTER) {
                         Spacer(modifier = Modifier.height(18.dp))
                         Text(
-                            text = "লেভেল: ${config.difficulty.bnName} (${config.difficulty.rating})",
+                            text = "Level: ${config.difficulty.bnName} (${config.difficulty.rating})",
                             style = MaterialTheme.typography.bodyMedium,
                             color = ParchmentMuted
                         )

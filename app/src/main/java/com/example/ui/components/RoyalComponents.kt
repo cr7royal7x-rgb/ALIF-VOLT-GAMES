@@ -264,7 +264,7 @@ fun CoinPill(
     ) {
         Icon(
             imageVector = Icons.Rounded.MonetizationOn,
-            contentDescription = "কয়েন",
+            contentDescription = "Coins",
             tint = RoyalGoldBright,
             modifier = Modifier.size(20.dp)
         )
@@ -288,7 +288,7 @@ fun CoinPill(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
-                    contentDescription = "শপ খুলুন",
+                    contentDescription = "Open Shop",
                     tint = Color(0xFF1C1406),
                     modifier = Modifier.size(16.dp)
                 )
@@ -313,7 +313,7 @@ fun SoundToggleLogo(
     ) {
         Icon(
             imageVector = Icons.Rounded.VolumeUp,
-            contentDescription = if (soundEnabled) "সাউন্ড চালু আছে" else "সাউন্ড বন্ধ আছে",
+            contentDescription = if (soundEnabled) "Sound On" else "Sound Off",
             tint = if (soundEnabled) tint else Color(0xFF9AA1B2),
             modifier = Modifier.size(size)
         )
