@@ -22,14 +22,20 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "Using ANDROID_HOME=$SDK_DIR"
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;36.0.0" || true
+          fi
 
-      - name: Restore debug keystore for signing
+      - name: Prepare debug keystore for signing
         run: |
           if [ -f debug.keystore.base64 ]; then
             base64 -d debug.keystore.base64 > debug.keystore
-          else
+          elif [ ! -f debug.keystore ]; then
             keytool -genkeypair -v \
               -keystore debug.keystore \
               -storepass android \
@@ -41,16 +47,21 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Setup Gradle
+      - name: Setup Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Make gradlew executable
-        run: chmod +x gradlew
+        with:
+          gradle-version: '9.3.1'
 
       - name: Build Royal Chess APK
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: |
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          else
+            gradle :app:assembleDebug --no-daemon --stacktrace
+          fi
 
-      - name: Rename APK
+      - name: Copy APK
         run: cp app/build/outputs/apk/debug/app-debug.apk Royal-Chess.apk
 
       - name: Upload APK Artifact
@@ -64,7 +75,7 @@ jobs:
         with:
           tag_name: v1.0-latest
           name: Royal Chess APK (Direct Phone Download)
-          body: Download **Royal-Chess.apk** directly on your Android phone, tap it, allow unknown apps if asked, and install to play!
+          body: Download **Royal-Chess.apk** directly on your Android phone, tap it, allow unknown apps if prompted, and install to play!
           files: Royal-Chess.apk
           prerelease: false
         env:
