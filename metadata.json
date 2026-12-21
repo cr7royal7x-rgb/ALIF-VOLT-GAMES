@@ -1,0 +1,6 @@
+{
+  "name": "Royal Chess",
+  "description": "Royal Chess in Bangla with AI modes, online matchmaking, friends challenges, puzzles, daily rewards, missions, and cosmetic collection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

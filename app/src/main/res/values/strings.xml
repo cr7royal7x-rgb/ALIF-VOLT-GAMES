@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Royal Chess</string>
+    <string name="brand_english">ROYAL CHESS</string>
+    <string name="brand_bangla">রয়্যাল চেস</string>
+    <string name="nav_home">হোম</string>
+    <string name="nav_shop">শপ</string>
+    <string name="nav_friends">বন্ধু</string>
+</resources>

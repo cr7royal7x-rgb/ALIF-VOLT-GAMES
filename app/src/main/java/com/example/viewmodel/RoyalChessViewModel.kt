@@ -1,0 +1,856 @@
+package com.example.viewmodel
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.audio.SoundEffects
+import com.example.chess.BoardState
+import com.example.chess.ChessAi
+import com.example.chess.ChessDifficulty
+import com.example.chess.ChessEngine
+import com.example.chess.ChessMove
+import com.example.chess.GameMode
+import com.example.chess.GameStatus
+import com.example.chess.PieceColor
+import com.example.chess.PieceType
+import com.example.chess.PuzzleBank
+import com.example.chess.PuzzleDefinition
+import com.example.chess.Square
+import com.example.data.AvatarItem
+import com.example.data.BoardThemeItem
+import com.example.data.DailyRewardDay
+import com.example.data.FrameItem
+import com.example.data.FriendEntity
+import com.example.data.GameCatalog
+import com.example.data.MatchRewardOutcome
+import com.example.data.MissionItem
+import com.example.data.PieceSetItem
+import com.example.data.PlayerRepository
+import com.example.data.PlayerState
+import com.example.data.RoyalChessDatabase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.random.Random
+
+enum class LobbyTab { HOME, SHOP, FRIENDS }
+
+sealed class AppScreen {
+    data object AppLaunchLoading : AppScreen()
+    data object Lobby : AppScreen()
+    data class MatchLoading(val config: MatchConfig) : AppScreen()
+    data class InGame(val config: MatchConfig) : AppScreen()
+}
+
+data class MatchConfig(
+    val mode: GameMode,
+    val difficulty: ChessDifficulty = ChessDifficulty.MEDIUM,
+    val playerColor: PieceColor = PieceColor.WHITE,
+    val timeControlSeconds: Int = 600,
+    val opponentName: String = "রয়্যাল বট",
+    val opponentAvatarId: String = "av_rook",
+    val opponentFrameId: String = "fr_royal_gold",
+    val puzzle: PuzzleDefinition? = null
+)
+
+sealed class LobbyDialog {
+    data object None : LobbyDialog()
+    data object Profile : LobbyDialog()
+    data object Settings : LobbyDialog()
+    data object FreeReward : LobbyDialog()
+    data object Missions : LobbyDialog()
+    data object Inventory : LobbyDialog()
+    data object ComputerSetup : LobbyDialog()
+    data object PuzzlePicker : LobbyDialog()
+    data object OnlineStatus : LobbyDialog()
+}
+
+data class InGameUiState(
+    val config: MatchConfig,
+    val boardState: BoardState,
+    val history: List<BoardState> = emptyList(),
+    val selectedSquare: Square? = null,
+    val legalTargets: List<ChessMove> = emptyList(),
+    val hintMove: ChessMove? = null,
+    val pendingPromotion: Pair<Square, Square>? = null,
+    val whiteTimeSeconds: Int = 600,
+    val blackTimeSeconds: Int = 600,
+    val isAiThinking: Boolean = false,
+    val isPaused: Boolean = false,
+    val showSettingsDialog: Boolean = false,
+    val showEmojiPicker: Boolean = false,
+    val showResignConfirm: Boolean = false,
+    val showLeaveConfirm: Boolean = false,
+    val showPlayAgainConfirm: Boolean = false,
+    val playerEmoji: String? = null,
+    val opponentEmoji: String? = null,
+    val puzzleStepIndex: Int = 0,
+    val puzzleFeedback: String? = null,
+    val showMoveHints: Boolean = true,
+    val showCoords: Boolean = true,
+    val resultOutcome: MatchRewardOutcome? = null,
+    val resultRecorded: Boolean = false
+)
+
+class RoyalChessViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val db = RoyalChessDatabase.getInstance(application)
+    private val repository = PlayerRepository(db)
+    val sound = SoundEffects()
+
+    private val _playerState = MutableStateFlow(PlayerState())
+    val playerState: StateFlow<PlayerState> = _playerState.asStateFlow()
+
+    private val _screen = MutableStateFlow<AppScreen>(AppScreen.AppLaunchLoading)
+    val screen: StateFlow<AppScreen> = _screen.asStateFlow()
+
+    private val _lobbyTab = MutableStateFlow(LobbyTab.HOME)
+    val lobbyTab: StateFlow<LobbyTab> = _lobbyTab.asStateFlow()
+
+    private val _lobbyDialog = MutableStateFlow<LobbyDialog>(LobbyDialog.None)
+    val lobbyDialog: StateFlow<LobbyDialog> = _lobbyDialog.asStateFlow()
+
+    private val _loadingPercent = MutableStateFlow(1)
+    val loadingPercent: StateFlow<Int> = _loadingPercent.asStateFlow()
+
+    private val _loadingSubtitle = MutableStateFlow("রয়্যাল বোর্ড প্রস্তুত হচ্ছে...")
+    val loadingSubtitle: StateFlow<String> = _loadingSubtitle.asStateFlow()
+
+    private val _inGameState = MutableStateFlow<InGameUiState?>(null)
+    val inGameState: StateFlow<InGameUiState?> = _inGameState.asStateFlow()
+
+    private val _toast = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val toast: SharedFlow<String> = _toast.asSharedFlow()
+
+    private var clockJob: Job? = null
+    private var aiJob: Job? = null
+    private var loadingJob: Job? = null
+    private var playerEmojiJob: Job? = null
+    private var opponentEmojiJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            repository.ensureInitialized()
+            repository.playerStateFlow.collect { state ->
+                _playerState.value = state
+                sound.enabled = state.soundEnabled
+            }
+        }
+        startAppLaunchLoading()
+    }
+
+    private fun startAppLaunchLoading() {
+        loadingJob?.cancel()
+        _screen.value = AppScreen.AppLaunchLoading
+        _loadingPercent.value = 1
+        loadingJob = viewModelScope.launch {
+            for (p in 1..100) {
+                _loadingPercent.value = p
+                _loadingSubtitle.value = when {
+                    p < 30 -> "রয়্যাল চেস ইঞ্জিন লোড হচ্ছে..."
+                    p < 65 -> "বোর্ড ও গুটির সেট প্রস্তুত হচ্ছে..."
+                    p < 92 -> "আপনার প্রোফাইল ও কয়েন সিঙ্ক হচ্ছে..."
+                    else -> "প্রস্তুত! স্বাগতম..."
+                }
+                delay(if (p in 40..75) 14L else 18L)
+            }
+            delay(180L)
+            _screen.value = AppScreen.Lobby
+        }
+    }
+
+    fun selectLobbyTab(tab: LobbyTab) {
+        _lobbyTab.value = tab
+    }
+
+    fun openDialog(dialog: LobbyDialog) {
+        _lobbyDialog.value = dialog
+    }
+
+    fun closeDialog() {
+        _lobbyDialog.value = LobbyDialog.None
+    }
+
+    // ---- Match Launching with 1% - 100% Loading Screen ----
+
+    fun startComputerMatch(difficulty: ChessDifficulty, playerColor: PieceColor, timeSeconds: Int) {
+        closeDialog()
+        val config = MatchConfig(
+            mode = GameMode.COMPUTER,
+            difficulty = difficulty,
+            playerColor = playerColor,
+            timeControlSeconds = timeSeconds,
+            opponentName = difficulty.botName,
+            opponentAvatarId = when (difficulty) {
+                ChessDifficulty.EASY -> "av_knight"
+                ChessDifficulty.MEDIUM -> "av_rook"
+                ChessDifficulty.HARD -> "av_crown"
+            },
+            opponentFrameId = when (difficulty) {
+                ChessDifficulty.EASY -> "fr_jade"
+                ChessDifficulty.MEDIUM -> "fr_silver"
+                ChessDifficulty.HARD -> "fr_crown"
+            }
+        )
+        launchMatchWithLoading(config)
+    }
+
+    fun startTwoPlayerMatch(timeSeconds: Int = 600) {
+        closeDialog()
+        val config = MatchConfig(
+            mode = GameMode.TWO_PLAYER,
+            playerColor = PieceColor.WHITE,
+            timeControlSeconds = timeSeconds,
+            opponentName = "প্লেয়ার ২",
+            opponentAvatarId = "av_queen",
+            opponentFrameId = "fr_amethyst"
+        )
+        launchMatchWithLoading(config)
+    }
+
+    fun startFriendLocalChallenge(friend: FriendEntity) {
+        closeDialog()
+        val config = MatchConfig(
+            mode = GameMode.FRIEND_LOCAL,
+            playerColor = PieceColor.WHITE,
+            timeControlSeconds = 600,
+            opponentName = friend.displayName,
+            opponentAvatarId = friend.avatarId,
+            opponentFrameId = friend.frameId
+        )
+        launchMatchWithLoading(config)
+    }
+
+    fun startPuzzle(puzzle: PuzzleDefinition) {
+        closeDialog()
+        val config = MatchConfig(
+            mode = GameMode.PUZZLE,
+            playerColor = PieceColor.WHITE,
+            timeControlSeconds = 0,
+            opponentName = "পাজল চ্যালেঞ্জ",
+            opponentAvatarId = "av_bishop",
+            opponentFrameId = "fr_royal_gold",
+            puzzle = puzzle
+        )
+        launchMatchWithLoading(config)
+    }
+
+    fun restartCurrentMatch() {
+        val current = _inGameState.value ?: return
+        launchMatchWithLoading(current.config)
+    }
+
+    private fun launchMatchWithLoading(config: MatchConfig) {
+        clockJob?.cancel()
+        aiJob?.cancel()
+        loadingJob?.cancel()
+        _screen.value = AppScreen.MatchLoading(config)
+        _loadingPercent.value = 1
+        loadingJob = viewModelScope.launch {
+            for (p in 1..100) {
+                _loadingPercent.value = p
+                _loadingSubtitle.value = when {
+                    p < 35 -> "${config.mode.bnTitle} ম্যাচ প্রস্তুত হচ্ছে..."
+                    p < 70 -> "বোর্ড ও ঘড়ি সেট করা হচ্ছে..."
+                    else -> "খেলা শুরু হচ্ছে!"
+                }
+                delay(12L)
+            }
+            delay(140L)
+            enterGame(config)
+        }
+    }
+
+    private fun enterGame(config: MatchConfig) {
+        val initialBoard = if (config.mode == GameMode.PUZZLE && config.puzzle != null) {
+            ChessEngine.fromFen(config.puzzle.fen)
+        } else {
+            ChessEngine.initialState()
+        }
+        val prefs = _playerState.value
+        _inGameState.value = InGameUiState(
+            config = config,
+            boardState = initialBoard,
+            whiteTimeSeconds = config.timeControlSeconds,
+            blackTimeSeconds = config.timeControlSeconds,
+            showMoveHints = prefs.showHintsDefault,
+            showCoords = prefs.showCoordsDefault
+        )
+        _screen.value = AppScreen.InGame(config)
+        if (config.timeControlSeconds > 0 && config.mode != GameMode.PUZZLE) {
+            startClockTicker()
+        }
+        if (config.mode == GameMode.COMPUTER && config.playerColor == PieceColor.BLACK) {
+            triggerAiMove()
+        }
+    }
+
+    fun leaveToLobby() {
+        clockJob?.cancel()
+        aiJob?.cancel()
+        _inGameState.value = null
+        _screen.value = AppScreen.Lobby
+    }
+
+    // ---- Board Interaction ----
+
+    fun onSquareTapped(square: Square) {
+        val game = _inGameState.value ?: return
+        if (game.isPaused || game.isAiThinking || game.pendingPromotion != null) return
+        if (!isBoardActive(game.boardState.status)) return
+
+        // In Computer or Puzzle mode, only allow moves on player's side
+        if (game.config.mode == GameMode.COMPUTER && game.boardState.turn != game.config.playerColor) return
+        if (game.config.mode == GameMode.PUZZLE && game.boardState.turn != PieceColor.WHITE) return
+
+        val selected = game.selectedSquare
+        val matchingMove = game.legalTargets.firstOrNull { it.to == square }
+
+        if (selected != null && matchingMove != null) {
+            if (ChessEngine.isPromotionMove(game.boardState, selected, square)) {
+                _inGameState.update { it?.copy(pendingPromotion = selected to square) }
+            } else {
+                executePlayerMove(matchingMove)
+            }
+            return
+        }
+
+        val tappedPiece = game.boardState.pieceAt(square)
+        if (tappedPiece != null && tappedPiece.color == game.boardState.turn) {
+            val moves = ChessEngine.legalMovesFrom(game.boardState, square)
+            _inGameState.update {
+                it?.copy(
+                    selectedSquare = square,
+                    legalTargets = moves,
+                    puzzleFeedback = null
+                )
+            }
+        } else {
+            _inGameState.update {
+                it?.copy(selectedSquare = null, legalTargets = emptyList())
+            }
+        }
+    }
+
+    fun onPromotionSelected(type: PieceType) {
+        val game = _inGameState.value ?: return
+        val (from, to) = game.pendingPromotion ?: return
+        val move = ChessEngine.legalMovesFrom(game.boardState, from)
+            .firstOrNull { it.to == to && it.promotion == type } ?: return
+        _inGameState.update { it?.copy(pendingPromotion = null) }
+        executePlayerMove(move)
+    }
+
+    fun dismissPromotion() {
+        _inGameState.update { it?.copy(pendingPromotion = null) }
+    }
+
+    private fun executePlayerMove(move: ChessMove) {
+        val game = _inGameState.value ?: return
+
+        if (game.config.mode == GameMode.PUZZLE && game.config.puzzle != null) {
+            handlePuzzleMove(game, move, game.config.puzzle)
+            return
+        }
+
+        val nextBoard = ChessEngine.applyMove(game.boardState, move)
+        playMoveSound(move, nextBoard.status)
+
+        _inGameState.update {
+            it?.copy(
+                boardState = nextBoard,
+                history = it.history + game.boardState,
+                selectedSquare = null,
+                legalTargets = emptyList(),
+                hintMove = null
+            )
+        }
+
+        if (!isBoardActive(nextBoard.status)) {
+            finalizeGameOutcome(nextBoard.status)
+        } else if (game.config.mode == GameMode.COMPUTER && nextBoard.turn != game.config.playerColor) {
+            triggerAiMove()
+        }
+    }
+
+    private fun handlePuzzleMove(game: InGameUiState, move: ChessMove, puzzle: PuzzleDefinition) {
+        val expected = puzzle.solutionMoves.getOrNull(game.puzzleStepIndex)
+        if (expected == null || move.uci().lowercase() != expected.lowercase()) {
+            sound.playCheck()
+            _inGameState.update {
+                it?.copy(
+                    selectedSquare = null,
+                    legalTargets = emptyList(),
+                    puzzleFeedback = "এটি সঠিক চাল নয় — আবার চেষ্টা করুন বা হিন্ট নিন!"
+                )
+            }
+            return
+        }
+
+        val nextBoard = ChessEngine.applyMove(game.boardState, move)
+        val nextStep = game.puzzleStepIndex + 1
+        playMoveSound(move, nextBoard.status)
+
+        _inGameState.update {
+            it?.copy(
+                boardState = nextBoard,
+                history = it.history + game.boardState,
+                selectedSquare = null,
+                legalTargets = emptyList(),
+                hintMove = null,
+                puzzleStepIndex = nextStep,
+                puzzleFeedback = "দারুণ চাল!"
+            )
+        }
+
+        if (nextStep >= puzzle.solutionMoves.size || nextBoard.status is GameStatus.Checkmate) {
+            val solvedBoard = nextBoard.copy(status = GameStatus.PuzzleSolved(puzzle.coinReward, puzzle.xpReward))
+            _inGameState.update { it?.copy(boardState = solvedBoard) }
+            sound.playVictory()
+            viewModelScope.launch {
+                val outcome = repository.recordPuzzleSolved(puzzle.id, puzzle.coinReward, puzzle.xpReward)
+                sound.playCoin()
+                _inGameState.update { it?.copy(resultOutcome = outcome, resultRecorded = true) }
+            }
+            return
+        }
+
+        // Apply forced opponent reply in multi-move puzzles
+        val replyUci = puzzle.solutionMoves[nextStep]
+        viewModelScope.launch {
+            delay(480L)
+            val current = _inGameState.value ?: return@launch
+            val from = Square.fromAlgebraic(replyUci.substring(0, 2))
+            val to = Square.fromAlgebraic(replyUci.substring(2, 4))
+            val replyMove = ChessEngine.legalMovesFrom(current.boardState, from)
+                .firstOrNull { it.to == to } ?: return@launch
+            val afterReply = ChessEngine.applyMove(current.boardState, replyMove)
+            playMoveSound(replyMove, afterReply.status)
+            _inGameState.update {
+                it?.copy(
+                    boardState = afterReply,
+                    history = it.history + current.boardState,
+                    puzzleStepIndex = nextStep + 1,
+                    puzzleFeedback = "এখন চূড়ান্ত চাল দিন!"
+                )
+            }
+        }
+    }
+
+    private fun triggerAiMove() {
+        val game = _inGameState.value ?: return
+        aiJob?.cancel()
+        _inGameState.update { it?.copy(isAiThinking = true) }
+        aiJob = viewModelScope.launch {
+            val thinkDelay = when (game.config.difficulty) {
+                ChessDifficulty.EASY -> 480L
+                ChessDifficulty.MEDIUM -> 520L
+                ChessDifficulty.HARD -> 450L
+            }
+            val start = System.currentTimeMillis()
+            val chosen = withContext(Dispatchers.Default) {
+                ChessAi.chooseBestMove(game.boardState, game.config.difficulty)
+            }
+            val elapsed = System.currentTimeMillis() - start
+            if (elapsed < thinkDelay) delay(thinkDelay - elapsed)
+
+            val latest = _inGameState.value ?: return@launch
+            if (latest.isPaused || !isBoardActive(latest.boardState.status) || chosen == null) {
+                _inGameState.update { it?.copy(isAiThinking = false) }
+                return@launch
+            }
+            val nextBoard = ChessEngine.applyMove(latest.boardState, chosen)
+            playMoveSound(chosen, nextBoard.status)
+            _inGameState.update {
+                it?.copy(
+                    boardState = nextBoard,
+                    history = it.history + latest.boardState,
+                    isAiThinking = false,
+                    hintMove = null
+                )
+            }
+            if (chosen.isCapture && Random.nextFloat() < 0.35f) {
+                showOpponentEmoji(listOf("😎", "🔥", "🤔", "👏").random())
+            }
+            if (!isBoardActive(nextBoard.status)) {
+                finalizeGameOutcome(nextBoard.status)
+            }
+        }
+    }
+
+    private fun startClockTicker() {
+        clockJob?.cancel()
+        clockJob = viewModelScope.launch {
+            while (true) {
+                delay(1000L)
+                val g = _inGameState.value ?: break
+                if (g.isPaused || !isBoardActive(g.boardState.status)) continue
+                if (g.boardState.turn == PieceColor.WHITE) {
+                    val nw = (g.whiteTimeSeconds - 1).coerceAtLeast(0)
+                    _inGameState.update { it?.copy(whiteTimeSeconds = nw) }
+                    if (nw == 0) {
+                        val timeoutStatus = GameStatus.Timeout(PieceColor.BLACK)
+                        _inGameState.update { it?.copy(boardState = it.boardState.copy(status = timeoutStatus)) }
+                        finalizeGameOutcome(timeoutStatus)
+                    }
+                } else {
+                    val nb = (g.blackTimeSeconds - 1).coerceAtLeast(0)
+                    _inGameState.update { it?.copy(blackTimeSeconds = nb) }
+                    if (nb == 0) {
+                        val timeoutStatus = GameStatus.Timeout(PieceColor.WHITE)
+                        _inGameState.update { it?.copy(boardState = it.boardState.copy(status = timeoutStatus)) }
+                        finalizeGameOutcome(timeoutStatus)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun finalizeGameOutcome(status: GameStatus) {
+        val g = _inGameState.value ?: return
+        if (g.resultRecorded) return
+        clockJob?.cancel()
+        aiJob?.cancel()
+
+        val playerColor = g.config.playerColor
+        val isWin = when (status) {
+            is GameStatus.Checkmate -> status.winner == playerColor
+            is GameStatus.Resigned -> status.winner == playerColor
+            is GameStatus.Timeout -> status.winner == playerColor
+            else -> false
+        }
+        val isDraw = status is GameStatus.Stalemate ||
+            status is GameStatus.DrawInsufficientMaterial ||
+            status is GameStatus.DrawFiftyMove ||
+            status is GameStatus.DrawRepetition
+
+        val (coins, xp) = when {
+            g.config.mode == GameMode.COMPUTER && isWin ->
+                g.config.difficulty.coinReward to g.config.difficulty.xpReward
+            g.config.mode == GameMode.COMPUTER && isDraw ->
+                (g.config.difficulty.coinReward / 2) to (g.config.difficulty.xpReward / 2)
+            g.config.mode == GameMode.COMPUTER -> 15 to 20
+            isWin -> 75 to 55
+            isDraw -> 35 to 30
+            else -> 15 to 20
+        }
+
+        if (isWin) sound.playVictory() else sound.playDefeat()
+
+        viewModelScope.launch {
+            val outcome = repository.recordMatchResult(
+                isWin = isWin,
+                isDraw = isDraw,
+                isBotMatch = g.config.mode == GameMode.COMPUTER,
+                coinsEarned = coins,
+                xpEarned = xp
+            )
+            _inGameState.update { it?.copy(resultOutcome = outcome, resultRecorded = true) }
+        }
+    }
+
+    // ---- In-Game Action Bar & Popups ----
+
+    fun setInGameSettingsOpen(open: Boolean) {
+        _inGameState.update { it?.copy(showSettingsDialog = open, isPaused = open) }
+        if (!open) {
+            val g = _inGameState.value
+            if (g != null && g.config.mode == GameMode.COMPUTER &&
+                isBoardActive(g.boardState.status) &&
+                g.boardState.turn != g.config.playerColor && !g.isAiThinking
+            ) {
+                triggerAiMove()
+            }
+        }
+    }
+
+    fun toggleEmojiPicker() {
+        _inGameState.update { it?.copy(showEmojiPicker = !it.showEmojiPicker) }
+    }
+
+    fun sendPlayerEmoji(emoji: String) {
+        _inGameState.update { it?.copy(showEmojiPicker = false, playerEmoji = emoji) }
+        sound.playCoin()
+        playerEmojiJob?.cancel()
+        playerEmojiJob = viewModelScope.launch {
+            delay(2600L)
+            _inGameState.update { it?.copy(playerEmoji = null) }
+        }
+        val g = _inGameState.value
+        if (g != null && g.config.mode == GameMode.COMPUTER) {
+            viewModelScope.launch {
+                delay(900L)
+                showOpponentEmoji(GameCatalog.chatEmojis.random())
+            }
+        }
+    }
+
+    private fun showOpponentEmoji(emoji: String) {
+        _inGameState.update { it?.copy(opponentEmoji = emoji) }
+        opponentEmojiJob?.cancel()
+        opponentEmojiJob = viewModelScope.launch {
+            delay(2600L)
+            _inGameState.update { it?.copy(opponentEmoji = null) }
+        }
+    }
+
+    fun requestHint() {
+        val g = _inGameState.value ?: return
+        if (!isBoardActive(g.boardState.status) || g.isAiThinking) return
+
+        viewModelScope.launch {
+            val ok = repository.consumeHint()
+            if (!ok) {
+                emitToast("পর্যাপ্ত হিন্ট নেই! শপ থেকে কয়েন দিয়ে কিনুন।")
+                return@launch
+            }
+            if (g.config.mode == GameMode.PUZZLE && g.config.puzzle != null) {
+                val uci = g.config.puzzle.solutionMoves.getOrNull(g.puzzleStepIndex)
+                if (uci != null) {
+                    val from = Square.fromAlgebraic(uci.substring(0, 2))
+                    val to = Square.fromAlgebraic(uci.substring(2, 4))
+                    val move = ChessEngine.legalMovesFrom(g.boardState, from).firstOrNull { it.to == to }
+                    _inGameState.update {
+                        it?.copy(
+                            hintMove = move,
+                            puzzleFeedback = g.config.puzzle.hintBn,
+                            showSettingsDialog = false,
+                            isPaused = false
+                        )
+                    }
+                }
+            } else {
+                val hint = withContext(Dispatchers.Default) {
+                    ChessAi.chooseHintMove(g.boardState)
+                }
+                _inGameState.update {
+                    it?.copy(
+                        hintMove = hint,
+                        showSettingsDialog = false,
+                        isPaused = false
+                    )
+                }
+                emitToast("সেরা চালটি বোর্ডে হাইলাইট করা হয়েছে!")
+            }
+        }
+    }
+
+    fun undoLastMove() {
+        val g = _inGameState.value ?: return
+        if (g.history.isEmpty() || g.isAiThinking || !isBoardActive(g.boardState.status)) {
+            emitToast("ব্যাকে যাওয়ার মতো কোনো চাল নেই।")
+            return
+        }
+        viewModelScope.launch {
+            if (g.config.mode != GameMode.PUZZLE) {
+                val ok = repository.consumeUndo()
+                if (!ok) {
+                    emitToast("পর্যাপ্ত আনডু নেই! শপ থেকে কয়েন দিয়ে কিনুন।")
+                    return@launch
+                }
+            }
+            val stepsBack = if (g.config.mode == GameMode.COMPUTER && g.history.size >= 2) 2 else 1
+            val newHistory = g.history.dropLast(stepsBack)
+            val restored = g.history[g.history.size - stepsBack]
+            sound.playMove()
+            _inGameState.update {
+                it?.copy(
+                    boardState = restored,
+                    history = newHistory,
+                    selectedSquare = null,
+                    legalTargets = emptyList(),
+                    hintMove = null,
+                    puzzleStepIndex = (it.puzzleStepIndex - stepsBack).coerceAtLeast(0),
+                    puzzleFeedback = null
+                )
+            }
+        }
+    }
+
+    fun setResignConfirm(show: Boolean) {
+        _inGameState.update { it?.copy(showResignConfirm = show, isPaused = show || it.showSettingsDialog || it.showLeaveConfirm) }
+    }
+
+    fun confirmResign() {
+        val g = _inGameState.value ?: return
+        val winner = g.boardState.turn.opposite()
+        val status = GameStatus.Resigned(if (g.config.mode == GameMode.COMPUTER) g.config.playerColor.opposite() else winner)
+        _inGameState.update {
+            it?.copy(
+                showResignConfirm = false,
+                isPaused = false,
+                boardState = it.boardState.copy(status = status)
+            )
+        }
+        finalizeGameOutcome(status)
+    }
+
+    fun setLeaveConfirm(show: Boolean) {
+        _inGameState.update { it?.copy(showLeaveConfirm = show, isPaused = show || it.showSettingsDialog || it.showResignConfirm) }
+    }
+
+    fun setPlayAgainConfirm(show: Boolean) {
+        _inGameState.update { it?.copy(showPlayAgainConfirm = show, isPaused = show || it.showSettingsDialog) }
+    }
+
+    fun toggleInGameMoveHints() {
+        val g = _inGameState.value ?: return
+        _inGameState.update { it?.copy(showMoveHints = !g.showMoveHints) }
+    }
+
+    fun toggleInGameCoords() {
+        val g = _inGameState.value ?: return
+        _inGameState.update { it?.copy(showCoords = !g.showCoords) }
+    }
+
+    // ---- Profile, Cosmetics, Shop, Rewards, Missions, Friends, Settings ----
+
+    fun updatePlayerName(name: String) {
+        viewModelScope.launch {
+            repository.updateName(name)
+            emitToast("নাম সংরক্ষিত হয়েছে!")
+        }
+    }
+
+    fun toggleSound() {
+        val next = !_playerState.value.soundEnabled
+        sound.enabled = next
+        viewModelScope.launch {
+            repository.setSoundEnabled(next)
+            if (next) sound.playCoin()
+        }
+    }
+
+    fun toggleHaptics() {
+        viewModelScope.launch { repository.setHapticsEnabled(!_playerState.value.hapticsEnabled) }
+    }
+
+    fun toggleHintsDefault() {
+        viewModelScope.launch { repository.setShowHintsDefault(!_playerState.value.showHintsDefault) }
+    }
+
+    fun toggleCoordsDefault() {
+        viewModelScope.launch { repository.setShowCoordsDefault(!_playerState.value.showCoordsDefault) }
+    }
+
+    fun equipAvatar(id: String) = viewModelScope.launch { repository.equipAvatar(id) }
+    fun equipFrame(id: String) = viewModelScope.launch { repository.equipFrame(id) }
+    fun equipBoard(id: String) = viewModelScope.launch { repository.equipBoard(id) }
+    fun equipPieceSet(id: String) = viewModelScope.launch { repository.equipPieceSet(id) }
+
+    fun buyAvatar(item: AvatarItem) = viewModelScope.launch {
+        if (repository.buyAvatar(item)) {
+            sound.playCoin()
+            emitToast("${item.nameBn} আনলক ও সেট হয়েছে!")
+        } else emitToast("পর্যাপ্ত কয়েন নেই।")
+    }
+
+    fun buyFrame(item: FrameItem) = viewModelScope.launch {
+        if (repository.buyFrame(item)) {
+            sound.playCoin()
+            emitToast("${item.nameBn} আনলক ও সেট হয়েছে!")
+        } else emitToast("পর্যাপ্ত কয়েন নেই।")
+    }
+
+    fun buyBoard(item: BoardThemeItem) = viewModelScope.launch {
+        if (repository.buyBoard(item)) {
+            sound.playCoin()
+            emitToast("${item.nameBn} আনলক ও সেট হয়েছে!")
+        } else emitToast("পর্যাপ্ত কয়েন নেই।")
+    }
+
+    fun buyPieceSet(item: PieceSetItem) = viewModelScope.launch {
+        if (repository.buyPieceSet(item)) {
+            sound.playCoin()
+            emitToast("${item.nameBn} আনলক ও সেট হয়েছে!")
+        } else emitToast("পর্যাপ্ত কয়েন নেই।")
+    }
+
+    fun buyHintPack() = viewModelScope.launch {
+        if (repository.buyHintPack()) {
+            sound.playCoin()
+            emitToast("+${GameCatalog.HINT_PACK_QTY} হিন্ট যোগ হয়েছে!")
+        } else emitToast("পর্যাপ্ত কয়েন নেই।")
+    }
+
+    fun buyUndoPack() = viewModelScope.launch {
+        if (repository.buyUndoPack()) {
+            sound.playCoin()
+            emitToast("+${GameCatalog.UNDO_PACK_QTY} আনডু যোগ হয়েছে!")
+        } else emitToast("পর্যাপ্ত কয়েন নেই।")
+    }
+
+    fun claimDailyReward(onClaimed: (DailyRewardDay) -> Unit = {}) = viewModelScope.launch {
+        val reward = repository.claimDailyReward()
+        if (reward != null) {
+            sound.playVictory()
+            onClaimed(reward)
+            emitToast("+${reward.coins} কয়েন সংগ্রহ করেছেন!")
+        } else {
+            emitToast("আজকের ফ্রি রিওয়ার্ড নেওয়া হয়ে গেছে।")
+        }
+    }
+
+    fun claimMission(mission: MissionItem) = viewModelScope.launch {
+        val outcome = repository.claimMission(mission)
+        if (outcome != null) {
+            sound.playVictory()
+            val extra = if (outcome.leveledUp) " — লেভেল আপ!" else ""
+            emitToast("+${outcome.coinsEarned} কয়েন ও +${outcome.xpEarned} XP$extra")
+        }
+    }
+
+    fun addFriend(playerId: String, name: String) = viewModelScope.launch {
+        if (repository.addFriend(playerId, name)) {
+            sound.playCoin()
+            emitToast("বন্ধু তালিকায় যোগ হয়েছে!")
+        } else {
+            emitToast("সঠিক প্লেয়ার আইডি লিখুন (কমপক্ষে ৪ অক্ষর)।")
+        }
+    }
+
+    fun removeFriend(playerId: String) = viewModelScope.launch {
+        repository.removeFriend(playerId)
+        emitToast("বন্ধু তালিকা থেকে সরানো হয়েছে।")
+    }
+
+    fun resetAllData() = viewModelScope.launch {
+        repository.resetAllData()
+        closeDialog()
+        emitToast("সব লোকাল ডেটা রিসেট হয়েছে।")
+    }
+
+    fun getPuzzles(): List<PuzzleDefinition> = PuzzleBank.all
+
+    private fun isBoardActive(status: GameStatus): Boolean =
+        status is GameStatus.Active || status is GameStatus.Check
+
+    private fun playMoveSound(move: ChessMove, status: GameStatus) {
+        when {
+            status is GameStatus.Check || status is GameStatus.Checkmate -> sound.playCheck()
+            move.isCastleKingSide || move.isCastleQueenSide -> sound.playCastle()
+            move.isCapture -> sound.playCapture()
+            else -> sound.playMove()
+        }
+    }
+
+    private fun emitToast(msg: String) {
+        _toast.tryEmit(msg)
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        clockJob?.cancel()
+        aiJob?.cancel()
+        loadingJob?.cancel()
+    }
+}
