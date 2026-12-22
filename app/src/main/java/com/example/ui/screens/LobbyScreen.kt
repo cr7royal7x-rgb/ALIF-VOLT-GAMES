@@ -75,6 +75,8 @@ import com.example.ui.components.RoyalCrestLogo
 import com.example.ui.components.drawChessPiece
 import com.example.ui.theme.ChessGreen
 import com.example.ui.theme.ChessGreenBright
+import com.example.ui.theme.CinzelDisplay
+import com.example.ui.theme.GoldInk
 import com.example.ui.theme.IvoryText
 import com.example.ui.theme.JetBrainsMono
 import com.example.ui.theme.ObsidianBg
@@ -294,15 +296,18 @@ private fun LobbyHomeContent(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.padding(top = 2.dp)
             ) {
-                RoyalCrestLogo(size = 38.dp)
+                RoyalCrestLogo(size = 44.dp)
                 Column {
                     Text(
-                        text = "Royal Chess",
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                        text = "ROYAL CHESS",
+                        fontFamily = CinzelDisplay,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 19.sp,
+                        letterSpacing = 1.8.sp,
                         color = IvoryText
                     )
                     Text(
-                        text = "Tournament Board · Free GM Hints",
+                        text = "AlifVolt Games · Unlimited Hints & Undo",
                         style = MaterialTheme.typography.bodySmall,
                         color = ParchmentMuted
                     )
@@ -603,7 +608,7 @@ private fun LobbyBottomBar(
         modifier = Modifier.border(width = 0.5.dp, color = ObsidianBorder, shape = RoundedCornerShape(0.dp))
     ) {
         val navColors = NavigationBarItemDefaults.colors(
-            selectedIconColor = Color.White,
+            selectedIconColor = GoldInk,
             selectedTextColor = ChessGreenBright,
             indicatorColor = ChessGreen,
             unselectedIconColor = ParchmentMuted,

@@ -65,6 +65,7 @@ import com.example.ui.components.formatNumber
 import com.example.ui.theme.ChessGreen
 import com.example.ui.theme.ChessGreenBright
 import com.example.ui.theme.CrimsonRuby
+import com.example.ui.theme.GoldInk
 import com.example.ui.theme.IvoryText
 import com.example.ui.theme.JetBrainsMono
 import com.example.ui.theme.ObsidianBorder
@@ -118,7 +119,7 @@ fun ShopTabContent(
                     label = { Text(cat.labelBn, style = MaterialTheme.typography.labelMedium) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = ChessGreen,
-                        selectedLabelColor = Color.White,
+                        selectedLabelColor = GoldInk,
                         containerColor = ObsidianSurface,
                         labelColor = ParchmentMuted
                     ),
@@ -223,22 +224,22 @@ fun ShopTabContent(
                 ShopCategory.BOOSTS -> {
                     item {
                         ShopRowCard(
-                            title = "+${GameCatalog.UNDO_PACK_QTY} Undo Pack",
-                            subtitle = "Owned: ${state.undosCount} · Take back a move in matches",
-                            priceCoins = GameCatalog.UNDO_PACK_PRICE,
-                            owned = false,
-                            equipped = false,
-                            canAfford = state.coins >= GameCatalog.UNDO_PACK_PRICE,
-                            onAction = viewModel::buyUndoPack,
+                            title = "Undo Moves Are Free!",
+                            subtitle = "Unlimited take-backs in every match & puzzle",
+                            priceCoins = 0,
+                            owned = true,
+                            equipped = true,
+                            canAfford = true,
+                            onAction = {},
                             preview = {
                                 Box(
                                     contentAlignment = Alignment.Center,
                                     modifier = Modifier
                                         .size(48.dp)
                                         .clip(RoundedCornerShape(10.dp))
-                                        .background(Color(0x2881B64C))
+                                        .background(Color(0x28D4AF37))
                                 ) {
-                                    Icon(Icons.Rounded.Replay, "Undo", tint = ChessGreenBright)
+                                    Icon(Icons.Rounded.Replay, "Unlimited Undo", tint = RoyalGoldBright)
                                 }
                             }
                         )
@@ -368,7 +369,7 @@ private fun ShopRowCard(
                     Icon(
                         imageVector = Icons.Rounded.MonetizationOn,
                         contentDescription = "Coins",
-                        tint = if (canAfford) RoyalGoldBright else ParchmentMuted,
+                        tint = if (canAfford) GoldInk else ParchmentMuted,
                         modifier = Modifier.size(15.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
@@ -377,7 +378,7 @@ private fun ShopRowCard(
                         fontFamily = JetBrainsMono,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
-                        color = if (canAfford) Color.White else ParchmentMuted
+                        color = if (canAfford) GoldInk else ParchmentMuted
                     )
                 }
             }
@@ -454,7 +455,7 @@ fun FriendsTabContent(
                 Icon(Icons.Rounded.Info, "Info", tint = ParchmentMuted, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Cross-device online play needs cloud setup. Local pass-and-play works anytime.",
+                    text = "Live Online Arena is now active! Tap Online on the Home lobby to create a room code and play anywhere.",
                     style = MaterialTheme.typography.bodySmall,
                     color = ParchmentMuted
                 )
@@ -569,9 +570,9 @@ fun FriendsTabContent(
                             .clickable { viewModel.startFriendLocalChallenge(friend) }
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        Icon(Icons.Rounded.SportsEsports, "Play", tint = Color.White, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.SportsEsports, "Play", tint = GoldInk, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Play", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                        Text("Play", style = MaterialTheme.typography.labelMedium, color = GoldInk)
                     }
                     IconButton(onClick = { viewModel.removeFriend(friend.playerId) }) {
                         Icon(Icons.Rounded.DeleteOutline, "Remove", tint = CrimsonRuby)

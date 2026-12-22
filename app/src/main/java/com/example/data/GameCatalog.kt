@@ -105,52 +105,52 @@ object GameCatalog {
     val boards: List<BoardThemeItem> = listOf(
         BoardThemeItem(
             id = "bd_walnut",
-            nameBn = "Classic Green",
-            lightSquare = Color(0xFFEBECD0),
-            darkSquare = Color(0xFF739552),
-            borderColor = Color(0xFF2B2E26),
-            highlightLastMove = Color(0x80F6F669),
+            nameBn = "Grandmaster Walnut",
+            lightSquare = Color(0xFFEDE2CC),
+            darkSquare = Color(0xFF6B4C35),
+            borderColor = Color(0xFF3A281C),
+            highlightLastMove = Color(0x6CE4BC56),
             priceCoins = 0,
             isDefault = true
         ),
         BoardThemeItem(
             id = "bd_emerald",
-            nameBn = "Classic Wood",
-            lightSquare = Color(0xFFEBDFC7),
-            darkSquare = Color(0xFF8C6239),
-            borderColor = Color(0xFF5A3D22),
-            highlightLastMove = Color(0x66E8C252),
-            priceCoins = 350
+            nameBn = "Tournament Green",
+            lightSquare = Color(0xFFEBECD0),
+            darkSquare = Color(0xFF6E8E52),
+            borderColor = Color(0xFF2E3826),
+            highlightLastMove = Color(0x70E5C45A),
+            priceCoins = 0
         ),
         BoardThemeItem(
             id = "bd_obsidian",
             nameBn = "Obsidian Gold",
             lightSquare = Color(0xFFCFC7B8),
-            darkSquare = Color(0xFF394254),
-            borderColor = Color(0xFF9C7222),
-            highlightLastMove = Color(0x66D9AE57),
-            priceCoins = 550
+            darkSquare = Color(0xFF31394A),
+            borderColor = Color(0xFF8E6E1E),
+            highlightLastMove = Color(0x66D4AF37),
+            priceCoins = 450
         ),
         BoardThemeItem(
             id = "bd_midnight",
             nameBn = "Midnight Marble",
             lightSquare = Color(0xFFDDE3EE),
-            darkSquare = Color(0xFF4B607D),
-            borderColor = Color(0xFF2A394D),
-            highlightLastMove = Color(0x665EA8FF),
-            priceCoins = 700
+            darkSquare = Color(0xFF425672),
+            borderColor = Color(0xFF253244),
+            highlightLastMove = Color(0x666698D6),
+            priceCoins = 600
         )
     )
 
     val pieceSets: List<PieceSetItem> = listOf(
         PieceSetItem(
             id = "ps_classic",
-            nameBn = "Neo Classic",
-            whiteFill = Color(0xFFFFFFFF),
-            whiteStroke = Color(0xFF262421),
-            blackFill = Color(0xFF34363A),
-            blackStroke = Color(0xFF18191C),
-            accent = Color(0xFF739552),
+            nameBn = "Staunton Classic",
+            whiteFill = Color(0xFFFBF7EE),
+            whiteStroke = Color(0xFF24201C),
+            blackFill = Color(0xFF2C2B29),
+            blackStroke = Color(0xFF121110),
+            accent = Color(0xFFD4AF37),
             priceCoins = 0,
             isDefault = true
         ),

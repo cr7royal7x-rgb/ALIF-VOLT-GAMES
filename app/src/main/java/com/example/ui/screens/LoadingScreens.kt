@@ -78,19 +78,25 @@ fun AppLaunchLoadingScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    RoyalCrestLogo(size = 96.dp)
-                    Spacer(modifier = Modifier.height(20.dp))
+                    RoyalCrestLogo(size = 112.dp)
+                    Spacer(modifier = Modifier.height(24.dp))
                     Text(
-                        text = "Royal Chess",
-                        style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold),
+                        text = "ROYAL CHESS",
+                        style = MaterialTheme.typography.displayLarge.copy(
+                            fontSize = 30.sp,
+                            letterSpacing = 4.sp,
+                            fontWeight = FontWeight.Bold
+                        ),
                         color = IvoryText,
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Master every move",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = ParchmentMuted
+                        text = "GRANDMASTER EDITION  ·  ALIFVOLT",
+                        fontFamily = JetBrainsMono,
+                        fontSize = 11.sp,
+                        letterSpacing = 2.sp,
+                        color = ChessGreenBright.copy(alpha = 0.85f)
                     )
                 }
 

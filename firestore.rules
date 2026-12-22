@@ -1,0 +1,162 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- Shared Zero-Trust Helpers ----
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function changedKeys() {
+      return incoming().diff(existing()).affectedKeys();
+    }
+
+    function isValidRoomCode(matchId) {
+      return matchId is string && matchId.matches('^[A-Z0-9]{6}$');
+    }
+
+    function isValidName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 40;
+    }
+
+    function isValidAvatarId(avatarId) {
+      return avatarId is string && avatarId.size() >= 1 && avatarId.size() <= 40;
+    }
+
+    function isValidFen(fen) {
+      return fen is string && fen.size() >= 15 && fen.size() <= 120;
+    }
+
+    function isPastOrNow(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isActiveMatch() {
+      return existing().status in ['waiting', 'active'];
+    }
+
+    function isCurrentTurnOwner() {
+      return (existing().turn == 'WHITE' && existing().hostUid == request.auth.uid)
+          || (existing().turn == 'BLACK' && existing().guestUid == request.auth.uid);
+    }
+
+    function isValidCreate(matchId) {
+      return isValidRoomCode(matchId)
+          && incoming().keys().hasAll([
+            'hostUid', 'hostName', 'hostAvatarId',
+            'guestUid', 'guestName', 'guestAvatarId',
+            'playerUids', 'fen', 'turn', 'status',
+            'winnerUid', 'lastMoveUci', 'moveCount',
+            'timeControlSeconds', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'hostUid', 'hostName', 'hostAvatarId',
+            'guestUid', 'guestName', 'guestAvatarId',
+            'playerUids', 'fen', 'turn', 'status',
+            'winnerUid', 'lastMoveUci', 'moveCount',
+            'timeControlSeconds', 'createdAt', 'updatedAt'
+          ])
+          && incoming().hostUid == request.auth.uid
+          && isValidName(incoming().hostName)
+          && isValidAvatarId(incoming().hostAvatarId)
+          && incoming().guestUid == ''
+          && incoming().guestName == ''
+          && incoming().guestAvatarId == ''
+          && incoming().playerUids is list
+          && incoming().playerUids.size() == 1
+          && incoming().playerUids[0] == request.auth.uid
+          && isValidFen(incoming().fen)
+          && incoming().turn == 'WHITE'
+          && incoming().status == 'waiting'
+          && incoming().winnerUid == ''
+          && incoming().lastMoveUci == ''
+          && incoming().moveCount == 0
+          && incoming().timeControlSeconds is int
+          && incoming().timeControlSeconds >= 0
+          && incoming().timeControlSeconds <= 3600
+          && isPastOrNow(incoming().createdAt)
+          && isPastOrNow(incoming().updatedAt);
+    }
+
+    function isValidJoin() {
+      return existing().status == 'waiting'
+          && existing().hostUid != request.auth.uid
+          && changedKeys().hasOnly(['guestUid', 'guestName', 'guestAvatarId', 'playerUids', 'status', 'updatedAt'])
+          && incoming().guestUid == request.auth.uid
+          && isValidName(incoming().guestName)
+          && isValidAvatarId(incoming().guestAvatarId)
+          && incoming().playerUids is list
+          && incoming().playerUids.size() == 2
+          && incoming().playerUids[0] == existing().hostUid
+          && incoming().playerUids[1] == request.auth.uid
+          && incoming().status == 'active'
+          && isPastOrNow(incoming().updatedAt);
+    }
+
+    function isValidMove() {
+      let nextTurn = existing().turn == 'WHITE' ? 'BLACK' : 'WHITE';
+      return existing().status == 'active'
+          && isCurrentTurnOwner()
+          && changedKeys().hasOnly(['fen', 'turn', 'status', 'winnerUid', 'lastMoveUci', 'moveCount', 'updatedAt'])
+          && isValidFen(incoming().fen)
+          && incoming().turn == nextTurn
+          && incoming().status in ['active', 'checkmate', 'stalemate', 'draw']
+          && incoming().moveCount is int
+          && incoming().moveCount == existing().moveCount + 1
+          && incoming().lastMoveUci is string
+          && incoming().lastMoveUci.size() >= 4
+          && incoming().lastMoveUci.size() <= 6
+          && ((incoming().status == 'checkmate' && incoming().winnerUid == request.auth.uid)
+              || (incoming().status != 'checkmate' && incoming().winnerUid == ''))
+          && isPastOrNow(incoming().updatedAt);
+    }
+
+    function isValidResignOrCancel() {
+      let opponentUid = request.auth.uid == existing().hostUid ? existing().guestUid : existing().hostUid;
+      return request.auth.uid in existing().playerUids
+          && changedKeys().hasOnly(['status', 'winnerUid', 'updatedAt'])
+          && ((existing().status == 'waiting'
+                && incoming().status == 'abandoned'
+                && incoming().winnerUid == '')
+              || (existing().status == 'active'
+                && incoming().status == 'resigned'
+                && incoming().winnerUid == opponentUid))
+          && isPastOrNow(incoming().updatedAt);
+    }
+
+    match /onlineMatches/{matchId} {
+      allow get: if isSignedIn() && (
+        request.auth.uid in existing().playerUids ||
+        existing().status == 'waiting'
+      );
+
+      allow list: if isSignedIn() && (
+        request.auth.uid in existing().playerUids ||
+        existing().status == 'waiting'
+      );
+
+      allow create: if isSignedIn() && isValidCreate(matchId);
+
+      allow update: if isSignedIn()
+          && isActiveMatch()
+          && (isValidJoin() || isValidMove() || isValidResignOrCancel());
+
+      allow delete: if isSignedIn()
+          && existing().hostUid == request.auth.uid
+          && existing().status == 'waiting';
+    }
+
+    // Default deny for everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

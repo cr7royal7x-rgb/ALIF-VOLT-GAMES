@@ -73,6 +73,7 @@ import com.example.ui.components.SoundToggleLogo
 import com.example.ui.theme.ChessGreen
 import com.example.ui.theme.ChessGreenBright
 import com.example.ui.theme.CrimsonRuby
+import com.example.ui.theme.GoldInk
 import com.example.ui.theme.IvoryText
 import com.example.ui.theme.JetBrainsMono
 import com.example.ui.theme.ObsidianBorder
@@ -100,7 +101,7 @@ fun LobbyDialogsHost(
         LobbyDialog.Inventory -> InventoryDialog(state, viewModel)
         LobbyDialog.ComputerSetup -> ComputerDifficultyDialog(viewModel)
         LobbyDialog.PuzzlePicker -> PuzzlePickerDialog(state, viewModel)
-        LobbyDialog.OnlineStatus -> OnlineDisconnectDialog(viewModel)
+        LobbyDialog.OnlineStatus -> OnlineMultiplayerDialog(viewModel)
     }
 }
 
@@ -407,11 +408,7 @@ private fun FreeRewardDialog(
                             .padding(horizontal = 14.dp, vertical = 10.dp)
                     ) {
                         Text(reward.labelBn, style = MaterialTheme.typography.titleMedium, color = IvoryText, modifier = Modifier.weight(1f))
-                        val bonusText = buildString {
-                            append("+${reward.coins} Coins")
-                            if (reward.bonusUndo > 0) append(" • +${reward.bonusUndo} Undo")
-                        }
-                        Text(bonusText, style = MaterialTheme.typography.labelMedium, color = RoyalGoldBright)
+                        Text("+${reward.coins} Coins", style = MaterialTheme.typography.labelMedium, color = RoyalGoldBright)
                         Spacer(modifier = Modifier.width(8.dp))
                         if (claimed) {
                             Icon(Icons.Rounded.CheckCircle, "Claimed", tint = ChessGreenBright, modifier = Modifier.size(20.dp))
@@ -517,8 +514,8 @@ private fun InventoryDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    StatChip("GM Hints", "FREE", ChessGreenBright, Modifier.weight(1f))
-                    StatChip("Undos Left", "${state.undosCount}", RoyalGoldBright, Modifier.weight(1f))
+                    StatChip("GM Hints", "UNLIMITED", ChessGreenBright, Modifier.weight(1f))
+                    StatChip("Undo Moves", "UNLIMITED", RoyalGoldBright, Modifier.weight(1f))
                 }
             }
 
@@ -689,7 +686,7 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
                     label = { Text("White") },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = ChessGreen,
-                        selectedLabelColor = Color.White
+                        selectedLabelColor = GoldInk
                     )
                 )
                 FilterChip(
@@ -698,7 +695,7 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
                     label = { Text("Black") },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = ChessGreen,
-                        selectedLabelColor = Color.White
+                        selectedLabelColor = GoldInk
                     )
                 )
             }
@@ -712,7 +709,7 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
                         label = { Text(label) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = ChessGreen,
-                            selectedLabelColor = Color.White
+                            selectedLabelColor = GoldInk
                         )
                     )
                 }
@@ -808,46 +805,3 @@ private fun PuzzlePickerDialog(
     }
 }
 
-@Composable
-private fun OnlineDisconnectDialog(viewModel: RoyalChessViewModel) {
-    RoyalDialogCard(title = "Online Matchmaking", onDismiss = viewModel::closeDialog) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(CircleShape)
-                    .background(Color(0x33D94B57))
-            ) {
-                Icon(Icons.Rounded.CloudOff, "Offline", tint = CrimsonRuby, modifier = Modifier.size(34.dp))
-            }
-            Text(
-                text = "Online Server Disconnected",
-                style = MaterialTheme.typography.titleLarge,
-                color = IvoryText,
-                textAlign = TextAlign.Center
-            )
-            Text(
-                text = "Live online matchmaking requires Firebase cloud setup. You can play a rated practice match against the Computer right now!",
-                style = MaterialTheme.typography.bodyMedium,
-                color = ParchmentMuted,
-                textAlign = TextAlign.Center
-            )
-            GoldPrimaryButton(
-                text = "Play vs Computer",
-                onClick = {
-                    viewModel.closeDialog()
-                    viewModel.openDialog(LobbyDialog.ComputerSetup)
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-            TextButton(onClick = viewModel::closeDialog) {
-                Text("Back to Lobby", color = ParchmentMuted)
-            }
-        }
-    }
-}

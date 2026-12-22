@@ -60,6 +60,9 @@ object ChessEngine {
         return withCounts.copy(status = evaluateStatus(withCounts))
     }
 
+    fun toFen(state: BoardState): String =
+        "${state.positionKey()} ${state.halfMoveClock} ${state.fullMoveNumber}"
+
     fun legalMovesFrom(state: BoardState, from: Square): List<ChessMove> {
         val piece = state.pieceAt(from) ?: return emptyList()
         if (piece.color != state.turn) return emptyList()

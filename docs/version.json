@@ -1,6 +1,9 @@
 {
-  "versionCode": 2,
-  "versionName": "2.0",
+  "versionCode": 4,
+  "versionName": "3.1",
+  "minSupportedVersionCode": 4,
+  "forceUpdate": true,
+  "websiteUrl": "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/",
   "apkUrl": "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk",
-  "notes": "Full-width bigger board & bolder pieces, butter-smooth drag & drop, authentic wooden sounds, free unlimited GM hints, 20 daily puzzles, and modern Chess.com-style UI."
+  "notes": "Royal Chess v3.1 introduces Live Online Multiplayer! Sign in with Google, create private 6-character room codes, join open tables, and play real-time chess against friends anywhere — alongside Luxury Obsidian & Walnut design, Unlimited Undo & GM Hints, and 20 daily puzzles."
 }

@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,25 +30,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Fill
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.GameCatalog
-import com.example.ui.theme.ChessGreen
-import com.example.ui.theme.ChessGreenBright
-import com.example.ui.theme.ChessGreenDark
 import com.example.ui.theme.CrimsonRuby
+import com.example.ui.theme.GoldInk
 import com.example.ui.theme.IvoryText
 import com.example.ui.theme.JetBrainsMono
 import com.example.ui.theme.ObsidianBg
@@ -58,10 +55,10 @@ import com.example.ui.theme.ObsidianSurfaceElevated
 import com.example.ui.theme.ParchmentMuted
 import com.example.ui.theme.RoyalGold
 import com.example.ui.theme.RoyalGoldBright
+import com.example.ui.theme.RoyalGoldDark
 
 /**
- * Clean, modern matte charcoal background inspired by professional chess platforms.
- * Zero distracting checkerboards or flashy neon spotlights.
+ * Refined deep obsidian & warm radial atmosphere matching AlifVolt Games' luxury aesthetic.
  */
 @Composable
 fun RoyalBackground(
@@ -73,74 +70,51 @@ fun RoyalBackground(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(Color(0xFF2B2926), ObsidianDeep, ObsidianBg)
+                    colors = listOf(Color(0xFF151821), ObsidianDeep, ObsidianBg)
                 )
             )
     ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x18D4AF37), Color.Transparent),
+                    center = Offset(size.width * 0.5f, size.height * 0.08f),
+                    radius = size.maxDimension * 0.58f
+                ),
+                radius = size.maxDimension * 0.58f,
+                center = Offset(size.width * 0.5f, size.height * 0.08f)
+            )
+        }
         content()
     }
 }
 
 /**
- * Crisp modern geometric brand mark (clean green rounded crest with minimalist crowned pawn).
+ * Sculpted brushed champagne-gold Staunton knight-crown emblem matching the launcher icon.
  */
 @Composable
 fun RoyalCrestLogo(modifier: Modifier = Modifier, size: Dp = 84.dp) {
-    Canvas(modifier = modifier.size(size)) {
-        val s = this.size.minDimension
-        val corner = s * 0.24f
-
-        // Tactile bottom shadow lip
-        drawRoundRect(
-            color = ChessGreenDark,
-            topLeft = Offset(s * 0.06f, s * 0.11f),
-            size = Size(s * 0.88f, s * 0.85f),
-            cornerRadius = CornerRadius(corner, corner)
+    val shape = RoundedCornerShape((size.value * 0.24f).dp)
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(shape)
+            .background(ObsidianBg)
+            .border(
+                width = 1.25.dp,
+                brush = Brush.linearGradient(listOf(RoyalGoldBright.copy(alpha = 0.72f), RoyalGoldDark.copy(alpha = 0.35f))),
+                shape = shape
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.royal_chess_logo_1797956256099),
+            contentDescription = "Royal Chess Logo",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(shape)
         )
-        // Main clean green emblem tile
-        drawRoundRect(
-            brush = Brush.verticalGradient(listOf(ChessGreenBright, ChessGreen)),
-            topLeft = Offset(s * 0.06f, s * 0.06f),
-            size = Size(s * 0.88f, s * 0.83f),
-            cornerRadius = CornerRadius(corner, corner)
-        )
-
-        // Subtle inner highlight
-        drawRoundRect(
-            color = Color(0x28FFFFFF),
-            topLeft = Offset(s * 0.10f, s * 0.10f),
-            size = Size(s * 0.80f, s * 0.75f),
-            cornerRadius = CornerRadius(corner * 0.82f, corner * 0.82f),
-            style = Stroke(width = s * 0.025f)
-        )
-
-        // Crisp white minimalist Chess King-Pawn icon
-        val white = Color.White
-        val shadow = Color(0x28000000)
-
-        fun buildBody(dy: Float): Path = Path().apply {
-            moveTo(s * 0.28f, s * (0.76f + dy))
-            cubicTo(s * 0.28f, s * (0.65f + dy), s * 0.36f, s * (0.58f + dy), s * 0.41f, s * (0.53f + dy))
-            lineTo(s * 0.43f, s * (0.43f + dy))
-            lineTo(s * 0.57f, s * (0.43f + dy))
-            lineTo(s * 0.59f, s * (0.53f + dy))
-            cubicTo(s * 0.64f, s * (0.58f + dy), s * 0.72f, s * (0.65f + dy), s * 0.72f, s * (0.76f + dy))
-            close()
-        }
-
-        // Subtle shadow behind icon
-        drawPath(buildBody(0.025f), color = shadow, style = Fill)
-        drawCircle(color = shadow, radius = s * 0.125f, center = Offset(s * 0.50f, s * 0.335f))
-
-        // Solid crisp white piece
-        drawPath(buildBody(0f), color = white, style = Fill)
-        drawRoundRect(
-            color = white,
-            topLeft = Offset(s * 0.36f, s * 0.39f),
-            size = Size(s * 0.28f, s * 0.055f),
-            cornerRadius = CornerRadius(s * 0.03f, s * 0.03f)
-        )
-        drawCircle(color = white, radius = s * 0.125f, center = Offset(s * 0.50f, s * 0.31f))
     }
 }
 
@@ -154,21 +128,21 @@ fun FramedAvatar(
     val avatar = GameCatalog.avatarById(avatarId)
     val frame = GameCatalog.frameById(frameId)
     val shape = RoundedCornerShape((size.value * 0.24f).dp)
-    val stroke = if (frame.id == "fr_classic") 1.5.dp else frame.strokeWidthDp.coerceAtMost(3f).dp
+    val stroke = if (frame.id == "fr_classic") 1.2.dp else frame.strokeWidthDp.coerceAtMost(2.5f).dp
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(frame.primaryColor.copy(alpha = if (frame.id == "fr_classic") 0.35f else 0.9f))
+            .background(frame.primaryColor.copy(alpha = if (frame.id == "fr_classic") 0.32f else 0.9f))
             .padding(stroke)
             .clip(RoundedCornerShape((size.value * 0.18f).dp))
             .background(Brush.verticalGradient(listOf(avatar.bgStart, avatar.bgEnd)))
     ) {
         Text(
             text = avatar.glyph,
-            color = Color(0xFFF5F5F2),
+            color = Color(0xFFF6F2E9),
             fontSize = (size.value * 0.50f).sp,
             fontWeight = FontWeight.Bold
         )
@@ -213,13 +187,13 @@ fun CoinPill(
                 modifier = Modifier
                     .size(20.dp)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(ChessGreen)
+                    .background(RoyalGold)
                     .testTag("coin_plus_shop_button")
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
                     contentDescription = "Open Shop",
-                    tint = Color.White,
+                    tint = GoldInk,
                     modifier = Modifier.size(15.dp)
                 )
             }
@@ -260,8 +234,7 @@ fun SoundToggleLogo(
 }
 
 /**
- * Tactile 3D tournament-green primary button inspired by Chess.com's iconic Play button.
- * Keeps the function name GoldPrimaryButton for seamless compatibility across screens.
+ * Refined brushed champagne-gold primary button with beveled base lip and obsidian ink.
  */
 @Composable
 fun GoldPrimaryButton(
@@ -273,9 +246,13 @@ fun GoldPrimaryButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val lipHeight = if (pressed && enabled) 1.dp else 4.dp
-    val faceColor = if (enabled) ChessGreen else ObsidianSurfaceElevated
-    val lipColor = if (enabled) ChessGreenDark else ObsidianBorder
+    val lipHeight = if (pressed && enabled) 1.dp else 3.dp
+    val faceBrush = if (enabled) {
+        Brush.verticalGradient(listOf(RoyalGoldBright, RoyalGold))
+    } else {
+        Brush.verticalGradient(listOf(ObsidianSurfaceElevated, ObsidianSurfaceElevated))
+    }
+    val lipColor = if (enabled) RoyalGoldDark else ObsidianBorder
     val shape = RoundedCornerShape(12.dp)
 
     Box(
@@ -285,7 +262,7 @@ fun GoldPrimaryButton(
             .background(lipColor)
             .padding(bottom = lipHeight)
             .clip(shape)
-            .background(faceColor)
+            .background(faceBrush)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -298,8 +275,11 @@ fun GoldPrimaryButton(
     ) {
         Text(
             text = text,
-            color = if (enabled) Color.White else ParchmentMuted.copy(alpha = 0.6f),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold)
+            color = if (enabled) GoldInk else ParchmentMuted.copy(alpha = 0.6f),
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 0.3.sp
+            )
         )
     }
 }

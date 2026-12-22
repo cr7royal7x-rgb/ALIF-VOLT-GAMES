@@ -1,6 +1,7 @@
 package com.example.viewmodel
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.audio.SoundEffects
@@ -29,6 +30,11 @@ import com.example.data.PieceSetItem
 import com.example.data.PlayerRepository
 import com.example.data.PlayerState
 import com.example.data.RoyalChessDatabase
+import com.example.online.GoogleAuthHelper
+import com.example.online.OnlineHubState
+import com.example.online.OnlineMatch
+import com.example.online.OnlineMatchRepository
+import com.example.online.OnlineUserInfo
 import com.example.update.AppUpdateChecker
 import com.example.update.AppUpdateInfo
 import kotlinx.coroutines.Dispatchers
@@ -62,7 +68,9 @@ data class MatchConfig(
     val opponentName: String = "Royal Bot",
     val opponentAvatarId: String = "av_rook",
     val opponentFrameId: String = "fr_royal_gold",
-    val puzzle: PuzzleDefinition? = null
+    val puzzle: PuzzleDefinition? = null,
+    val onlineMatchId: String? = null,
+    val onlineOpponentUid: String? = null
 )
 
 sealed class LobbyDialog {
@@ -140,11 +148,19 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
     private val _availableUpdate = MutableStateFlow<AppUpdateInfo?>(null)
     val availableUpdate: StateFlow<AppUpdateInfo?> = _availableUpdate.asStateFlow()
 
+    private val onlineRepository = OnlineMatchRepository(application)
+    private val _onlineHubState = MutableStateFlow(OnlineHubState())
+    val onlineHubState: StateFlow<OnlineHubState> = _onlineHubState.asStateFlow()
+
     private var clockJob: Job? = null
     private var aiJob: Job? = null
     private var loadingJob: Job? = null
     private var playerEmojiJob: Job? = null
     private var opponentEmojiJob: Job? = null
+    private var openRoomsJob: Job? = null
+    private var onlineMatchJob: Job? = null
+    private var lastSyncedMoveCount: Int = 0
+    private var activeOnlineMatch: OnlineMatch? = null
 
     init {
         sound.warmUp()
@@ -263,7 +279,240 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
 
     fun restartCurrentMatch() {
         val current = _inGameState.value ?: return
+        if (current.config.mode == GameMode.ONLINE) {
+            leaveToLobby()
+            openDialog(LobbyDialog.OnlineStatus)
+            return
+        }
         launchMatchWithLoading(current.config)
+    }
+
+    // ---- Real-Time Online Multiplayer (Firebase Auth + Firestore) ----
+
+    fun onOnlineHubOpened(context: Context) {
+        val existing = GoogleAuthHelper.currentUser()
+        if (existing != null) {
+            attachSignedInUser(existing)
+            return
+        }
+        viewModelScope.launch {
+            _onlineHubState.update { it.copy(isBusy = true, errorMessage = null) }
+            val result = GoogleAuthHelper.attemptAutoSignIn(context)
+            val user = result.getOrNull()
+            if (user != null) {
+                attachSignedInUser(user)
+            } else {
+                _onlineHubState.update { it.copy(isBusy = false, user = null) }
+            }
+        }
+    }
+
+    fun signInOnlineWithGoogle(context: Context) {
+        viewModelScope.launch {
+            _onlineHubState.update { it.copy(isBusy = true, errorMessage = null) }
+            GoogleAuthHelper.signInWithGoogle(context)
+                .onSuccess { user ->
+                    attachSignedInUser(user)
+                    emitToast("Signed in as ${user.displayName ?: "Player"}!")
+                }
+                .onFailure { err ->
+                    _onlineHubState.update { it.copy(isBusy = false, errorMessage = err.message) }
+                }
+        }
+    }
+
+    fun signOutOnline(context: Context) {
+        viewModelScope.launch {
+            val waitingId = _onlineHubState.value.waitingRoom?.id
+            if (waitingId != null) {
+                onlineRepository.cancelWaitingRoom(waitingId)
+            }
+            openRoomsJob?.cancel()
+            onlineMatchJob?.cancel()
+            activeOnlineMatch = null
+            GoogleAuthHelper.signOut(context)
+            _onlineHubState.value = OnlineHubState()
+            emitToast("Signed out of Online Arena.")
+        }
+    }
+
+    fun closeOnlineHub() {
+        openRoomsJob?.cancel()
+        if (activeOnlineMatch?.isWaiting == true) {
+            cancelWaitingRoom()
+        }
+        _onlineHubState.update { it.copy(errorMessage = null) }
+        closeDialog()
+    }
+
+    private fun attachSignedInUser(user: com.google.firebase.auth.FirebaseUser) {
+        val info = OnlineUserInfo(
+            uid = user.uid,
+            displayName = user.displayName?.takeIf { it.isNotBlank() } ?: _playerState.value.playerName,
+            email = user.email.orEmpty()
+        )
+        _onlineHubState.update { it.copy(user = info, isBusy = false, errorMessage = null) }
+        startOpenRoomsListener()
+    }
+
+    private fun startOpenRoomsListener() {
+        openRoomsJob?.cancel()
+        openRoomsJob = viewModelScope.launch {
+            onlineRepository.observeOpenRooms().collect { rooms ->
+                _onlineHubState.update { it.copy(openRooms = rooms) }
+            }
+        }
+    }
+
+    fun createOnlineRoom(timeSeconds: Int) {
+        val user = _onlineHubState.value.user ?: return
+        val prefs = _playerState.value
+        val displayName = prefs.playerName.ifBlank { user.displayName }
+        viewModelScope.launch {
+            _onlineHubState.update { it.copy(isBusy = true, errorMessage = null) }
+            onlineRepository.createRoom(displayName, prefs.selectedAvatarId, timeSeconds)
+                .onSuccess { room ->
+                    activeOnlineMatch = room
+                    _onlineHubState.update { it.copy(isBusy = false, waitingRoom = room) }
+                    watchRoomForMatchStart(room.id, user.uid)
+                }
+                .onFailure { err ->
+                    _onlineHubState.update { it.copy(isBusy = false, errorMessage = err.message) }
+                }
+        }
+    }
+
+    fun joinOnlineRoom(roomCode: String) {
+        val user = _onlineHubState.value.user ?: return
+        val prefs = _playerState.value
+        val displayName = prefs.playerName.ifBlank { user.displayName }
+        viewModelScope.launch {
+            _onlineHubState.update { it.copy(isBusy = true, errorMessage = null) }
+            onlineRepository.joinRoomByCode(roomCode, displayName, prefs.selectedAvatarId)
+                .onSuccess { match ->
+                    _onlineHubState.update { it.copy(isBusy = false, waitingRoom = null) }
+                    startOnlineMatch(match, user.uid)
+                }
+                .onFailure { err ->
+                    _onlineHubState.update { it.copy(isBusy = false, errorMessage = err.message) }
+                }
+        }
+    }
+
+    fun cancelWaitingRoom() {
+        val room = _onlineHubState.value.waitingRoom ?: return
+        onlineMatchJob?.cancel()
+        activeOnlineMatch = null
+        _onlineHubState.update { it.copy(waitingRoom = null, isBusy = true) }
+        viewModelScope.launch {
+            onlineRepository.cancelWaitingRoom(room.id)
+            _onlineHubState.update { it.copy(isBusy = false) }
+        }
+    }
+
+    private fun watchRoomForMatchStart(matchId: String, myUid: String) {
+        onlineMatchJob?.cancel()
+        onlineMatchJob = viewModelScope.launch {
+            onlineRepository.observeMatch(matchId).collect { match ->
+                if (match == null) {
+                    _onlineHubState.update { it.copy(waitingRoom = null) }
+                    return@collect
+                }
+                activeOnlineMatch = match
+                if (match.isActive && match.guestUid.isNotBlank()) {
+                    _onlineHubState.update { it.copy(waitingRoom = null) }
+                    startOnlineMatch(match, myUid)
+                }
+            }
+        }
+    }
+
+    private fun startOnlineMatch(match: OnlineMatch, myUid: String) {
+        openRoomsJob?.cancel()
+        closeDialog()
+        activeOnlineMatch = match
+        lastSyncedMoveCount = match.moveCount
+        val myColor = match.playerColorFor(myUid)
+        val opponentUid = if (myUid == match.hostUid) match.guestUid else match.hostUid
+        val config = MatchConfig(
+            mode = GameMode.ONLINE,
+            playerColor = myColor,
+            timeControlSeconds = match.timeControlSeconds,
+            opponentName = match.opponentNameFor(myUid),
+            opponentAvatarId = match.opponentAvatarFor(myUid),
+            opponentFrameId = "fr_royal_gold",
+            onlineMatchId = match.id,
+            onlineOpponentUid = opponentUid
+        )
+        launchMatchWithLoading(config)
+        observeActiveOnlineMatch(match.id, myUid)
+    }
+
+    private fun observeActiveOnlineMatch(matchId: String, myUid: String) {
+        onlineMatchJob?.cancel()
+        onlineMatchJob = viewModelScope.launch {
+            onlineRepository.observeMatch(matchId).collect { match ->
+                if (match == null) return@collect
+                activeOnlineMatch = match
+                val game = _inGameState.value ?: return@collect
+                if (game.config.onlineMatchId != matchId) return@collect
+
+                if (match.status == OnlineMatch.STATUS_RESIGNED) {
+                    val winnerColor = if (match.winnerUid == myUid) game.config.playerColor else game.config.playerColor.opposite()
+                    val status = GameStatus.Resigned(winnerColor)
+                    _inGameState.update { it?.copy(boardState = it.boardState.copy(status = status)) }
+                    finalizeGameOutcome(status)
+                    return@collect
+                }
+
+                if (match.moveCount > lastSyncedMoveCount) {
+                    lastSyncedMoveCount = match.moveCount
+                    val nextBoard = applyOnlineUciOrFen(game.boardState, match)
+                    if (nextBoard.lastMove != null) {
+                        playMoveSound(nextBoard.lastMove, nextBoard.status)
+                    } else {
+                        sound.playMove()
+                    }
+                    _inGameState.update {
+                        it?.copy(
+                            boardState = nextBoard,
+                            history = it.history + game.boardState,
+                            selectedSquare = null,
+                            legalTargets = emptyList(),
+                            hintMove = null,
+                            hintInfo = null,
+                            isHintThinking = false,
+                            lastMoveWasDrag = false
+                        )
+                    }
+                    if (!isBoardActive(nextBoard.status)) {
+                        finalizeGameOutcome(nextBoard.status)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun applyOnlineUciOrFen(current: BoardState, match: OnlineMatch): BoardState {
+        val uci = match.lastMoveUci
+        if (uci.length >= 4) {
+            val from = runCatching { Square.fromAlgebraic(uci.substring(0, 2)) }.getOrNull()
+            val to = runCatching { Square.fromAlgebraic(uci.substring(2, 4)) }.getOrNull()
+            val promo = uci.getOrNull(4)?.lowercaseChar()
+            if (from != null && to != null) {
+                val move = ChessEngine.legalMovesFrom(current, from).firstOrNull { candidate ->
+                    candidate.to == to && (promo == null || candidate.promotion?.symbol == promo)
+                }
+                if (move != null) {
+                    return ChessEngine.applyMove(current, move)
+                }
+            }
+        }
+        return ChessEngine.fromFen(match.fen)
+    }
+
+    fun notifyMessage(msg: String) {
+        emitToast(msg)
     }
 
     private fun launchMatchWithLoading(config: MatchConfig) {
@@ -314,6 +563,19 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
     fun leaveToLobby() {
         clockJob?.cancel()
         aiJob?.cancel()
+        val current = _inGameState.value
+        val onlineId = current?.config?.onlineMatchId
+        val oppUid = current?.config?.onlineOpponentUid
+        if (current?.config?.mode == GameMode.ONLINE &&
+            onlineId != null && !oppUid.isNullOrBlank() &&
+            isBoardActive(current.boardState.status)
+        ) {
+            viewModelScope.launch {
+                onlineRepository.resignMatch(onlineId, oppUid)
+            }
+        }
+        onlineMatchJob?.cancel()
+        activeOnlineMatch = null
         _inGameState.value = null
         _screen.value = AppScreen.Lobby
     }
@@ -325,8 +587,10 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
         if (game.isPaused || game.isAiThinking || game.pendingPromotion != null) return
         if (!isBoardActive(game.boardState.status)) return
 
-        // In Computer or Puzzle mode, only allow moves on player's side
-        if (game.config.mode == GameMode.COMPUTER && game.boardState.turn != game.config.playerColor) return
+        // In Computer, Online, or Puzzle mode, only allow moves on player's side
+        if ((game.config.mode == GameMode.COMPUTER || game.config.mode == GameMode.ONLINE) &&
+            game.boardState.turn != game.config.playerColor
+        ) return
         if (game.config.mode == GameMode.PUZZLE && game.boardState.turn != PieceColor.WHITE) return
 
         val selected = game.selectedSquare
@@ -366,7 +630,9 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
         val game = _inGameState.value ?: return emptyList()
         if (game.isPaused || game.isAiThinking || game.pendingPromotion != null) return emptyList()
         if (!isBoardActive(game.boardState.status)) return emptyList()
-        if (game.config.mode == GameMode.COMPUTER && game.boardState.turn != game.config.playerColor) return emptyList()
+        if ((game.config.mode == GameMode.COMPUTER || game.config.mode == GameMode.ONLINE) &&
+            game.boardState.turn != game.config.playerColor
+        ) return emptyList()
         if (game.config.mode == GameMode.PUZZLE && game.boardState.turn != PieceColor.WHITE) return emptyList()
 
         val piece = game.boardState.pieceAt(square) ?: return emptyList()
@@ -395,7 +661,9 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
         if (from == to) return false
         if (game.isPaused || game.isAiThinking || game.pendingPromotion != null) return false
         if (!isBoardActive(game.boardState.status)) return false
-        if (game.config.mode == GameMode.COMPUTER && game.boardState.turn != game.config.playerColor) return false
+        if ((game.config.mode == GameMode.COMPUTER || game.config.mode == GameMode.ONLINE) &&
+            game.boardState.turn != game.config.playerColor
+        ) return false
         if (game.config.mode == GameMode.PUZZLE && game.boardState.turn != PieceColor.WHITE) return false
 
         val moves = ChessEngine.legalMovesFrom(game.boardState, from)
@@ -443,6 +711,40 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                 isHintThinking = false,
                 lastMoveWasDrag = wasDrag
             )
+        }
+
+        if (game.config.mode == GameMode.ONLINE && game.config.onlineMatchId != null) {
+            val matchId = game.config.onlineMatchId
+            val nextMoveCount = lastSyncedMoveCount + 1
+            val prevBoard = game.boardState
+            val prevCount = lastSyncedMoveCount
+            val myUid = GoogleAuthHelper.currentUser()?.uid.orEmpty()
+            val statusStr = when (nextBoard.status) {
+                is GameStatus.Checkmate -> OnlineMatch.STATUS_CHECKMATE
+                is GameStatus.Stalemate -> OnlineMatch.STATUS_STALEMATE
+                is GameStatus.DrawInsufficientMaterial,
+                is GameStatus.DrawFiftyMove,
+                is GameStatus.DrawRepetition -> OnlineMatch.STATUS_DRAW
+                else -> OnlineMatch.STATUS_ACTIVE
+            }
+            val winnerUid = if (nextBoard.status is GameStatus.Checkmate) myUid else ""
+            lastSyncedMoveCount = nextMoveCount
+            viewModelScope.launch {
+                val res = onlineRepository.submitMove(
+                    matchId = matchId,
+                    newFen = ChessEngine.toFen(nextBoard),
+                    nextTurn = nextBoard.turn.name,
+                    status = statusStr,
+                    winnerUid = winnerUid,
+                    lastMoveUci = move.uci(),
+                    newMoveCount = nextMoveCount
+                )
+                if (res.isFailure) {
+                    lastSyncedMoveCount = prevCount
+                    _inGameState.update { it?.copy(boardState = prevBoard) }
+                    emitToast(res.exceptionOrNull()?.message ?: "Move could not sync. Check connection.")
+                }
+            }
         }
 
         if (!isBoardActive(nextBoard.status)) {
@@ -746,18 +1048,15 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
 
     fun undoLastMove() {
         val g = _inGameState.value ?: return
+        if (g.config.mode == GameMode.ONLINE) {
+            emitToast("Undo is disabled in live Online matches.")
+            return
+        }
         if (g.history.isEmpty() || g.isAiThinking || !isBoardActive(g.boardState.status)) {
             emitToast("No moves to undo.")
             return
         }
         viewModelScope.launch {
-            if (g.config.mode != GameMode.PUZZLE) {
-                val ok = repository.consumeUndo()
-                if (!ok) {
-                    emitToast("Not enough undos! Buy more with coins in the Shop.")
-                    return@launch
-                }
-            }
             val stepsBack = if (g.config.mode == GameMode.COMPUTER && g.history.size >= 2) 2 else 1
             val newHistory = g.history.dropLast(stepsBack)
             val restored = g.history[g.history.size - stepsBack]
@@ -784,8 +1083,19 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
 
     fun confirmResign() {
         val g = _inGameState.value ?: return
-        val winner = g.boardState.turn.opposite()
-        val status = GameStatus.Resigned(if (g.config.mode == GameMode.COMPUTER) g.config.playerColor.opposite() else winner)
+        val winner = when (g.config.mode) {
+            GameMode.COMPUTER, GameMode.ONLINE -> g.config.playerColor.opposite()
+            else -> g.boardState.turn.opposite()
+        }
+        val status = GameStatus.Resigned(winner)
+        if (g.config.mode == GameMode.ONLINE &&
+            g.config.onlineMatchId != null &&
+            !g.config.onlineOpponentUid.isNullOrBlank()
+        ) {
+            viewModelScope.launch {
+                onlineRepository.resignMatch(g.config.onlineMatchId, g.config.onlineOpponentUid)
+            }
+        }
         _inGameState.update {
             it?.copy(
                 showResignConfirm = false,
@@ -955,5 +1265,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
         clockJob?.cancel()
         aiJob?.cancel()
         loadingJob?.cancel()
+        openRoomsJob?.cancel()
+        onlineMatchJob?.cancel()
     }
 }

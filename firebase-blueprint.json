@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "OnlineMatch": {
+      "title": "OnlineMatch",
+      "description": "Real-time head-to-head online chess match synchronized via FEN and turn-based Firestore rules.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string", "description": "Firebase Auth UID of the White player who created the room." },
+        "hostName": { "type": "string", "description": "Display nickname of the host player (1-40 chars)." },
+        "hostAvatarId": { "type": "string", "description": "Avatar catalog ID of the host player." },
+        "guestUid": { "type": "string", "description": "Firebase Auth UID of the Black player who joined (empty while waiting)." },
+        "guestName": { "type": "string", "description": "Display nickname of the guest player." },
+        "guestAvatarId": { "type": "string", "description": "Avatar catalog ID of the guest player." },
+        "playerUids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Participant UIDs ([hostUid] while waiting, [hostUid, guestUid] while active)."
+        },
+        "fen": { "type": "string", "description": "Current board position in standard FEN notation." },
+        "turn": { "type": "string", "enum": ["WHITE", "BLACK"], "description": "Color allowed to make the next move." },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "active", "checkmate", "stalemate", "draw", "resigned", "abandoned"],
+          "description": "Lifecycle status of the online match."
+        },
+        "winnerUid": { "type": "string", "description": "UID of the winner on checkmate/resign, empty otherwise." },
+        "lastMoveUci": { "type": "string", "description": "Last move played in UCI format (e.g. e2e4 or e7e8q)." },
+        "moveCount": { "type": "integer", "description": "Strictly incrementing count of ply moves played." },
+        "timeControlSeconds": { "type": "integer", "description": "Starting clock time per player in seconds (0 for untimed)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when the room was created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of the latest room mutation." }
+      },
+      "required": [
+        "hostUid",
+        "hostName",
+        "hostAvatarId",
+        "guestUid",
+        "guestName",
+        "guestAvatarId",
+        "playerUids",
+        "fen",
+        "turn",
+        "status",
+        "winnerUid",
+        "lastMoveUci",
+        "moveCount",
+        "timeControlSeconds",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/onlineMatches/{matchId}": {
+      "schema": "OnlineMatch",
+      "description": "Public waiting lobby rows and live two-player chess matches keyed by 6-char uppercase alphanumeric room code."
+    }
+  }
+}

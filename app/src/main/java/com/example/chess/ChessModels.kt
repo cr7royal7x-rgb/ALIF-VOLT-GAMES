@@ -136,7 +136,8 @@ enum class GameMode(val bnTitle: String) {
     COMPUTER("Computer"),
     TWO_PLAYER("2 Players"),
     FRIEND_LOCAL("Friend Challenge"),
-    PUZZLE("Puzzles")
+    PUZZLE("Puzzles"),
+    ONLINE("Online")
 }
 
 data class PuzzleDefinition(

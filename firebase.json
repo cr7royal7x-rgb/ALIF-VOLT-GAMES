@@ -1,0 +1,12 @@
+{
+  "firestore": {
+    "database": "ai-studio-android-royalche-75ce2a07-f0df-4b99-870a-856a2c1659d8",
+    "rules": "firestore.rules"
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8085,
+      "host": "127.0.0.1"
+    }
+  }
+}

@@ -20,12 +20,12 @@ window.GAMES_CATALOG = [
     id: "royal-chess",
     title: "Royal Chess",
     tagline: {
-      en: "Precision offline chess with smart AI, local 2-player battles, and handcrafted checkmate puzzles.",
-      bn: "স্মার্ট AI, লোকাল ২-প্লেয়ার ম্যাচ এবং চেকমেট পাজল সহ প্রিমিয়াম অফলাইন দাবা।"
+      en: "Luxury Grandmaster chess with Live Online Multiplayer, smart AI, 2-player local battles, and 20 daily puzzles.",
+      bn: "লাইভ অনলাইন মাল্টিপ্লেয়ার, স্মার্ট AI, লোকাল ২-প্লেয়ার ম্যাচ এবং ২০টি দৈনিক পাজল সহ প্রিমিয়াম দাবা।"
     },
     description: {
-      en: "Experience refined mobile chess built for zero clutter and sharp focus. Challenge Easy, Medium, or Hard AI bots, pass-and-play locally with friends on one phone, solve 8 tactical checkmate puzzles with smart move hints, and unlock custom boards, piece sets, avatars, and royal frames using earned coins.",
-      bn: "কোনো ঝামেলা ছাড়াই যেকোনো সময় অফলাইনে প্রিমিয়াম দাবা খেলো। Easy, Medium ও Hard AI-এর সাথে লড়ো, একই ফোনে বন্ধুর সাথে ২-প্লেয়ার ম্যাচ খেলো, হিন্টসহ ৮টি চেকমেট পাজল সমাধান করো, আর কয়েন জিতে কাস্টম বোর্ড, গুটি, অ্যাভাটার ও ফ্রেম আনলক করো।"
+      en: "Experience luxury Grandmaster chess built for zero clutter and sharp focus. Play live online matches with friends using 6-character room codes or open tables, challenge smart AI bots, pass-and-play locally on one phone, solve 20 daily auto-rotating checkmate puzzles with unlimited free GM hints & undo moves, and unlock custom boards, piece sets, avatars, and royal frames.",
+      bn: "লাক্সারি গ্র্যান্ডমাস্টার ডিজাইনে অনলাইন ও অফলাইনে দাবা খেলো। রুম কোড দিয়ে বন্ধুদের সাথে লাইভ অনলাইন ম্যাচ খেলো, স্মার্ট AI-এর সাথে লড়ো, একই ফোনে ২-প্লেয়ার ম্যাচ খেলো, আনলিমিটেড ফ্রি GM হিন্ট ও আনডু সহ প্রতিদিন নতুন ২০টি চেকমেট পাজল সমাধান করো, আর কয়েন জিতে কাস্টম বোর্ড, গুটি ও রয়্যাল ফ্রেম আনলক করো।"
     },
     category: "board",
     categoryLabel: {
@@ -35,13 +35,13 @@ window.GAMES_CATALOG = [
     status: "live",
     featured: true,
     icon: "assets/royal-chess-icon.png",
-    version: "1.0",
-    size: "18.3 MB",
+    version: "3.1",
+    size: "21.0 MB",
     androidMin: "Android 7.0+",
     sourceTag: "GITHUB RELEASE",
     mode: {
-      en: "Offline · Single & Local 2P",
-      bn: "অফলাইন · সিঙ্গেল ও ২-প্লেয়ার"
+      en: "Live Online · AI · Local 2P",
+      bn: "লাইভ অনলাইন · AI · ২-প্লেয়ার"
     },
     updated: "Dec 2026",
     order: 1,
@@ -49,20 +49,20 @@ window.GAMES_CATALOG = [
     releaseUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/tag/v1.0-latest",
     features: {
       en: [
+        "Live Online Arena with Google Sign-In, private Room Codes & open tables",
+        "Luxury Obsidian & Walnut Grandmaster design with classic Knight-Crown crest",
+        "Unlimited Free Undo moves and Unlimited Free GM Hint arrows offline",
+        "20 daily auto-rotating checkmate puzzles with tactical move feedback",
         "Smart Computer AI with Easy, Medium, and Hard difficulty levels",
-        "2-Player pass-and-play local mode on a single Android phone",
-        "8 handcrafted checkmate puzzles with tactical move hints",
-        "Coin-only shop with board themes, piece sets, avatars & royal frames",
-        "Daily rewards, missions, sound effects, and automatic local save",
-        "Honest note: Live online matchmaking is not active yet — all offline modes work fully"
+        "Built-in auto force-update alerts keeping every player on the latest version"
       ],
       bn: [
+        "লাইভ অনলাইন অ্যারেনা — গুগল সাইন-ইন, রুম কোড ও ওপেন টেবিল ম্যাচ",
+        "লাক্সারি অবসিডিয়ান ও ওয়ালনাট গ্র্যান্ডমাস্টার ডিজাইন এবং ক্লাসিক গোল্ড লোগো",
+        "অফলাইন ম্যাচে আনলিমিটেড ফ্রি আনডু ও আনলিমিটেড ফ্রি GM হিন্ট",
+        "প্রতিদিন অটোমেটিক নতুন ২০টি চেকমেট পাজল",
         "Easy, Medium ও Hard লেভেলের স্মার্ট কম্পিউটার AI",
-        "একই ফোনে বন্ধুর সাথে ২-প্লেয়ার লোকাল ম্যাচ খেলার সুবিধা",
-        "মুভ হিন্টসহ ৮টি বাছাইকৃত চেকমেট পাজল",
-        "কয়েন দিয়ে বোর্ড থিম, গুটি, অ্যাভাটার ও রয়্যাল ফ্রেম আনলক",
-        "ডেইলি রিওয়ার্ড, মিশন, সাউন্ড ইফেক্ট ও অটো-সেভ প্রগ্রেস",
-        "নোট: লাইভ অনলাইন ম্যাচ এখনো চালু হয়নি — সব অফলাইন মোড সম্পূর্ণ কাজ করে"
+        "অটো Force-Update অ্যালার্ট — সবসময় লেটেস্ট ভার্সনে খেলার নিশ্চয়তা"
       ]
     },
     accent: "gold"

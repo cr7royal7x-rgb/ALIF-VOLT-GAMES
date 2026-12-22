@@ -142,7 +142,8 @@ fun InGameScreen(
     val haptics = LocalHapticFeedback.current
     val boardTheme = GameCatalog.boardById(playerState.selectedBoardId)
     val pieceSet = GameCatalog.pieceSetById(playerState.selectedPieceSetId)
-    val flipped = game.config.playerColor == PieceColor.BLACK && game.config.mode == GameMode.COMPUTER
+    val flipped = game.config.playerColor == PieceColor.BLACK &&
+        (game.config.mode == GameMode.COMPUTER || game.config.mode == GameMode.ONLINE)
     val isMatchActive = game.boardState.status is GameStatus.Active || game.boardState.status is GameStatus.Check
 
     BackHandler {
@@ -183,7 +184,11 @@ fun InGameScreen(
                 // Clean Chess.com-style Top Opponent Bar
                 PlayerHudStrip(
                     name = game.config.opponentName,
-                    subtitle = if (game.config.mode == GameMode.COMPUTER) "${game.config.difficulty.rating}" else null,
+                    subtitle = when (game.config.mode) {
+                        GameMode.COMPUTER -> "${game.config.difficulty.rating}"
+                        GameMode.ONLINE -> game.config.onlineMatchId?.let { "Room $it" } ?: "Online"
+                        else -> null
+                    },
                     avatarId = game.config.opponentAvatarId,
                     frameId = game.config.opponentFrameId,
                     captured = topCaptured,
@@ -296,7 +301,7 @@ fun InGameScreen(
                 InGameActionBar(
                     canHint = isMatchActive && !game.isAiThinking && !game.isHintThinking,
                     hintThinking = game.isHintThinking,
-                    canUndo = game.history.isNotEmpty() && isMatchActive,
+                    canUndo = game.history.isNotEmpty() && isMatchActive && game.config.mode != GameMode.ONLINE,
                     canResign = isMatchActive,
                     onSettings = { viewModel.setInGameSettingsOpen(true) },
                     onHint = viewModel::requestHint,
@@ -544,6 +549,8 @@ private fun StatusBannerRow(
             inCheck -> "Check!"
             game.isAiThinking -> "${game.config.opponentName} thinking..."
             game.isHintThinking -> "Analyzing best move..."
+            game.config.mode == GameMode.ONLINE && game.boardState.turn != game.config.playerColor -> "Waiting for ${game.config.opponentName}..."
+            game.config.mode == GameMode.ONLINE -> "Your turn · Live Online"
             else -> if (game.boardState.turn == PieceColor.WHITE) "White to move" else "Black to move"
         }
         val color = when {
@@ -677,6 +684,7 @@ private fun ChessBoardCanvas(
         modifier = modifier
             .clip(RoundedCornerShape(4.dp))
             .background(ObsidianBg)
+            .border(1.5.dp, boardTheme.borderColor, RoundedCornerShape(4.dp))
             .testTag("chess_board")
     ) {
         val boardPx = maxWidth
@@ -702,7 +710,8 @@ private fun ChessBoardCanvas(
                             val startPiece = latestGame.boardState.pieceAt(startSq)
                             val canDragOwn = startPiece != null &&
                                 startPiece.color == latestGame.boardState.turn &&
-                                (latestGame.config.mode != GameMode.COMPUTER || latestGame.boardState.turn == latestGame.config.playerColor) &&
+                                ((latestGame.config.mode != GameMode.COMPUTER && latestGame.config.mode != GameMode.ONLINE) ||
+                                    latestGame.boardState.turn == latestGame.config.playerColor) &&
                                 (latestGame.config.mode != GameMode.PUZZLE || latestGame.boardState.turn == PieceColor.WHITE) &&
                                 !latestGame.isPaused &&
                                 !latestGame.isAiThinking &&
@@ -1041,7 +1050,7 @@ private fun DrawScope.drawChessHintArrow(
     toRow: Int,
     cell: Float
 ) {
-    val arrowColor = Color(0xCE92C83E)
+    val arrowColor = Color(0xD43EB582)
     val start = Offset((fromCol + 0.5f) * cell, (fromRow + 0.5f) * cell)
     val end = Offset((toCol + 0.5f) * cell, (toRow + 0.5f) * cell)
     val dc = toCol - fromCol
@@ -1461,7 +1470,7 @@ private fun MatchEndResultDialog(
                 }
 
                 GoldPrimaryButton(
-                    text = "Play Again",
+                    text = if (game.config.mode == GameMode.ONLINE) "Back to Online Arena" else "Play Again",
                     onClick = onPlayAgain,
                     modifier = Modifier.fillMaxWidth(),
                     testTag = "result_play_again_button"

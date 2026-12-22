@@ -86,4 +86,12 @@ class ChessEngineTest {
         assertEquals(null, state.pieceAt(Square.fromAlgebraic("d5")))
         assertEquals(PieceColor.WHITE, state.pieceAt(Square.fromAlgebraic("d6"))?.color)
     }
+
+    @Test
+    fun toFenRoundTripsStartingAndMidgamePositions() {
+        val start = ChessEngine.initialState()
+        assertEquals(ChessEngine.STARTING_FEN, ChessEngine.toFen(start))
+        val mid = "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+        assertEquals(mid, ChessEngine.toFen(ChessEngine.fromFen(mid)))
+    }
 }
