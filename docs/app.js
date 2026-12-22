@@ -5,18 +5,21 @@
       navHome: "Home",
       navGames: "Games",
       navVault: "Free APKs",
+      navIos: "iPhone / iOS",
       navInstall: "Install & FAQ",
       langBtn: "বাংলা",
-      eyebrow: "Official Android Game Repository",
+      eyebrow: "Official Android & iOS Game Hub",
       heroLead:
-        "Next-gen indie mobile games crafted for zero clutter and sharp performance. Browse the vault, tap Download APK, and install straight onto your Android phone.",
+        "Next-gen indie mobile games crafted for zero clutter and sharp performance. Download clean APKs on Android or play instantly on any iPhone / iOS version.",
       heroPrimary: "Explore Game Vault",
-      heroSecondary: "Download Royal Chess",
+      heroSecondary: "Android APK",
+      heroIos: "iPhone / iOS Play",
       metric1Label: "Live APK",
       metric2Label: "Free Forever",
-      metric3Label: "Android Ready",
-      spotlightTag: "Featured Release · v1.0",
+      metric3Label: "Android & iOS",
+      spotlightTag: "Featured Release · v3.1",
       spotlightCta: "Download APK",
+      spotlightIos: "Play on iOS",
       spotlightDetails: "Full Specs",
       gamesKicker: "AlifVolt Repository",
       gamesTitle: "Game Library",
@@ -66,35 +69,56 @@
         "Because these APK files come directly from our official website instead of the Play Store. You only enable it once for your browser.",
       faq3Q: "Does Royal Chess work completely offline?",
       faq3A:
-        "Yes. Computer AI (Easy, Medium, Hard), 2-Player local matches, all 8 checkmate puzzles, coins, and the shop all work without internet.",
+        "Yes. Computer AI, 2-Player local matches, all 20 daily checkmate puzzles, unlimited undo & GM hints, coins, and the shop all work without internet. Live Online Arena uses Google Sign-In.",
       faq4Q: "How do I update when a new version launches?",
       faq4A:
         "Return to AlifVolt Games anytime and tap Download APK — every button always links to the latest GitHub Release.",
       footerCopy: "© 2026 AlifVolt Games. All rights reserved.",
       footerReleases: "GitHub Releases",
       footerEmail: "Contact",
-      toastCopied: "Direct APK link copied!",
+      toastCopied: "Link copied!",
       toastCopyFail: "Could not copy automatically.",
       featuresHeading: "Key Features",
-      modalCloseLabel: "Close dialog"
+      modalCloseLabel: "Close dialog",
+      iosKicker: "Any iOS Version · No App Store Needed",
+      iosTitle: "iPhone & iPad Edition",
+      iosSubtitle:
+        "Apple devices cannot install Android .apk files directly. Play our dedicated Royal Chess iOS Web App on any iPhone or iPad and add it to your Home Screen like a native app!",
+      iosBadge: "iOS Instant App · Free",
+      iosCardDesc:
+        "Works on every iOS version directly in Safari — Smart AI, 2-Player Local, Unlimited Free Undo & Hints, and crisp wooden sound effects.",
+      iosChip1: "All iOS Versions",
+      iosChip2: "0 MB Download",
+      iosChip3: "Add to Home Screen",
+      iosPlayBtn: "Open & Play on iPhone",
+      iosCopyBtn: "Copy iOS Link",
+      iosStep1Title: "Open in Safari",
+      iosStep1Body: "Tap 'Open & Play on iPhone' above using Safari on your iPhone or iPad.",
+      iosStep2Title: "Tap Share → Add to Home Screen",
+      iosStep2Body: "Tap the bottom Share button (↑) and pick 'Add to Home Screen' — works on any iOS version.",
+      iosStep3Title: "Play Like a Native App",
+      iosStep3Body: "The gold Royal Chess icon appears on your Home Screen and launches fullscreen instantly!"
     },
     bn: {
       brandSub: "অফিশিয়াল গেম হাব",
       navHome: "হোম",
       navGames: "গেমস",
       navVault: "ফ্রি APK",
+      navIos: "iPhone / iOS",
       navInstall: "ইনস্টল ও FAQ",
       langBtn: "English",
-      eyebrow: "অফিশিয়াল Android গেম রিপোজিটরি",
+      eyebrow: "অফিশিয়াল Android ও iOS গেম হাব",
       heroLead:
-        "কোনো ঝামেলা ছাড়াই স্মুথ ও প্রিমিয়াম মোবাইল গেম। গেম ভল্ট ঘুরে দেখো, Download APK-তে ট্যাপ করো, আর সরাসরি Android ফোনে ইনস্টল করে খেলো।",
+        "কোনো ঝামেলা ছাড়াই স্মুথ ও প্রিমিয়াম মোবাইল গেম। Android-এ সরাসরি APK ডাউনলোড করো, অথবা যেকোনো iPhone / iOS ভার্সনে সাথে সাথে খেলো।",
       heroPrimary: "সব গেম দেখো",
-      heroSecondary: "Royal Chess ডাউনলোড",
+      heroSecondary: "Android APK",
+      heroIos: "iPhone / iOS-এ খেলো",
       metric1Label: "চালু APK",
       metric2Label: "সম্পূর্ণ ফ্রি",
-      metric3Label: "Android সাপোর্ট",
-      spotlightTag: "ফিচার্ড রিলিজ · v1.0",
+      metric3Label: "Android ও iOS",
+      spotlightTag: "ফিচার্ড রিলিজ · v3.1",
       spotlightCta: "APK ডাউনলোড",
+      spotlightIos: "iPhone-এ খেলো",
       spotlightDetails: "বিস্তারিত",
       gamesKicker: "AlifVolt রিপোজিটরি",
       gamesTitle: "গেম লাইব্রেরি",
@@ -144,17 +168,35 @@
         "কারণ এই APK ফাইলগুলো Play Store-এর বদলে সরাসরি আমাদের অফিশিয়াল ওয়েবসাইট থেকে ডাউনলোড করা হয়।",
       faq3Q: "Royal Chess কি ইন্টারনেট ছাড়া চলে?",
       faq3A:
-        "হ্যাঁ। Computer AI (Easy, Medium, Hard), ২-প্লেয়ার লোকাল ম্যাচ, ৮টি পাজল, কয়েন ও শপ সবকিছু অফলাইনে কাজ করে।",
+        "হ্যাঁ। Computer AI, ২-প্লেয়ার লোকাল ম্যাচ, প্রতিদিন নতুন ২০টি পাজল, আনলিমিটেড Undo ও GM Hint, কয়েন ও শপ সব অফলাইনে চলে। লাইভ অনলাইন খেলতে Google Sign-In লাগে।",
       faq4Q: "নতুন ভার্সন এলে কীভাবে আপডেট করবো?",
       faq4A:
         "আবার AlifVolt Games ওয়েবসাইটে এসে Download APK বাটনে ট্যাপ করলেই সর্বশেষ ভার্সন পেয়ে যাবে।",
       footerCopy: "© 2026 AlifVolt Games. সর্বস্বত্ব সংরক্ষিত।",
       footerReleases: "GitHub Releases",
       footerEmail: "যোগাযোগ",
-      toastCopied: "ডাইরেক্ট APK লিংক কপি হয়েছে!",
+      toastCopied: "লিংক কপি হয়েছে!",
       toastCopyFail: "অটোমেটিক কপি করা যায়নি।",
       featuresHeading: "মূল ফিচারসমূহ",
-      modalCloseLabel: "বন্ধ করো"
+      modalCloseLabel: "বন্ধ করো",
+      iosKicker: "যেকোনো iOS ভার্সন · App Store লাগবে না",
+      iosTitle: "iPhone ও iPad সংস্করণ",
+      iosSubtitle:
+        "iPhone-এ Android-এর .apk ফাইল ইনস্টল হয় না। তাই iOS ইউজারদের জন্য আলাদা Royal Chess Instant App রাখা হয়েছে — যেকোনো iPhone/iPad ভার্সনে Safari দিয়ে হোমস্ক্রিনে যোগ করে আসল অ্যাপের মতো খেলো!",
+      iosBadge: "iOS Instant App · ফ্রি",
+      iosCardDesc:
+        "Safari ব্রাউজারে সরাসরি যেকোনো iOS ভার্সনে চলে — স্মার্ট AI, ২-প্লেয়ার লোকাল, আনলিমিটেড ফ্রি Undo ও Hint এবং আসল কাঠের সাউন্ড।",
+      iosChip1: "সব iOS ভার্সন",
+      iosChip2: "০ MB ডাউনলোড",
+      iosChip3: "Add to Home Screen",
+      iosPlayBtn: "iPhone-এ এখনই খেলো",
+      iosCopyBtn: "iOS লিংক কপি",
+      iosStep1Title: "Safari-তে ওপেন করো",
+      iosStep1Body: "উপরের 'iPhone-এ এখনই খেলো' বাটনে Safari দিয়ে ট্যাপ করো।",
+      iosStep2Title: "Share → Add to Home Screen",
+      iosStep2Body: "নিচের Share (↑) বাটনে ট্যাপ করে 'Add to Home Screen' সিলেক্ট করো — যেকোনো iOS ভার্সনে কাজ করবে।",
+      iosStep3Title: "আসল অ্যাপের মতো খেলো",
+      iosStep3Body: "হোমস্ক্রিনে Royal Chess-এর গোল্ড লোগো চলে আসবে — এক ট্যাপেই ফুলস্ক্রিন গেম ওপেন হবে!"
     }
   };
 
@@ -162,6 +204,7 @@
     home: "crimson",
     games: "gold",
     vault: "emerald",
+    ios: "violet",
     install: "sapphire"
   };
 
@@ -283,6 +326,7 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
             ${escapeHtml(dict.spotlightCta)}
           </a>
+          ${game.iosUrl ? `<a class="btn btn-glass" href="${escapeHtml(game.iosUrl)}">${escapeHtml(dict.spotlightIos)}</a>` : ""}
           <button type="button" class="btn btn-glass" data-open-modal="${escapeHtml(game.id)}">${escapeHtml(dict.spotlightDetails)}</button>
         </div>
       </div>
@@ -332,7 +376,7 @@
         const actions = isLive
           ? `
             <a class="btn btn-primary" href="${escapeHtml(g.apkUrl)}" download>${escapeHtml(dict.downloadBtn)}</a>
-            <button type="button" class="btn btn-glass" data-open-modal="${escapeHtml(g.id)}">${escapeHtml(dict.detailsBtn)}</button>
+            ${g.iosUrl ? `<a class="btn btn-glass" href="${escapeHtml(g.iosUrl)}">${escapeHtml(dict.spotlightIos)}</a>` : `<button type="button" class="btn btn-glass" data-open-modal="${escapeHtml(g.id)}">${escapeHtml(dict.detailsBtn)}</button>`}
           `
           : `
             <button type="button" class="btn btn-disabled" disabled>${escapeHtml(dict.comingSoonBtn)}</button>
@@ -426,6 +470,7 @@
     const actions = isLive
       ? `
         <a class="btn btn-primary" href="${escapeHtml(g.apkUrl)}" download>${escapeHtml(dict.downloadBtn)}</a>
+        ${g.iosUrl ? `<a class="btn btn-glass" href="${escapeHtml(g.iosUrl)}">${escapeHtml(dict.iosPlayBtn)}</a>` : ""}
         <button type="button" class="btn btn-glass" data-copy-url="${escapeHtml(g.apkUrl)}">${escapeHtml(dict.copyLinkBtn)}</button>
         <a class="btn btn-glass" href="${escapeHtml(g.releaseUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(dict.releasePageBtn)}</a>
       `

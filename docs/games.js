@@ -46,6 +46,7 @@ window.GAMES_CATALOG = [
     updated: "Dec 2026",
     order: 1,
     apkUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk",
+    iosUrl: "ios-chess/index.html",
     releaseUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/tag/v1.0-latest",
     features: {
       en: [

@@ -1,0 +1,23 @@
+{
+  "name": "Royal Chess — AlifVolt Games",
+  "short_name": "Royal Chess",
+  "description": "Play Royal Chess on iPhone, iPad, or Android browser. Smart AI, 2-Player Local, Unlimited Undo & Hints.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0C10",
+  "theme_color": "#0B0C10",
+  "icons": [
+    {
+      "src": "../assets/royal-chess-square.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "../assets/royal-chess-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

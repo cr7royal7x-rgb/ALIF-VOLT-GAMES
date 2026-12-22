@@ -68,6 +68,14 @@ body[data-theme="sapphire"] {
   --accent-border: rgba(46, 139, 255, 0.44);
 }
 
+body[data-theme="violet"] {
+  --accent: #c084fc;
+  --accent-2: #818cf8;
+  --accent-soft: rgba(192, 132, 252, 0.15);
+  --accent-glow: rgba(192, 132, 252, 0.4);
+  --accent-border: rgba(192, 132, 252, 0.44);
+}
+
 *,
 *::before,
 *::after {
