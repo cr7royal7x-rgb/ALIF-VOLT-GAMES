@@ -5,8 +5,8 @@
 // ============================================================
 
 window.STUDIO_CONFIG = {
-  brandName: "Alif Game Studio",
-  brandShort: "AGS",
+  brandName: "Alif Games",
+  brandShort: "AG",
   siteUrl: "https://cr7royal7x-rgb.github.io/Alif-Royal-Chess-Gane/",
   githubProfile: "https://github.com/cr7royal7x-rgb",
   contactEmail: "alifenterprise456@gmail.com"
@@ -66,8 +66,8 @@ window.GAMES_CATALOG = [
     id: "upcoming-puzzle",
     title: "Next Puzzle Title",
     tagline: {
-      en: "A brand-new brain teaser from Alif Game Studio is in planning.",
-      bn: "আলিফ গেম স্টুডিওর নতুন একটি ব্রেইন-টিজার পাজল গেম পরিকল্পনায় আছে।"
+      en: "A brand-new brain teaser from Alif Games is in planning.",
+      bn: "আলিফ গেমসের নতুন একটি ব্রেইন-টিজার পাজল গেম পরিকল্পনায় আছে।"
     },
     description: {
       en: "This slot is reserved for our upcoming puzzle release. Once the APK is built on GitHub Releases, it will appear right here for instant download.",

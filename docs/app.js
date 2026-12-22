@@ -9,7 +9,7 @@
       eyebrow: "Direct Official Android APKs",
       heroTitle: "Play Crafted Mobile Games, Direct From the Studio.",
       heroLead:
-        "Welcome to Alif Game Studio — the official home for all our Android games. Browse our library, tap Download APK, and install straight onto your phone.",
+        "Welcome to Alif Games — the official home for all our Android games. Browse our library, tap Download APK, and install straight onto your phone.",
       heroDownload: "Download Royal Chess APK",
       heroBrowse: "Browse All Games",
       trust1: "Direct GitHub Releases",
@@ -49,7 +49,7 @@
       step3Body:
         "If Android asks, enable 'Allow from this source' once, finish installing, and launch the game.",
       faqTitle: "Frequently Asked Questions",
-      faq1Q: "Are all games on Alif Game Studio free?",
+      faq1Q: "Are all games on Alif Games free?",
       faq1A:
         "Yes. Every published APK here is completely free to download and share with friends.",
       faq2Q: "Why does Android ask to allow unknown apps?",
@@ -61,7 +61,7 @@
       faq4Q: "How do I update a game when a new version drops?",
       faq4A:
         "Just visit this website again and download the latest APK. We always update the download buttons directly to the newest GitHub Release.",
-      footerCopy: "© 2026 Alif Game Studio. All rights reserved.",
+      footerCopy: "© 2026 Alif Games. All rights reserved.",
       footerEmail: "Contact",
       toastCopied: "Direct APK link copied!",
       toastCopyFail: "Could not copy link automatically.",
@@ -77,7 +77,7 @@
       eyebrow: "অফিশিয়াল ডাইরেক্ট Android APK",
       heroTitle: "সরাসরি স্টুডিও থেকে তৈরি প্রিমিয়াম মোবাইল গেম।",
       heroLead:
-        "Alif Game Studio-তে স্বাগতম — আমাদের সব Android গেমের অফিশিয়াল ওয়েবসাইট। যেকোনো গেম বেছে নাও, Download APK-তে ট্যাপ করো, আর সরাসরি ফোনে ইনস্টল করে খেলো।",
+        "Alif Games-এ স্বাগতম — আমাদের সব Android গেমের অফিশিয়াল ওয়েবসাইট। যেকোনো গেম বেছে নাও, Download APK-তে ট্যাপ করো, আর সরাসরি ফোনে ইনস্টল করে খেলো।",
       heroDownload: "Royal Chess APK ডাউনলোড",
       heroBrowse: "সব গেম দেখো",
       trust1: "সরাসরি GitHub Releases",
@@ -117,7 +117,7 @@
       step3Body:
         "Android চাইলে একবার 'Allow from this source' অন করে ইনস্টল সম্পন্ন করো এবং খেলা শুরু করো।",
       faqTitle: "সাধারণ প্রশ্নোত্তর",
-      faq1Q: "Alif Game Studio-এর সব গেম কি ফ্রি?",
+      faq1Q: "Alif Games-এর সব গেম কি ফ্রি?",
       faq1A:
         "হ্যাঁ, এখানে প্রকাশিত প্রতিটা APK সম্পূর্ণ ফ্রি এবং বন্ধুদের সাথে সহজে শেয়ার করা যায়।",
       faq2Q: "Android কেন 'unknown apps' allow করতে বলে?",
@@ -129,7 +129,7 @@
       faq4Q: "নতুন ভার্সন এলে কীভাবে আপডেট করবো?",
       faq4A:
         "এই ওয়েবসাইটে এসে নতুন APK ডাউনলোড করলেই হবে। আমরা সবসময় সর্বশেষ GitHub Release লিংক এখানে আপডেট রাখি।",
-      footerCopy: "© 2026 Alif Game Studio. সর্বস্বত্ব সংরক্ষিত।",
+      footerCopy: "© 2026 Alif Games. সর্বস্বত্ব সংরক্ষিত।",
       footerEmail: "যোগাযোগ",
       toastCopied: "ডাইরেক্ট APK লিংক কপি হয়েছে!",
       toastCopyFail: "লিংক অটোমেটিক কপি করা যায়নি।",
