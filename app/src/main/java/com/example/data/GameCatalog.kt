@@ -105,21 +105,21 @@ object GameCatalog {
     val boards: List<BoardThemeItem> = listOf(
         BoardThemeItem(
             id = "bd_walnut",
-            nameBn = "Classic Wood",
-            lightSquare = Color(0xFFEBDFC7),
-            darkSquare = Color(0xFF8C6239),
-            borderColor = Color(0xFF5A3D22),
-            highlightLastMove = Color(0x66E8C252),
+            nameBn = "Classic Green",
+            lightSquare = Color(0xFFEBECD0),
+            darkSquare = Color(0xFF739552),
+            borderColor = Color(0xFF2B2E26),
+            highlightLastMove = Color(0x80F6F669),
             priceCoins = 0,
             isDefault = true
         ),
         BoardThemeItem(
             id = "bd_emerald",
-            nameBn = "Emerald Royal",
-            lightSquare = Color(0xFFEAEEE5),
-            darkSquare = Color(0xFF4E826B),
-            borderColor = Color(0xFF284D3D),
-            highlightLastMove = Color(0x66F5D25E),
+            nameBn = "Classic Wood",
+            lightSquare = Color(0xFFEBDFC7),
+            darkSquare = Color(0xFF8C6239),
+            borderColor = Color(0xFF5A3D22),
+            highlightLastMove = Color(0x66E8C252),
             priceCoins = 350
         ),
         BoardThemeItem(
@@ -145,12 +145,12 @@ object GameCatalog {
     val pieceSets: List<PieceSetItem> = listOf(
         PieceSetItem(
             id = "ps_classic",
-            nameBn = "Classic Royal",
-            whiteFill = Color(0xFFFBF6EA),
-            whiteStroke = Color(0xFF2D251C),
-            blackFill = Color(0xFF242730),
-            blackStroke = Color(0xFFD9C398),
-            accent = Color(0xFFD9AE57),
+            nameBn = "Neo Classic",
+            whiteFill = Color(0xFFFFFFFF),
+            whiteStroke = Color(0xFF262421),
+            blackFill = Color(0xFF34363A),
+            blackStroke = Color(0xFF18191C),
+            accent = Color(0xFF739552),
             priceCoins = 0,
             isDefault = true
         ),

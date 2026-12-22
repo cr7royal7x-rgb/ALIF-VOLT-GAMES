@@ -39,6 +39,7 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Mood
 import androidx.compose.material.icons.rounded.MonetizationOn
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -65,7 +66,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -109,6 +113,7 @@ import com.example.ui.theme.RoyalGoldBright
 import com.example.viewmodel.InGameUiState
 import com.example.viewmodel.RoyalChessViewModel
 import kotlin.math.abs
+import kotlin.math.hypot
 
 @Composable
 fun InGameScreen(
@@ -173,8 +178,8 @@ fun InGameScreen(
                     pieceSet = pieceSet
                 )
 
-                // Puzzle Objective & Feedback Strip OR Check Status Banner
-                StatusBannerRow(game = game, onHintClick = viewModel::requestHint, hintsCount = playerState.hintsCount)
+                // Puzzle Objective / Turn / GM Hint Eval Banner + quick Emoji button
+                StatusBannerRow(game = game, onEmojiClick = viewModel::toggleEmojiPicker)
 
                 // Center 8×8 Interactive Chess Board — scales cleanly on compact phones & landscape
                 Box(
@@ -244,12 +249,14 @@ fun InGameScreen(
                     }
                 }
 
-                // Bottom In-Game Action & Settings Bar: Settings | Emoji | Undo | Play Again | Resign | Leave
+                // Bottom In-Game Action Bar: Settings | Hint | Undo | Replay | Resign | Leave
                 InGameActionBar(
+                    canHint = isMatchActive && !game.isAiThinking && !game.isHintThinking,
+                    hintThinking = game.isHintThinking,
                     canUndo = game.history.isNotEmpty() && isMatchActive,
                     canResign = isMatchActive,
                     onSettings = { viewModel.setInGameSettingsOpen(true) },
-                    onEmoji = viewModel::toggleEmojiPicker,
+                    onHint = viewModel::requestHint,
                     onUndo = viewModel::undoLastMove,
                     onPlayAgain = {
                         if (isMatchActive) viewModel.setPlayAgainConfirm(true)
@@ -485,8 +492,7 @@ private fun PlayerHudCard(
 @Composable
 private fun StatusBannerRow(
     game: InGameUiState,
-    hintsCount: Int,
-    onHintClick: () -> Unit
+    onEmojiClick: () -> Unit
 ) {
     val puzzle = game.config.puzzle
     val inCheck = game.boardState.status is GameStatus.Check
@@ -496,17 +502,19 @@ private fun StatusBannerRow(
             .fillMaxWidth()
             .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         val text = when {
             game.puzzleFeedback != null -> game.puzzleFeedback
             puzzle != null -> puzzle.objectiveBn
             inCheck -> "Check! Your King is under attack!"
             game.isAiThinking -> "${game.config.opponentName} is thinking..."
+            game.isHintThinking -> "GM Engine analyzing best move..."
             else -> if (game.boardState.turn == PieceColor.WHITE) "White to move" else "Black to move"
         }
         val color = when {
             inCheck -> CrimsonRuby
+            game.isHintThinking -> Color(0xFF92C83E)
             game.puzzleFeedback != null -> RoyalGoldBright
             else -> ParchmentMuted
         }
@@ -519,19 +527,56 @@ private fun StatusBannerRow(
             modifier = Modifier.weight(1f)
         )
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .background(Color(0x33D9AE57))
-                .border(1.dp, Color(0x66D9AE57), RoundedCornerShape(50))
-                .clickable(onClick = onHintClick)
-                .padding(horizontal = 10.dp, vertical = 5.dp)
-                .testTag("in_game_hint_button")
+        val info = game.hintInfo
+        if (game.isHintThinking) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0x2E92C83E))
+                    .border(1.dp, Color(0x8892C83E), RoundedCornerShape(50))
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
+            ) {
+                CircularProgressIndicator(
+                    color = Color(0xFFB3E65A),
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(12.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text("Analyzing", fontFamily = JetBrainsMono, color = Color(0xFFB3E65A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+        } else if (info != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0x338FD13B))
+                    .border(1.dp, Color(0xAA92C83E), RoundedCornerShape(50))
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                    .testTag("hint_eval_badge")
+            ) {
+                Icon(Icons.Rounded.AutoAwesome, "Best Move", tint = Color(0xFFB3E65A), modifier = Modifier.size(13.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = "${info.move.from.toAlgebraic()}→${info.move.to.toAlgebraic()} · ${info.evalText}",
+                    fontFamily = JetBrainsMono,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFFD5FA89),
+                    fontSize = 11.sp
+                )
+            }
+        }
+
+        IconButton(
+            onClick = onEmojiClick,
+            modifier = Modifier.testTag("game_emoji_button")
         ) {
-            Icon(Icons.Rounded.AutoAwesome, "Hint", tint = RoyalGoldBright, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.width(4.dp))
-            Text("Hint ($hintsCount)", style = MaterialTheme.typography.labelMedium, color = RoyalGoldBright, fontSize = 11.sp)
+            Icon(
+                imageVector = Icons.Rounded.Mood,
+                contentDescription = "Send Emoji",
+                tint = RoyalGoldBright,
+                modifier = Modifier.size(22.dp)
+            )
         }
     }
 }
@@ -561,196 +606,294 @@ private fun ChessBoardCanvas(
             .testTag("chess_board")
     ) {
         val boardPx = maxWidth
-        Canvas(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(RoundedCornerShape(9.dp))
-                .pointerInput(flipped, game.selectedSquare, state.board) {
-                    detectTapGestures { offset ->
-                        val cell = size.width / 8f
-                        val cDisp = (offset.x / cell).toInt().coerceIn(0, 7)
-                        val rDisp = (offset.y / cell).toInt().coerceIn(0, 7)
+        ) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(flipped, game.selectedSquare, state.board) {
+                        detectTapGestures { offset ->
+                            val cell = size.width / 8f
+                            val cDisp = (offset.x / cell).toInt().coerceIn(0, 7)
+                            val rDisp = (offset.y / cell).toInt().coerceIn(0, 7)
+                            val r = if (flipped) 7 - rDisp else rDisp
+                            val c = if (flipped) 7 - cDisp else cDisp
+                            onSquareTap(Square(r, c))
+                        }
+                    }
+            ) {
+                val cell = size.width / 8f
+                val hint = game.hintMove
+
+                // Draw 8x8 Squares, Highlights & Pieces
+                for (rDisp in 0..7) {
+                    for (cDisp in 0..7) {
                         val r = if (flipped) 7 - rDisp else rDisp
                         val c = if (flipped) 7 - cDisp else cDisp
-                        onSquareTap(Square(r, c))
-                    }
-                }
-        ) {
-            val cell = size.width / 8f
+                        val sq = Square(r, c)
+                        val topLeft = Offset(cDisp * cell, rDisp * cell)
+                        val isLight = (r + c) % 2 == 0
 
-            // Draw 8x8 Squares & Highlights
-            for (rDisp in 0..7) {
-                for (cDisp in 0..7) {
-                    val r = if (flipped) 7 - rDisp else rDisp
-                    val c = if (flipped) 7 - cDisp else cDisp
-                    val sq = Square(r, c)
-                    val topLeft = Offset(cDisp * cell, rDisp * cell)
-                    val isLight = (r + c) % 2 == 0
-
-                    drawRect(
-                        color = if (isLight) boardTheme.lightSquare else boardTheme.darkSquare,
-                        topLeft = topLeft,
-                        size = Size(cell, cell)
-                    )
-
-                    // Last move highlight
-                    val last = state.lastMove
-                    if (last != null && (last.from == sq || last.to == sq)) {
                         drawRect(
-                            color = boardTheme.highlightLastMove,
+                            color = if (isLight) boardTheme.lightSquare else boardTheme.darkSquare,
                             topLeft = topLeft,
                             size = Size(cell, cell)
                         )
-                    }
 
-                    // Selected square highlight
-                    if (game.selectedSquare == sq) {
-                        drawRect(
-                            color = RoyalEmerald.copy(alpha = 0.42f),
-                            topLeft = topLeft,
-                            size = Size(cell, cell)
-                        )
-                        drawRect(
-                            color = RoyalEmerald,
-                            topLeft = topLeft + Offset(2f, 2f),
-                            size = Size(cell - 4f, cell - 4f),
-                            style = Stroke(width = 4f)
-                        )
-                    }
+                        // Last move highlight (warm yellow tint like Chess.com)
+                        val last = state.lastMove
+                        if (last != null && (last.from == sq || last.to == sq)) {
+                            drawRect(
+                                color = boardTheme.highlightLastMove,
+                                topLeft = topLeft,
+                                size = Size(cell, cell)
+                            )
+                        }
 
-                    // King in check crimson alert pulse
-                    if (checkKingSq == sq) {
-                        drawRect(
-                            brush = Brush.radialGradient(
-                                colors = listOf(Color(0xD9E53945), Color(0x55D94B57), Color.Transparent),
-                                center = Offset(topLeft.x + cell / 2f, topLeft.y + cell / 2f),
-                                radius = cell * 0.65f
-                            ),
-                            topLeft = topLeft,
-                            size = Size(cell, cell)
-                        )
-                    }
+                        // Hint `from` square sky-blue fill underneath the piece (Chess.com style)
+                        if (hint != null && hint.from == sq) {
+                            drawRect(
+                                color = Color(0xBD6BC3F0),
+                                topLeft = topLeft,
+                                size = Size(cell, cell)
+                            )
+                        }
 
-                    // Draw chess piece
-                    val piece = state.board[r][c]
-                    if (piece != null) {
-                        drawChessPiece(
-                            type = piece.type,
-                            color = piece.color,
-                            pieceSet = pieceSet,
-                            topLeft = topLeft,
-                            cellSize = cell
-                        )
-                    }
+                        // Selected square highlight
+                        if (game.selectedSquare == sq) {
+                            drawRect(
+                                color = Color(0x88F6F669),
+                                topLeft = topLeft,
+                                size = Size(cell, cell)
+                            )
+                            drawRect(
+                                color = RoyalEmerald,
+                                topLeft = topLeft + Offset(2f, 2f),
+                                size = Size(cell - 4f, cell - 4f),
+                                style = Stroke(width = 3.5f)
+                            )
+                        }
 
-                    // Legal move dots / capture rings
-                    if (game.showMoveHints) {
-                        val legal = game.legalTargets.firstOrNull { it.to == sq }
-                        if (legal != null) {
-                            val center = Offset(topLeft.x + cell / 2f, topLeft.y + cell / 2f)
-                            if (legal.isCapture || state.pieceAt(sq) != null) {
-                                drawCircle(
-                                    color = Color(0xCC2D9D78),
-                                    radius = cell * 0.42f,
-                                    center = center,
-                                    style = Stroke(width = cell * 0.085f)
-                                )
-                            } else {
-                                drawCircle(
-                                    color = Color(0xAA2D9D78),
-                                    radius = cell * 0.16f,
-                                    center = center
-                                )
+                        // King in check crimson alert pulse
+                        if (checkKingSq == sq) {
+                            drawRect(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(Color(0xE0E53945), Color(0x66D94B57), Color.Transparent),
+                                    center = Offset(topLeft.x + cell / 2f, topLeft.y + cell / 2f),
+                                    radius = cell * 0.65f
+                                ),
+                                topLeft = topLeft,
+                                size = Size(cell, cell)
+                            )
+                        }
+
+                        // Draw crystal-clear chess piece
+                        val piece = state.board[r][c]
+                        if (piece != null) {
+                            drawChessPiece(
+                                type = piece.type,
+                                color = piece.color,
+                                pieceSet = pieceSet,
+                                topLeft = topLeft,
+                                cellSize = cell
+                            )
+                        }
+
+                        // Legal move dots / capture rings
+                        if (game.showMoveHints) {
+                            val legal = game.legalTargets.firstOrNull { it.to == sq }
+                            if (legal != null) {
+                                val center = Offset(topLeft.x + cell / 2f, topLeft.y + cell / 2f)
+                                if (legal.isCapture || state.pieceAt(sq) != null) {
+                                    drawCircle(
+                                        color = Color(0x36000000),
+                                        radius = cell * 0.42f,
+                                        center = center,
+                                        style = Stroke(width = cell * 0.085f)
+                                    )
+                                } else {
+                                    drawCircle(
+                                        color = Color(0x32000000),
+                                        radius = cell * 0.165f,
+                                        center = center
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            // Hint Move Golden Arrow Overlay
-            val hint = game.hintMove
-            if (hint != null) {
-                val fR = if (flipped) 7 - hint.from.row else hint.from.row
-                val fC = if (flipped) 7 - hint.from.col else hint.from.col
-                val tR = if (flipped) 7 - hint.to.row else hint.to.row
-                val tC = if (flipped) 7 - hint.to.col else hint.to.col
-                val start = Offset((fC + 0.5f) * cell, (fR + 0.5f) * cell)
-                val end = Offset((tC + 0.5f) * cell, (tR + 0.5f) * cell)
-
-                drawRect(
-                    color = RoyalGoldBright,
-                    topLeft = Offset(fC * cell, fR * cell),
-                    size = Size(cell, cell),
-                    style = Stroke(width = 5f)
-                )
-                drawRect(
-                    color = RoyalGoldBright,
-                    topLeft = Offset(tC * cell, tR * cell),
-                    size = Size(cell, cell),
-                    style = Stroke(width = 5f)
-                )
-                drawLine(
-                    color = RoyalGoldBright.copy(alpha = 0.85f),
-                    start = start,
-                    end = end,
-                    strokeWidth = cell * 0.12f,
-                    cap = StrokeCap.Round
-                )
-                drawCircle(
-                    color = RoyalGoldBright,
-                    radius = cell * 0.13f,
-                    center = end
-                )
-            }
-        }
-
-        // Optional lightweight coordinates overlay along edges
-        if (game.showCoords && boardPx > 120.dp) {
-            Column(
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = 7.dp, top = 4.dp, bottom = 4.dp),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                val ranks = if (flipped) (1..8) else (8 downTo 1)
-                ranks.forEach { rk ->
-                    Text(
-                        text = "$rk",
-                        fontFamily = JetBrainsMono,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xAA000000)
+                // Translucent Lime-Green GM Hint Arrow Overlay (straight or L-shaped Knight elbow!)
+                if (hint != null) {
+                    val fR = if (flipped) 7 - hint.from.row else hint.from.row
+                    val fC = if (flipped) 7 - hint.from.col else hint.from.col
+                    val tR = if (flipped) 7 - hint.to.row else hint.to.row
+                    val tC = if (flipped) 7 - hint.to.col else hint.to.col
+                    drawChessHintArrow(
+                        fromCol = fC,
+                        fromRow = fR,
+                        toCol = tC,
+                        toRow = tR,
+                        cell = cell
                     )
                 }
             }
-            Row(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                val files = if (flipped) ('h' downTo 'a') else ('a'..'h')
-                files.forEach { f ->
-                    Text(
-                        text = "$f",
-                        fontFamily = JetBrainsMono,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xAA000000)
-                    )
+
+            // Per-square contrasting edge coordinates (1-8 on left, a-h on bottom)
+            if (game.showCoords && boardPx > 120.dp) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    for (rDisp in 0..7) {
+                        val r = if (flipped) 7 - rDisp else rDisp
+                        val rankLabel = 8 - r
+                        val c = if (flipped) 7 else 0
+                        val isLight = (r + c) % 2 == 0
+                        val coordColor = if (isLight) boardTheme.darkSquare else boardTheme.lightSquare
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = 3.dp, top = 1.dp),
+                            contentAlignment = Alignment.TopStart
+                        ) {
+                            Text(
+                                text = "$rankLabel",
+                                fontFamily = JetBrainsMono,
+                                fontSize = 9.sp,
+                                lineHeight = 10.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = coordColor
+                            )
+                        }
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                ) {
+                    for (cDisp in 0..7) {
+                        val c = if (flipped) 7 - cDisp else cDisp
+                        val fileLabel = ('a' + c)
+                        val r = if (flipped) 0 else 7
+                        val isLight = (r + c) % 2 == 0
+                        val coordColor = if (isLight) boardTheme.darkSquare else boardTheme.lightSquare
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 3.dp, bottom = 1.dp),
+                            contentAlignment = Alignment.BottomEnd
+                        ) {
+                            Text(
+                                text = "$fileLabel",
+                                fontFamily = JetBrainsMono,
+                                fontSize = 9.sp,
+                                lineHeight = 10.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = coordColor
+                            )
+                        }
+                    }
                 }
             }
         }
     }
 }
 
+private fun DrawScope.drawChessHintArrow(
+    fromCol: Int,
+    fromRow: Int,
+    toCol: Int,
+    toRow: Int,
+    cell: Float
+) {
+    val arrowColor = Color(0xCE92C83E)
+    val start = Offset((fromCol + 0.5f) * cell, (fromRow + 0.5f) * cell)
+    val end = Offset((toCol + 0.5f) * cell, (toRow + 0.5f) * cell)
+    val dc = toCol - fromCol
+    val dr = toRow - fromRow
+    val shaftWidth = cell * 0.21f
+    val headLen = cell * 0.37f
+    val headHalfWidth = cell * 0.235f
+
+    val isKnight = (abs(dc) == 2 && abs(dr) == 1) || (abs(dc) == 1 && abs(dr) == 2)
+    if (isKnight) {
+        val elbow = if (abs(dc) == 2) {
+            Offset((toCol + 0.5f) * cell, (fromRow + 0.5f) * cell)
+        } else {
+            Offset((fromCol + 0.5f) * cell, (toRow + 0.5f) * cell)
+        }
+        val segDx = end.x - elbow.x
+        val segDy = end.y - elbow.y
+        val segLen = hypot(segDx, segDy).coerceAtLeast(1f)
+        val ux = segDx / segLen
+        val uy = segDy / segLen
+        val px = -uy
+        val py = ux
+
+        // Start slightly forward toward elbow so origin piece stays clean
+        val fDx = elbow.x - start.x
+        val fDy = elbow.y - start.y
+        val fLen = hypot(fDx, fDy).coerceAtLeast(1f)
+        val shaftStart = Offset(start.x + (fDx / fLen) * cell * 0.22f, start.y + (fDy / fLen) * cell * 0.22f)
+        val shaftEnd = Offset(end.x - ux * headLen * 0.85f, end.y - uy * headLen * 0.85f)
+
+        val lPath = Path().apply {
+            moveTo(shaftStart.x, shaftStart.y)
+            lineTo(elbow.x, elbow.y)
+            lineTo(shaftEnd.x, shaftEnd.y)
+        }
+        drawPath(
+            path = lPath,
+            color = arrowColor,
+            style = Stroke(width = shaftWidth, cap = StrokeCap.Butt, join = StrokeJoin.Round)
+        )
+
+        val headTip = end
+        val headBase = Offset(end.x - ux * headLen, end.y - uy * headLen)
+        val headPath = Path().apply {
+            moveTo(headTip.x, headTip.y)
+            lineTo(headBase.x + px * headHalfWidth, headBase.y + py * headHalfWidth)
+            lineTo(headBase.x - px * headHalfWidth, headBase.y - py * headHalfWidth)
+            close()
+        }
+        drawPath(headPath, color = arrowColor)
+    } else {
+        val dx = end.x - start.x
+        val dy = end.y - start.y
+        val len = hypot(dx, dy).coerceAtLeast(1f)
+        val ux = dx / len
+        val uy = dy / len
+        val px = -uy
+        val py = ux
+
+        val shaftStart = Offset(start.x + ux * cell * 0.24f, start.y + uy * cell * 0.24f)
+        val headTip = end
+        val headBase = Offset(end.x - ux * headLen, end.y - uy * headLen)
+
+        val arrowPath = Path().apply {
+            moveTo(shaftStart.x + px * (shaftWidth / 2f), shaftStart.y + py * (shaftWidth / 2f))
+            lineTo(headBase.x + px * (shaftWidth / 2f), headBase.y + py * (shaftWidth / 2f))
+            lineTo(headBase.x + px * headHalfWidth, headBase.y + py * headHalfWidth)
+            lineTo(headTip.x, headTip.y)
+            lineTo(headBase.x - px * headHalfWidth, headBase.y - py * headHalfWidth)
+            lineTo(headBase.x - px * (shaftWidth / 2f), headBase.y - py * (shaftWidth / 2f))
+            lineTo(shaftStart.x - px * (shaftWidth / 2f), shaftStart.y - py * (shaftWidth / 2f))
+            close()
+        }
+        drawPath(arrowPath, color = arrowColor)
+    }
+}
+
 @Composable
 private fun InGameActionBar(
+    canHint: Boolean,
+    hintThinking: Boolean,
     canUndo: Boolean,
     canResign: Boolean,
     onSettings: () -> Unit,
-    onEmoji: () -> Unit,
+    onHint: () -> Unit,
     onUndo: () -> Unit,
     onPlayAgain: () -> Unit,
     onResign: () -> Unit,
@@ -766,8 +909,16 @@ private fun InGameActionBar(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        GameActionIcon(Icons.Rounded.Settings, "Settings", RoyalGoldBright, true, onSettings, "game_settings_button", Modifier.weight(1f))
-        GameActionIcon(Icons.Rounded.Mood, "Emoji", RoyalGold, true, onEmoji, "game_emoji_button", Modifier.weight(1f))
+        GameActionIcon(Icons.Rounded.Settings, "Options", ParchmentMuted, true, onSettings, "game_settings_button", Modifier.weight(1f))
+        GameActionIcon(
+            icon = Icons.Rounded.Lightbulb,
+            label = if (hintThinking) "Wait..." else "Hint",
+            tint = Color(0xFFB3E65A),
+            enabled = canHint,
+            onClick = onHint,
+            testTag = "in_game_hint_button",
+            modifier = Modifier.weight(1f)
+        )
         GameActionIcon(Icons.AutoMirrored.Rounded.Undo, "Undo", RoyalEmerald, canUndo, onUndo, "game_undo_button", Modifier.weight(1f))
         GameActionIcon(Icons.Rounded.Refresh, "Replay", IvoryText, true, onPlayAgain, "game_play_again_button", Modifier.weight(1f))
         GameActionIcon(Icons.Rounded.Flag, "Resign", CrimsonRuby, canResign, onResign, "game_resign_button", Modifier.weight(1f))

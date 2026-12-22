@@ -738,35 +738,74 @@ private fun PuzzlePickerDialog(
     viewModel: RoyalChessViewModel
 ) {
     val puzzles = remember { viewModel.getPuzzles() }
-    RoyalDialogCard(title = "Checkmate Puzzle Challenges", onDismiss = viewModel::closeDialog) {
-        LazyColumn(
-            modifier = Modifier.heightIn(max = 440.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            items(puzzles, key = { it.id }) { pz ->
-                val solved = pz.id in state.solvedPuzzles
+    val dateLabel = remember { viewModel.getDailyPuzzleDateLabel() }
+    val solvedToday = puzzles.count { it.id in state.solvedPuzzles }
+
+    RoyalDialogCard(title = "Daily Puzzles · $dateLabel", onDismiss = viewModel::closeDialog) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(ObsidianSurfaceElevated)
+                    .border(1.dp, Color(0x44739552), RoundedCornerShape(14.dp))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(ObsidianSurfaceElevated)
-                        .border(1.dp, if (solved) RoyalEmerald else ObsidianBorder, RoundedCornerShape(16.dp))
-                        .clickable { viewModel.startPuzzle(pz) }
-                        .padding(horizontal = 14.dp, vertical = 12.dp)
-                        .testTag("puzzle_item_${pz.id}")
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(pz.titleBn, style = MaterialTheme.typography.titleMedium, color = IvoryText)
-                            if (solved) {
-                                Spacer(Modifier.width(6.dp))
-                                Icon(Icons.Rounded.CheckCircle, "Solved", tint = RoyalEmerald, modifier = Modifier.size(16.dp))
+                    Text(
+                        text = "$solvedToday / ${puzzles.size} Solved Today",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = if (solvedToday >= puzzles.size) RoyalEmerald else RoyalGoldBright
+                    )
+                    Text(
+                        text = "Auto-rotates daily",
+                        fontFamily = JetBrainsMono,
+                        fontSize = 10.sp,
+                        color = ParchmentMuted
+                    )
+                }
+                LinearProgressIndicator(
+                    progress = { (solvedToday.toFloat() / puzzles.size.coerceAtLeast(1)).coerceIn(0f, 1f) },
+                    color = RoyalEmerald,
+                    trackColor = Color(0xFF0E131D),
+                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50))
+                )
+            }
+
+            LazyColumn(
+                modifier = Modifier.heightIn(max = 400.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                items(puzzles, key = { it.id }) { pz ->
+                    val solved = pz.id in state.solvedPuzzles
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(ObsidianSurfaceElevated)
+                            .border(1.dp, if (solved) RoyalEmerald else ObsidianBorder, RoundedCornerShape(16.dp))
+                            .clickable { viewModel.startPuzzle(pz) }
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                            .testTag("puzzle_item_${pz.id}")
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(pz.titleBn, style = MaterialTheme.typography.titleMedium, color = IvoryText)
+                                if (solved) {
+                                    Spacer(Modifier.width(6.dp))
+                                    Icon(Icons.Rounded.CheckCircle, "Solved", tint = RoyalEmerald, modifier = Modifier.size(16.dp))
+                                }
                             }
+                            Text("${pz.objectiveBn} • ${pz.difficultyBn}", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
                         }
-                        Text("${pz.objectiveBn} • ${pz.difficultyBn}", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
+                        Text("+${pz.coinReward} Coins", style = MaterialTheme.typography.labelMedium, color = RoyalGoldBright)
                     }
-                    Text("+${pz.coinReward} Coins", style = MaterialTheme.typography.labelMedium, color = RoyalGoldBright)
                 }
             }
         }

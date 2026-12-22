@@ -20,20 +20,52 @@ class ChessEngineTest {
 
     @Test
     fun allPuzzlesSolveToCheckmate() {
+        val failures = mutableListOf<String>()
         for (puzzle in PuzzleBank.all) {
             var state = ChessEngine.fromFen(puzzle.fen)
+            var ok = true
             for (uci in puzzle.solutionMoves) {
                 val from = Square.fromAlgebraic(uci.substring(0, 2))
                 val to = Square.fromAlgebraic(uci.substring(2, 4))
-                val move = ChessEngine.legalMovesFrom(state, from).firstOrNull { it.to == to }
-                assertTrue("Move $uci must be legal in puzzle ${puzzle.id}", move != null)
-                state = ChessEngine.applyMove(state, move!!)
+                val promoChar = uci.getOrNull(4)?.lowercaseChar()
+                val move = ChessEngine.legalMovesFrom(state, from).firstOrNull { m ->
+                    m.to == to && (promoChar == null || m.promotion?.symbol == promoChar)
+                }
+                if (move == null) {
+                    failures.add("${puzzle.id}: illegal move $uci in ${puzzle.fen}")
+                    ok = false
+                    break
+                }
+                state = ChessEngine.applyMove(state, move)
             }
-            assertTrue(
-                "Puzzle ${puzzle.id} should finish in Checkmate, got ${state.status}",
-                state.status is GameStatus.Checkmate
-            )
+            if (ok && state.status !is GameStatus.Checkmate) {
+                failures.add("${puzzle.id}: ended in ${state.status} instead of Checkmate (${puzzle.solutionMoves})")
+            }
         }
+        assertTrue("Puzzle failures:\n${failures.joinToString("\n")}", failures.isEmpty())
+    }
+
+    @Test
+    fun dailyPuzzlesReturns20AndRotatesByDay() {
+        val day1 = PuzzleBank.dailyPuzzles(20000L)
+        val day2 = PuzzleBank.dailyPuzzles(20001L)
+        assertEquals(20, day1.size)
+        assertEquals(20, day2.size)
+        assertEquals(20, day1.map { it.id }.toSet().size)
+        assertTrue("Daily puzzles must rotate across days", day1.map { it.id } != day2.map { it.id })
+    }
+
+    @Test
+    fun gmHintFindsInstantMateAndOpeningTheory() {
+        val startHint = com.example.chess.ChessAi.analyzeBestMove(ChessEngine.initialState())
+        assertTrue(startHint != null)
+        assertEquals("e2e4", startHint!!.move.uci())
+
+        val matePos = ChessEngine.fromFen("6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1")
+        val mateHint = com.example.chess.ChessAi.analyzeBestMove(matePos)
+        assertTrue(mateHint != null)
+        assertEquals("e1e8", mateHint!!.move.uci())
+        assertEquals("Mate in 1", mateHint.evalText)
     }
 
     @Test

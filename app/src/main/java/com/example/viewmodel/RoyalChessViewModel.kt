@@ -11,6 +11,7 @@ import com.example.chess.ChessEngine
 import com.example.chess.ChessMove
 import com.example.chess.GameMode
 import com.example.chess.GameStatus
+import com.example.chess.HintResult
 import com.example.chess.PieceColor
 import com.example.chess.PieceType
 import com.example.chess.PuzzleBank
@@ -81,6 +82,8 @@ data class InGameUiState(
     val selectedSquare: Square? = null,
     val legalTargets: List<ChessMove> = emptyList(),
     val hintMove: ChessMove? = null,
+    val hintInfo: HintResult? = null,
+    val isHintThinking: Boolean = false,
     val pendingPromotion: Pair<Square, Square>? = null,
     val whiteTimeSeconds: Int = 600,
     val blackTimeSeconds: Int = 600,
@@ -371,7 +374,9 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                 history = it.history + game.boardState,
                 selectedSquare = null,
                 legalTargets = emptyList(),
-                hintMove = null
+                hintMove = null,
+                hintInfo = null,
+                isHintThinking = false
             )
         }
 
@@ -407,6 +412,8 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                 selectedSquare = null,
                 legalTargets = emptyList(),
                 hintMove = null,
+                hintInfo = null,
+                isHintThinking = false,
                 puzzleStepIndex = nextStep,
                 puzzleFeedback = "Great move!"
             )
@@ -475,7 +482,9 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                     boardState = nextBoard,
                     history = it.history + latest.boardState,
                     isAiThinking = false,
-                    hintMove = null
+                    hintMove = null,
+                    hintInfo = null,
+                    isHintThinking = false
                 )
             }
             if (chosen.isCapture && Random.nextFloat() < 0.35f) {
@@ -605,41 +614,65 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
 
     fun requestHint() {
         val g = _inGameState.value ?: return
-        if (!isBoardActive(g.boardState.status) || g.isAiThinking) return
+        if (!isBoardActive(g.boardState.status) || g.isAiThinking || g.isHintThinking) return
 
-        viewModelScope.launch {
-            val ok = repository.consumeHint()
-            if (!ok) {
-                emitToast("Not enough hints! Buy more with coins in the Shop.")
-                return@launch
-            }
-            if (g.config.mode == GameMode.PUZZLE && g.config.puzzle != null) {
-                val uci = g.config.puzzle.solutionMoves.getOrNull(g.puzzleStepIndex)
-                if (uci != null) {
-                    val from = Square.fromAlgebraic(uci.substring(0, 2))
-                    val to = Square.fromAlgebraic(uci.substring(2, 4))
-                    val move = ChessEngine.legalMovesFrom(g.boardState, from).firstOrNull { it.to == to }
+        // Close settings drawer cleanly if hint triggered while paused
+        if (g.config.mode == GameMode.PUZZLE && g.config.puzzle != null) {
+            val uci = g.config.puzzle.solutionMoves.getOrNull(g.puzzleStepIndex)
+            if (uci != null) {
+                val from = Square.fromAlgebraic(uci.substring(0, 2))
+                val to = Square.fromAlgebraic(uci.substring(2, 4))
+                val promoChar = uci.getOrNull(4)?.lowercaseChar()
+                val move = ChessEngine.legalMovesFrom(g.boardState, from).firstOrNull { candidate ->
+                    candidate.to == to && (
+                        promoChar == null || candidate.promotion?.symbol?.lowercaseChar() == promoChar
+                    )
+                }
+                if (move != null) {
                     _inGameState.update {
                         it?.copy(
                             hintMove = move,
+                            hintInfo = HintResult(move, "Solution", "Puzzle"),
+                            isHintThinking = false,
                             puzzleFeedback = g.config.puzzle.hintBn,
                             showSettingsDialog = false,
                             isPaused = false
                         )
                     }
+                    sound.playMove()
                 }
-            } else {
-                val hint = withContext(Dispatchers.Default) {
-                    ChessAi.chooseHintMove(g.boardState)
-                }
+            }
+            return
+        }
+
+        val requestKey = g.boardState.positionKey()
+        _inGameState.update {
+            it?.copy(
+                isHintThinking = true,
+                showSettingsDialog = false,
+                isPaused = false
+            )
+        }
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.Default) {
+                ChessAi.analyzeBestMove(g.boardState)
+            }
+            val latest = _inGameState.value ?: return@launch
+            if (latest.boardState.positionKey() != requestKey || !isBoardActive(latest.boardState.status)) {
+                _inGameState.update { it?.copy(isHintThinking = false) }
+                return@launch
+            }
+            if (result != null) {
                 _inGameState.update {
                     it?.copy(
-                        hintMove = hint,
-                        showSettingsDialog = false,
-                        isPaused = false
+                        hintMove = result.move,
+                        hintInfo = result,
+                        isHintThinking = false
                     )
                 }
-                emitToast("Best move highlighted on the board!")
+                sound.playMove()
+            } else {
+                _inGameState.update { it?.copy(isHintThinking = false) }
             }
         }
     }
@@ -669,6 +702,8 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                     selectedSquare = null,
                     legalTargets = emptyList(),
                     hintMove = null,
+                    hintInfo = null,
+                    isHintThinking = false,
                     puzzleStepIndex = (it.puzzleStepIndex - stepsBack).coerceAtLeast(0),
                     puzzleFeedback = null
                 )
@@ -829,7 +864,8 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
         emitToast("All local data has been reset.")
     }
 
-    fun getPuzzles(): List<PuzzleDefinition> = PuzzleBank.all
+    fun getPuzzles(): List<PuzzleDefinition> = PuzzleBank.dailyPuzzles()
+    fun getDailyPuzzleDateLabel(): String = PuzzleBank.todayLabel()
 
     private fun isBoardActive(status: GameStatus): Boolean =
         status is GameStatus.Active || status is GameStatus.Check

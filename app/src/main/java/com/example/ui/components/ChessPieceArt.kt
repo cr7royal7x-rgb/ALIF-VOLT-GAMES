@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.chess.PieceColor
@@ -38,6 +39,12 @@ fun ChessPieceIcon(
     }
 }
 
+/**
+ * Crystal-clear tournament Neo / Staunton style chess piece renderer.
+ * Draws a subtle grounded drop shadow, bold silhouette fill, inner highlight
+ * or rim accent, and crisp high-contrast outline so every piece is instantly
+ * distinguishable on both light and dark squares.
+ */
 fun DrawScope.drawChessPiece(
     type: PieceType,
     color: PieceColor,
@@ -45,186 +52,413 @@ fun DrawScope.drawChessPiece(
     topLeft: Offset,
     cellSize: Float
 ) {
-    val fill = if (color == PieceColor.WHITE) pieceSet.whiteFill else pieceSet.blackFill
-    val stroke = if (color == PieceColor.WHITE) pieceSet.whiteStroke else pieceSet.blackStroke
-    val accent = pieceSet.accent
+    val isWhite = color == PieceColor.WHITE
+    val fill = if (isWhite) pieceSet.whiteFill else pieceSet.blackFill
+    val stroke = if (isWhite) pieceSet.whiteStroke else pieceSet.blackStroke
+    val detailStroke = if (isWhite) stroke.copy(alpha = 0.85f) else Color(0xFFB4B7BC).copy(alpha = 0.52f)
+    val rimLight = if (isWhite) Color(0xFFECECE4) else Color(0xFF565A62)
+    val shadowColor = Color(0x36000000)
+
+    val s = cellSize
     val ox = topLeft.x
     val oy = topLeft.y
-    val s = cellSize
-    val strokeW = (s * 0.042f).coerceAtLeast(1.4f)
-    val outline = Stroke(width = strokeW, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val outlineW = (s * 0.044f).coerceAtLeast(1.35f)
+    val detailW = (s * 0.032f).coerceAtLeast(1.05f)
+    val outline = Stroke(width = outlineW, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val detail = Stroke(width = detailW, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
     fun px(x: Float) = ox + x * s
     fun py(y: Float) = oy + y * s
 
+    // Draw subtle grounded contact shadow under the base
+    drawOval(
+        color = Color(0x2E000000),
+        topLeft = Offset(px(0.20f), py(0.84f)),
+        size = Size(s * 0.60f, s * 0.075f)
+    )
+
     when (type) {
         PieceType.PAWN -> {
-            // Pedestal base
-            val base = Path().apply {
-                moveTo(px(0.24f), py(0.86f))
-                lineTo(px(0.76f), py(0.86f))
-                lineTo(px(0.71f), py(0.72f))
-                lineTo(px(0.60f), py(0.63f))
-                lineTo(px(0.57f), py(0.47f))
-                lineTo(px(0.43f), py(0.47f))
-                lineTo(px(0.40f), py(0.63f))
-                lineTo(px(0.29f), py(0.72f))
+            val body = Path().apply {
+                moveTo(px(0.23f), py(0.87f))
+                cubicTo(px(0.23f), py(0.76f), px(0.32f), py(0.68f), px(0.38f), py(0.62f))
+                lineTo(px(0.41f), py(0.47f))
+                lineTo(px(0.59f), py(0.47f))
+                lineTo(px(0.62f), py(0.62f))
+                cubicTo(px(0.68f), py(0.68f), px(0.77f), py(0.76f), px(0.77f), py(0.87f))
                 close()
             }
-            drawPath(base, color = fill)
-            drawPath(base, color = stroke, style = outline)
-            // Collar
-            drawRoundRect(
-                color = fill,
-                topLeft = Offset(px(0.36f), py(0.41f)),
-                size = Size(s * 0.28f, s * 0.07f),
-                cornerRadius = CornerRadius(s * 0.03f, s * 0.03f)
+            val collarLeft = px(0.34f)
+            val collarTop = py(0.405f)
+            val collarSize = Size(s * 0.32f, s * 0.075f)
+            val collarRadius = CornerRadius(s * 0.038f, s * 0.038f)
+            val headCenter = Offset(px(0.50f), py(0.285f))
+            val headRadius = s * 0.145f
+
+            // Subtle drop shadow behind silhouette
+            withTransform({ translate(left = 0f, top = s * 0.018f) }) {
+                drawPath(body, color = shadowColor)
+                drawRoundRect(color = shadowColor, topLeft = Offset(collarLeft, collarTop), size = collarSize, cornerRadius = collarRadius)
+                drawCircle(color = shadowColor, radius = headRadius, center = headCenter)
+            }
+
+            // Fill
+            drawPath(body, color = fill)
+            drawRoundRect(color = fill, topLeft = Offset(collarLeft, collarTop), size = collarSize, cornerRadius = collarRadius)
+            drawCircle(color = fill, radius = headRadius, center = headCenter)
+
+            // Soft right-side shading for 3D clarity
+            val shade = Path().apply {
+                moveTo(px(0.56f), py(0.48f))
+                lineTo(px(0.61f), py(0.63f))
+                cubicTo(px(0.68f), py(0.69f), px(0.76f), py(0.77f), px(0.76f), py(0.86f))
+                lineTo(px(0.61f), py(0.86f))
+                cubicTo(px(0.62f), py(0.76f), px(0.57f), py(0.69f), px(0.53f), py(0.62f))
+                close()
+            }
+            drawPath(shade, color = if (isWhite) Color(0x45C8C8BC) else Color(0x38000000))
+
+            // Specular highlight dot on pawn head
+            drawCircle(
+                color = if (isWhite) Color.White else rimLight.copy(alpha = 0.72f),
+                radius = s * 0.042f,
+                center = Offset(px(0.445f), py(0.24f))
             )
-            drawRoundRect(
-                color = stroke,
-                topLeft = Offset(px(0.36f), py(0.41f)),
-                size = Size(s * 0.28f, s * 0.07f),
-                cornerRadius = CornerRadius(s * 0.03f, s * 0.03f),
-                style = outline
+
+            // Crisp outlines
+            drawPath(body, color = stroke, style = outline)
+            drawRoundRect(color = stroke, topLeft = Offset(collarLeft, collarTop), size = collarSize, cornerRadius = collarRadius, style = outline)
+            drawCircle(color = stroke, radius = headRadius, center = headCenter, style = outline)
+
+            // Crisp base rim line
+            drawLine(
+                color = detailStroke,
+                start = Offset(px(0.29f), py(0.80f)),
+                end = Offset(px(0.71f), py(0.80f)),
+                strokeWidth = detailW,
+                cap = StrokeCap.Round
             )
-            // Head
-            drawCircle(color = fill, radius = s * 0.145f, center = Offset(px(0.5f), py(0.28f)))
-            drawCircle(color = stroke, radius = s * 0.145f, center = Offset(px(0.5f), py(0.28f)), style = outline)
-            drawCircle(color = accent.copy(alpha = 0.35f), radius = s * 0.042f, center = Offset(px(0.45f), py(0.24f)))
         }
 
         PieceType.ROOK -> {
             val rook = Path().apply {
-                // Battlements
-                moveTo(px(0.23f), py(0.18f))
+                // Wide clean Neo battlements
+                moveTo(px(0.22f), py(0.18f))
                 lineTo(px(0.34f), py(0.18f))
                 lineTo(px(0.34f), py(0.28f))
-                lineTo(px(0.44f), py(0.28f))
-                lineTo(px(0.44f), py(0.18f))
-                lineTo(px(0.56f), py(0.18f))
-                lineTo(px(0.56f), py(0.28f))
+                lineTo(px(0.435f), py(0.28f))
+                lineTo(px(0.435f), py(0.18f))
+                lineTo(px(0.565f), py(0.18f))
+                lineTo(px(0.565f), py(0.28f))
                 lineTo(px(0.66f), py(0.28f))
                 lineTo(px(0.66f), py(0.18f))
-                lineTo(px(0.77f), py(0.18f))
-                lineTo(px(0.77f), py(0.36f))
-                lineTo(px(0.67f), py(0.43f))
-                lineTo(px(0.64f), py(0.69f))
-                lineTo(px(0.77f), py(0.77f))
-                lineTo(px(0.77f), py(0.86f))
-                lineTo(px(0.23f), py(0.86f))
-                lineTo(px(0.23f), py(0.77f))
-                lineTo(px(0.36f), py(0.69f))
-                lineTo(px(0.33f), py(0.43f))
-                lineTo(px(0.23f), py(0.36f))
+                lineTo(px(0.78f), py(0.18f))
+                lineTo(px(0.78f), py(0.365f))
+                lineTo(px(0.68f), py(0.435f))
+                lineTo(px(0.665f), py(0.69f))
+                lineTo(px(0.75f), py(0.75f))
+                lineTo(px(0.79f), py(0.82f))
+                lineTo(px(0.79f), py(0.87f))
+                lineTo(px(0.21f), py(0.87f))
+                lineTo(px(0.21f), py(0.82f))
+                lineTo(px(0.25f), py(0.75f))
+                lineTo(px(0.335f), py(0.69f))
+                lineTo(px(0.32f), py(0.435f))
+                lineTo(px(0.22f), py(0.365f))
                 close()
             }
+
+            withTransform({ translate(left = 0f, top = s * 0.018f) }) {
+                drawPath(rook, color = shadowColor)
+            }
+
             drawPath(rook, color = fill)
+
+            // Right-edge subtle shadow facet
+            val shade = Path().apply {
+                moveTo(px(0.58f), py(0.435f))
+                lineTo(px(0.68f), py(0.435f))
+                lineTo(px(0.665f), py(0.69f))
+                lineTo(px(0.75f), py(0.75f))
+                lineTo(px(0.78f), py(0.86f))
+                lineTo(px(0.61f), py(0.86f))
+                lineTo(px(0.59f), py(0.69f))
+                close()
+            }
+            drawPath(shade, color = if (isWhite) Color(0x45C8C8BC) else Color(0x36000000))
+
+            // Subtle left rim highlight
+            drawLine(
+                color = rimLight.copy(alpha = if (isWhite) 0.5f else 0.45f),
+                start = Offset(px(0.365f), py(0.455f)),
+                end = Offset(px(0.375f), py(0.675f)),
+                strokeWidth = detailW,
+                cap = StrokeCap.Round
+            )
+
+            // Crisp outer border
             drawPath(rook, color = stroke, style = outline)
-            drawLine(stroke, Offset(px(0.32f), py(0.41f)), Offset(px(0.68f), py(0.41f)), strokeWidth = strokeW)
-            drawLine(accent.copy(alpha = 0.65f), Offset(px(0.30f), py(0.79f)), Offset(px(0.70f), py(0.79f)), strokeWidth = strokeW * 0.9f)
+
+            // Collar & base bands
+            drawLine(detailStroke, Offset(px(0.25f), py(0.365f)), Offset(px(0.75f), py(0.365f)), strokeWidth = detailW, cap = StrokeCap.Round)
+            drawLine(detailStroke, Offset(px(0.33f), py(0.435f)), Offset(px(0.67f), py(0.435f)), strokeWidth = detailW, cap = StrokeCap.Round)
+            drawLine(detailStroke, Offset(px(0.335f), py(0.695f)), Offset(px(0.665f), py(0.695f)), strokeWidth = detailW, cap = StrokeCap.Round)
+            drawLine(detailStroke, Offset(px(0.24f), py(0.785f)), Offset(px(0.76f), py(0.785f)), strokeWidth = detailW, cap = StrokeCap.Round)
         }
 
         PieceType.KNIGHT -> {
+            // Bold classic Staunton/Neo Horse silhouette facing left
             val knight = Path().apply {
-                moveTo(px(0.22f), py(0.86f))
-                lineTo(px(0.78f), py(0.86f))
-                lineTo(px(0.74f), py(0.72f))
-                cubicTo(px(0.75f), py(0.48f), px(0.73f), py(0.26f), px(0.55f), py(0.18f))
-                lineTo(px(0.49f), py(0.13f))
-                lineTo(px(0.44f), py(0.21f))
-                lineTo(px(0.36f), py(0.24f))
-                cubicTo(px(0.24f), py(0.36f), px(0.19f), py(0.46f), px(0.25f), py(0.53f))
-                cubicTo(px(0.30f), py(0.58f), px(0.37f), py(0.51f), px(0.45f), py(0.46f))
-                cubicTo(px(0.42f), py(0.57f), px(0.30f), py(0.66f), px(0.26f), py(0.74f))
+                moveTo(px(0.20f), py(0.87f))
+                lineTo(px(0.81f), py(0.87f))
+                lineTo(px(0.80f), py(0.77f))
+                cubicTo(px(0.81f), py(0.55f), px(0.79f), py(0.30f), px(0.59f), py(0.20f))
+                lineTo(px(0.51f), py(0.11f)) // ear tip
+                lineTo(px(0.45f), py(0.19f))
+                lineTo(px(0.39f), py(0.18f)) // forelock
+                cubicTo(px(0.33f), py(0.23f), px(0.24f), py(0.35f), px(0.175f), py(0.44f))
+                cubicTo(px(0.145f), py(0.49f), px(0.16f), py(0.56f), px(0.22f), py(0.585f))
+                cubicTo(px(0.27f), py(0.605f), px(0.32f), py(0.57f), px(0.365f), py(0.525f))
+                cubicTo(px(0.405f), py(0.485f), px(0.445f), py(0.455f), px(0.47f), py(0.465f))
+                cubicTo(px(0.455f), py(0.565f), px(0.33f), py(0.645f), px(0.27f), py(0.73f))
+                lineTo(px(0.21f), py(0.79f))
                 close()
             }
+
+            withTransform({ translate(left = 0f, top = s * 0.018f) }) {
+                drawPath(knight, color = shadowColor)
+            }
+
             drawPath(knight, color = fill)
+
+            // Crisp mane highlight strip on back edge
+            val mane = Path().apply {
+                moveTo(px(0.56f), py(0.23f))
+                cubicTo(px(0.70f), py(0.31f), px(0.74f), py(0.50f), px(0.73f), py(0.73f))
+                lineTo(px(0.79f), py(0.77f))
+                cubicTo(px(0.80f), py(0.53f), px(0.77f), py(0.31f), px(0.59f), py(0.21f))
+                close()
+            }
+            drawPath(mane, color = if (isWhite) Color(0x45C8C8BC) else Color(0x44000000))
+
+            // Outer silhouette outline
             drawPath(knight, color = stroke, style = outline)
-            // Eye & mane accent
-            drawCircle(color = accent, radius = s * 0.032f, center = Offset(px(0.39f), py(0.33f)))
+
+            // Mane interior line
+            val maneLine = Path().apply {
+                moveTo(px(0.54f), py(0.25f))
+                cubicTo(px(0.66f), py(0.35f), px(0.69f), py(0.53f), px(0.68f), py(0.73f))
+            }
+            drawPath(maneLine, color = detailStroke, style = detail)
+
+            // Eye & Nostril
+            val featureColor = if (isWhite) stroke else Color(0xFFE6E8EC)
+            drawCircle(color = featureColor, radius = s * 0.028f, center = Offset(px(0.385f), py(0.315f)))
+            drawCircle(color = featureColor, radius = s * 0.022f, center = Offset(px(0.235f), py(0.495f)))
+
+            // Mouth / jawline crease
             drawLine(
-                color = stroke,
-                start = Offset(px(0.58f), py(0.26f)),
-                end = Offset(px(0.65f), py(0.58f)),
-                strokeWidth = strokeW * 0.85f
+                color = detailStroke,
+                start = Offset(px(0.25f), py(0.54f)),
+                end = Offset(px(0.34f), py(0.485f)),
+                strokeWidth = detailW * 0.85f,
+                cap = StrokeCap.Round
             )
-            drawLine(accent.copy(alpha = 0.65f), Offset(px(0.29f), py(0.79f)), Offset(px(0.71f), py(0.79f)), strokeWidth = strokeW * 0.9f)
+
+            // Clean pedestal band
+            drawLine(detailStroke, Offset(px(0.24f), py(0.785f)), Offset(px(0.77f), py(0.785f)), strokeWidth = detailW, cap = StrokeCap.Round)
         }
 
         PieceType.BISHOP -> {
-            // Finial ball
-            drawCircle(color = fill, radius = s * 0.065f, center = Offset(px(0.5f), py(0.16f)))
-            drawCircle(color = stroke, radius = s * 0.065f, center = Offset(px(0.5f), py(0.16f)), style = outline)
+            val finialCenter = Offset(px(0.50f), py(0.155f))
+            val finialRadius = s * 0.062f
 
-            val bishop = Path().apply {
+            val head = Path().apply {
                 moveTo(px(0.50f), py(0.22f))
-                cubicTo(px(0.68f), py(0.33f), px(0.70f), py(0.50f), px(0.58f), py(0.62f))
+                cubicTo(px(0.685f), py(0.335f), px(0.70f), py(0.525f), px(0.595f), py(0.625f))
                 lineTo(px(0.63f), py(0.70f))
-                lineTo(px(0.77f), py(0.80f))
-                lineTo(px(0.77f), py(0.86f))
-                lineTo(px(0.23f), py(0.86f))
-                lineTo(px(0.23f), py(0.80f))
                 lineTo(px(0.37f), py(0.70f))
-                lineTo(px(0.42f), py(0.62f))
-                cubicTo(px(0.30f), py(0.50f), px(0.32f), py(0.33f), px(0.50f), py(0.22f))
+                lineTo(px(0.405f), py(0.625f))
+                cubicTo(px(0.30f), py(0.525f), px(0.315f), py(0.335f), px(0.50f), py(0.22f))
                 close()
             }
-            drawPath(bishop, color = fill)
-            drawPath(bishop, color = stroke, style = outline)
-            // Mitre cut
-            drawLine(stroke, Offset(px(0.46f), py(0.34f)), Offset(px(0.58f), py(0.48f)), strokeWidth = strokeW * 0.9f)
-            drawLine(accent.copy(alpha = 0.7f), Offset(px(0.36f), py(0.62f)), Offset(px(0.64f), py(0.62f)), strokeWidth = strokeW * 0.9f)
+
+            // Classic arched Neo bishop base ribbons
+            val base = Path().apply {
+                moveTo(px(0.19f), py(0.86f))
+                cubicTo(px(0.24f), py(0.74f), px(0.38f), py(0.72f), px(0.46f), py(0.78f))
+                lineTo(px(0.50f), py(0.815f))
+                lineTo(px(0.54f), py(0.78f))
+                cubicTo(px(0.62f), py(0.72f), px(0.76f), py(0.74f), px(0.81f), py(0.86f))
+                cubicTo(px(0.72f), py(0.88f), px(0.60f), py(0.86f), px(0.50f), py(0.835f))
+                cubicTo(px(0.40f), py(0.86f), px(0.28f), py(0.88f), px(0.19f), py(0.86f))
+                close()
+            }
+
+            withTransform({ translate(left = 0f, top = s * 0.018f) }) {
+                drawCircle(color = shadowColor, radius = finialRadius, center = finialCenter)
+                drawPath(head, color = shadowColor)
+                drawPath(base, color = shadowColor)
+            }
+
+            drawCircle(color = fill, radius = finialRadius, center = finialCenter)
+            drawPath(head, color = fill)
+            drawPath(base, color = fill)
+
+            // Right-side shading on mitre
+            val shade = Path().apply {
+                moveTo(px(0.54f), py(0.26f))
+                cubicTo(px(0.67f), py(0.36f), px(0.68f), py(0.52f), px(0.585f), py(0.62f))
+                lineTo(px(0.51f), py(0.62f))
+                cubicTo(px(0.58f), py(0.52f), px(0.58f), py(0.38f), px(0.52f), py(0.27f))
+                close()
+            }
+            drawPath(shade, color = if (isWhite) Color(0x45C8C8BC) else Color(0x36000000))
+
+            // Outlines
+            drawCircle(color = stroke, radius = finialRadius, center = finialCenter, style = outline)
+            drawPath(head, color = stroke, style = outline)
+            drawPath(base, color = stroke, style = outline)
+
+            // Signature crisp cross inside mitre
+            val crossColor = if (isWhite) stroke else Color(0xFFE6E8EC)
+            drawLine(crossColor, Offset(px(0.50f), py(0.385f)), Offset(px(0.50f), py(0.54f)), strokeWidth = detailW * 1.1f, cap = StrokeCap.Round)
+            drawLine(crossColor, Offset(px(0.425f), py(0.46f)), Offset(px(0.575f), py(0.46f)), strokeWidth = detailW * 1.1f, cap = StrokeCap.Round)
+
+            // Neck band
+            drawLine(detailStroke, Offset(px(0.39f), py(0.62f)), Offset(px(0.61f), py(0.62f)), strokeWidth = detailW, cap = StrokeCap.Round)
         }
 
         PieceType.QUEEN -> {
-            val queen = Path().apply {
-                moveTo(px(0.25f), py(0.86f))
-                lineTo(px(0.75f), py(0.86f))
-                lineTo(px(0.72f), py(0.72f))
-                lineTo(px(0.82f), py(0.30f))
-                lineTo(px(0.63f), py(0.50f))
-                lineTo(px(0.50f), py(0.22f))
-                lineTo(px(0.37f), py(0.50f))
-                lineTo(px(0.18f), py(0.30f))
-                lineTo(px(0.28f), py(0.72f))
+            val crown = Path().apply {
+                moveTo(px(0.24f), py(0.865f))
+                lineTo(px(0.76f), py(0.865f))
+                lineTo(px(0.74f), py(0.715f))
+                lineTo(px(0.845f), py(0.335f)) // right spike
+                lineTo(px(0.665f), py(0.525f))
+                lineTo(px(0.675f), py(0.255f)) // inner right spike
+                lineTo(px(0.555f), py(0.495f))
+                lineTo(px(0.50f), py(0.215f))  // center spike
+                lineTo(px(0.445f), py(0.495f))
+                lineTo(px(0.325f), py(0.255f)) // inner left spike
+                lineTo(px(0.335f), py(0.525f))
+                lineTo(px(0.155f), py(0.335f)) // left spike
+                lineTo(px(0.26f), py(0.715f))
                 close()
             }
-            drawPath(queen, color = fill)
-            drawPath(queen, color = stroke, style = outline)
 
-            // Crown tips
-            val tips = listOf(0.18f to 0.27f, 0.34f to 0.19f, 0.50f to 0.16f, 0.66f to 0.19f, 0.82f to 0.27f)
-            for ((tx, ty) in listOf(tips[0], tips[2], tips[4])) {
-                drawCircle(color = accent, radius = s * 0.05f, center = Offset(px(tx), py(ty)))
-                drawCircle(color = stroke, radius = s * 0.05f, center = Offset(px(tx), py(ty)), style = outline)
+            val tips = listOf(
+                Offset(px(0.155f), py(0.31f)),
+                Offset(px(0.325f), py(0.23f)),
+                Offset(px(0.50f), py(0.19f)),
+                Offset(px(0.675f), py(0.23f)),
+                Offset(px(0.845f), py(0.31f))
+            )
+            val tipR = s * 0.048f
+
+            withTransform({ translate(left = 0f, top = s * 0.018f) }) {
+                drawPath(crown, color = shadowColor)
+                tips.forEach { drawCircle(color = shadowColor, radius = tipR, center = it) }
             }
-            drawLine(accent, Offset(px(0.31f), py(0.75f)), Offset(px(0.69f), py(0.75f)), strokeWidth = strokeW)
-            drawLine(stroke, Offset(px(0.28f), py(0.69f)), Offset(px(0.72f), py(0.69f)), strokeWidth = strokeW * 0.8f)
+
+            drawPath(crown, color = fill)
+            tips.forEach { drawCircle(color = fill, radius = tipR, center = it) }
+
+            // Right facet shading
+            val shade = Path().apply {
+                moveTo(px(0.60f), py(0.46f))
+                lineTo(px(0.83f), py(0.34f))
+                lineTo(px(0.74f), py(0.715f))
+                lineTo(px(0.755f), py(0.86f))
+                lineTo(px(0.60f), py(0.86f))
+                close()
+            }
+            drawPath(shade, color = if (isWhite) Color(0x45C8C8BC) else Color(0x36000000))
+
+            // Outlines
+            drawPath(crown, color = stroke, style = outline)
+            tips.forEach {
+                drawCircle(color = stroke, radius = tipR, center = it, style = outline)
+            }
+
+            // Crown base bands
+            drawLine(detailStroke, Offset(px(0.265f), py(0.705f)), Offset(px(0.735f), py(0.705f)), strokeWidth = detailW, cap = StrokeCap.Round)
+            drawLine(detailStroke, Offset(px(0.255f), py(0.785f)), Offset(px(0.745f), py(0.785f)), strokeWidth = detailW, cap = StrokeCap.Round)
         }
 
         PieceType.KING -> {
-            // Royal Cross
-            drawLine(stroke, Offset(px(0.50f), py(0.10f)), Offset(px(0.50f), py(0.28f)), strokeWidth = strokeW * 1.4f)
-            drawLine(stroke, Offset(px(0.41f), py(0.17f)), Offset(px(0.59f), py(0.17f)), strokeWidth = strokeW * 1.4f)
-            drawLine(accent, Offset(px(0.50f), py(0.11f)), Offset(px(0.50f), py(0.25f)), strokeWidth = strokeW * 0.7f)
-            drawLine(accent, Offset(px(0.42f), py(0.17f)), Offset(px(0.58f), py(0.17f)), strokeWidth = strokeW * 0.7f)
+            // Crisp Royal Cross
+            val crossVert = Path().apply {
+                moveTo(px(0.50f), py(0.10f))
+                lineTo(px(0.50f), py(0.305f))
+            }
+            val crossHoriz = Path().apply {
+                moveTo(px(0.405f), py(0.185f))
+                lineTo(px(0.595f), py(0.185f))
+            }
 
             val king = Path().apply {
-                moveTo(px(0.24f), py(0.86f))
-                lineTo(px(0.76f), py(0.86f))
-                lineTo(px(0.72f), py(0.70f))
-                cubicTo(px(0.86f), py(0.54f), px(0.84f), py(0.29f), px(0.62f), py(0.31f))
-                lineTo(px(0.50f), py(0.36f))
-                lineTo(px(0.38f), py(0.31f))
-                cubicTo(px(0.16f), py(0.29f), px(0.14f), py(0.54f), px(0.28f), py(0.70f))
+                moveTo(px(0.24f), py(0.865f))
+                lineTo(px(0.76f), py(0.865f))
+                lineTo(px(0.74f), py(0.72f))
+                cubicTo(px(0.89f), py(0.55f), px(0.87f), py(0.29f), px(0.645f), py(0.305f))
+                cubicTo(px(0.575f), py(0.31f), px(0.525f), py(0.34f), px(0.50f), py(0.39f))
+                cubicTo(px(0.475f), py(0.34f), px(0.425f), py(0.31f), px(0.355f), py(0.305f))
+                cubicTo(px(0.13f), py(0.29f), px(0.11f), py(0.55f), px(0.26f), py(0.72f))
                 close()
             }
+
+            // Crown finial dome behind cross base
+            val domeCenter = Offset(px(0.50f), py(0.315f))
+            val domeRadius = s * 0.068f
+
+            withTransform({ translate(left = 0f, top = s * 0.018f) }) {
+                drawPath(crossVert, color = shadowColor, style = Stroke(width = outlineW * 1.65f, cap = StrokeCap.Round))
+                drawPath(crossHoriz, color = shadowColor, style = Stroke(width = outlineW * 1.65f, cap = StrokeCap.Round))
+                drawCircle(color = shadowColor, radius = domeRadius, center = domeCenter)
+                drawPath(king, color = shadowColor)
+            }
+
+            // Solid bold cross (stroke outline + inner fill)
+            drawPath(crossVert, color = stroke, style = Stroke(width = outlineW * 1.85f, cap = StrokeCap.Round))
+            drawPath(crossHoriz, color = stroke, style = Stroke(width = outlineW * 1.85f, cap = StrokeCap.Round))
+            drawPath(crossVert, color = fill, style = Stroke(width = outlineW * 0.85f, cap = StrokeCap.Round))
+            drawPath(crossHoriz, color = fill, style = Stroke(width = outlineW * 0.85f, cap = StrokeCap.Round))
+
+            drawCircle(color = fill, radius = domeRadius, center = domeCenter)
+            drawCircle(color = stroke, radius = domeRadius, center = domeCenter, style = outline)
+
             drawPath(king, color = fill)
+
+            // Right lobe subtle shading
+            val shade = Path().apply {
+                moveTo(px(0.60f), py(0.32f))
+                cubicTo(px(0.84f), py(0.31f), px(0.86f), py(0.55f), px(0.73f), py(0.715f))
+                lineTo(px(0.75f), py(0.86f))
+                lineTo(px(0.60f), py(0.86f))
+                close()
+            }
+            drawPath(shade, color = if (isWhite) Color(0x45C8C8BC) else Color(0x36000000))
+
+            // Outer silhouette outline
             drawPath(king, color = stroke, style = outline)
-            // Center vertical rib & crown band
-            drawLine(stroke, Offset(px(0.50f), py(0.36f)), Offset(px(0.50f), py(0.68f)), strokeWidth = strokeW * 0.8f)
-            drawLine(accent, Offset(px(0.30f), py(0.75f)), Offset(px(0.70f), py(0.75f)), strokeWidth = strokeW)
-            drawLine(stroke, Offset(px(0.28f), py(0.69f)), Offset(px(0.72f), py(0.69f)), strokeWidth = strokeW * 0.8f)
+
+            // Interior crown rib arches
+            val leftRib = Path().apply {
+                moveTo(px(0.50f), py(0.39f))
+                lineTo(px(0.50f), py(0.695f))
+            }
+            drawPath(leftRib, color = detailStroke, style = detail)
+
+            val arcCurve = Path().apply {
+                moveTo(px(0.28f), py(0.635f))
+                cubicTo(px(0.40f), py(0.585f), px(0.60f), py(0.585f), px(0.72f), py(0.635f))
+            }
+            drawPath(arcCurve, color = detailStroke, style = detail)
+
+            // Crown base bands
+            drawLine(detailStroke, Offset(px(0.265f), py(0.71f)), Offset(px(0.735f), py(0.71f)), strokeWidth = detailW, cap = StrokeCap.Round)
+            drawLine(detailStroke, Offset(px(0.255f), py(0.785f)), Offset(px(0.745f), py(0.785f)), strokeWidth = detailW, cap = StrokeCap.Round)
         }
     }
 }
