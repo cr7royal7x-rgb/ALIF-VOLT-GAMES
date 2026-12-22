@@ -2,161 +2,182 @@
   const I18N = {
     en: {
       brandSub: "Official Game Hub",
+      navHome: "Home",
       navGames: "Games",
-      navInstall: "How to Install",
-      navFaq: "FAQ",
+      navVault: "Free APKs",
+      navInstall: "Install & FAQ",
       langBtn: "বাংলা",
-      eyebrow: "Direct Official Android APKs",
-      heroTitle: "Play Crafted Mobile Games, Direct From the Studio.",
+      eyebrow: "Official Android Game Repository",
       heroLead:
-        "Welcome to Alif Games — the official home for all our Android games. Browse our library, tap Download APK, and install straight onto your phone.",
-      heroDownload: "Download Royal Chess APK",
-      heroBrowse: "Browse All Games",
-      trust1: "Direct GitHub Releases",
-      trust2: "100% Free Downloads",
-      trust3: "Fast & Mobile Friendly",
-      featuredBadge: "Featured Release",
-      specVersion: "Version",
-      specSize: "Size",
-      specOs: "Platform",
-      detailsBtn: "Details",
-      downloadBtn: "Download APK",
-      copyLinkBtn: "Copy Link",
-      releaseNotesBtn: "Release Page",
-      comingSoonBtn: "Coming Soon",
-      liveBadge: "Available",
-      soonBadge: "Coming Soon",
-      catalogTitle: "All Games",
-      catalogSubtitle:
-        "Filter by category or search by name. Every released game downloads directly as an Android APK.",
-      searchPlaceholder: "Search games...",
+        "Next-gen indie mobile games crafted for zero clutter and sharp performance. Browse the vault, tap Download APK, and install straight onto your Android phone.",
+      heroPrimary: "Explore Game Vault",
+      heroSecondary: "Download Royal Chess",
+      metric1Label: "Live APK",
+      metric2Label: "Free Forever",
+      metric3Label: "Android Ready",
+      spotlightTag: "Featured Release · v1.0",
+      spotlightCta: "Download APK",
+      spotlightDetails: "Full Specs",
+      gamesKicker: "AlifVolt Repository",
+      gamesTitle: "Game Library",
+      gamesSubtitle:
+        "Search, filter, and sort every title. Released builds download directly from our official GitHub Releases.",
+      searchPlaceholder: "Search games by title or category...",
+      sortFeatured: "Featured",
+      sortAz: "Name (A–Z)",
+      sortLive: "Available First",
       filterAll: "All Games",
       filterBoard: "Board & Strategy",
       filterPuzzle: "Puzzle",
       filterArcade: "Arcade",
       filterSoon: "Coming Soon",
-      emptyState: "No games match your search right now.",
-      installTitle: "How to Install APK on Android",
+      emptyState: "No matching titles found in the repository.",
+      vaultKicker: "Community Archive",
+      vaultTitle: "Free APK Vault",
+      vaultSubtitle:
+        "Direct, clean Android APK packages hosted straight from GitHub Releases. Copy any link to share with friends.",
+      verifiedApk: "Verified APK",
+      upcomingSlot: "Upcoming Slot",
+      copyLinkBtn: "Copy Link",
+      downloadBtn: "Download APK",
+      detailsBtn: "Details",
+      releasePageBtn: "Release Page",
+      comingSoonBtn: "Coming Soon",
+      liveBadge: "Available",
+      soonBadge: "Coming Soon",
+      installKicker: "Quick Setup Guide",
+      installTitle: "Install & FAQ",
       installSubtitle:
-        "Every game on this site is packaged directly from our official GitHub Releases.",
+        "Get any AlifVolt Games APK running on your Android phone in under a minute.",
       step1Title: "Tap Download APK",
       step1Body:
-        "Pick any available game and tap Download APK. Your browser will save the .apk file directly to your phone.",
-      step2Title: "Open the Downloaded File",
+        "Select any live game and tap Download APK. Chrome will save the official .apk file straight to your phone.",
+      step2Title: "Open Downloaded File",
       step2Body:
-        "Tap the completed notification or open your Files / Downloads folder and select the APK file.",
-      step3Title: "Allow & Play",
+        "Tap the download notification or open your Files / Downloads folder and choose the APK file.",
+      step3Title: "Allow Once & Play",
       step3Body:
-        "If Android asks, enable 'Allow from this source' once, finish installing, and launch the game.",
-      faqTitle: "Frequently Asked Questions",
-      faq1Q: "Are all games on Alif Games free?",
+        "Enable 'Allow from this source' if Android asks, finish installing, and jump straight into the game.",
+      faq1Q: "Are all games on AlifVolt Games free?",
       faq1A:
-        "Yes. Every published APK here is completely free to download and share with friends.",
+        "Yes. Every published APK here is 100% free to download and share with friends.",
       faq2Q: "Why does Android ask to allow unknown apps?",
       faq2A:
-        "Because these APKs are downloaded directly from our official website instead of the Play Store. You only need to allow it once for your browser.",
-      faq3Q: "Does Royal Chess work without internet?",
+        "Because these APK files come directly from our official website instead of the Play Store. You only enable it once for your browser.",
+      faq3Q: "Does Royal Chess work completely offline?",
       faq3A:
-        "Yes. Computer AI (Easy, Medium, Hard), 2-Player local mode, all 8 checkmate puzzles, coins, and the shop all work completely offline.",
-      faq4Q: "How do I update a game when a new version drops?",
+        "Yes. Computer AI (Easy, Medium, Hard), 2-Player local matches, all 8 checkmate puzzles, coins, and the shop all work without internet.",
+      faq4Q: "How do I update when a new version launches?",
       faq4A:
-        "Just visit this website again and download the latest APK. We always update the download buttons directly to the newest GitHub Release.",
-      footerCopy: "© 2026 Alif Games. All rights reserved.",
+        "Return to AlifVolt Games anytime and tap Download APK — every button always links to the latest GitHub Release.",
+      footerCopy: "© 2026 AlifVolt Games. All rights reserved.",
+      footerReleases: "GitHub Releases",
       footerEmail: "Contact",
       toastCopied: "Direct APK link copied!",
-      toastCopyFail: "Could not copy link automatically.",
+      toastCopyFail: "Could not copy automatically.",
       featuresHeading: "Key Features",
       modalCloseLabel: "Close dialog"
     },
     bn: {
-      brandSub: "অফিশিয়াল গেম হাব",
+      brandSub: "অফিশিয়াল গেম হাব",
+      navHome: "হোম",
       navGames: "গেমস",
-      navInstall: "ইনস্টল নিয়ম",
-      navFaq: "প্রশ্নোত্তর",
+      navVault: "ফ্রি APK",
+      navInstall: "ইনস্টল ও FAQ",
       langBtn: "English",
-      eyebrow: "অফিশিয়াল ডাইরেক্ট Android APK",
-      heroTitle: "সরাসরি স্টুডিও থেকে তৈরি প্রিমিয়াম মোবাইল গেম।",
+      eyebrow: "অফিশিয়াল Android গেম রিপোজিটরি",
       heroLead:
-        "Alif Games-এ স্বাগতম — আমাদের সব Android গেমের অফিশিয়াল ওয়েবসাইট। যেকোনো গেম বেছে নাও, Download APK-তে ট্যাপ করো, আর সরাসরি ফোনে ইনস্টল করে খেলো।",
-      heroDownload: "Royal Chess APK ডাউনলোড",
-      heroBrowse: "সব গেম দেখো",
-      trust1: "সরাসরি GitHub Releases",
-      trust2: "সম্পূর্ণ ফ্রি ডাউনলোড",
-      trust3: "দ্রুত ও মোবাইল ফ্রেন্ডলি",
-      featuredBadge: "ফিচার্ড রিলিজ",
-      specVersion: "ভার্সন",
-      specSize: "সাইজ",
-      specOs: "প্ল্যাটফর্ম",
-      detailsBtn: "বিস্তারিত",
-      downloadBtn: "APK ডাউনলোড",
-      copyLinkBtn: "লিংক কপি",
-      releaseNotesBtn: "রিলিজ পেজ",
-      comingSoonBtn: "শীঘ্রই আসছে",
-      liveBadge: "চালু আছে",
-      soonBadge: "শীঘ্রই আসছে",
-      catalogTitle: "সব গেম",
-      catalogSubtitle:
-        "ক্যাটাগরি দিয়ে ফিল্টার করো বা নাম লিখে খোঁজো। প্রতিটা রিলিজড গেম সরাসরি Android APK হিসেবে ডাউনলোড হয়।",
-      searchPlaceholder: "গেম খুঁজুন...",
+        "কোনো ঝামেলা ছাড়াই স্মুথ ও প্রিমিয়াম মোবাইল গেম। গেম ভল্ট ঘুরে দেখো, Download APK-তে ট্যাপ করো, আর সরাসরি Android ফোনে ইনস্টল করে খেলো।",
+      heroPrimary: "সব গেম দেখো",
+      heroSecondary: "Royal Chess ডাউনলোড",
+      metric1Label: "চালু APK",
+      metric2Label: "সম্পূর্ণ ফ্রি",
+      metric3Label: "Android সাপোর্ট",
+      spotlightTag: "ফিচার্ড রিলিজ · v1.0",
+      spotlightCta: "APK ডাউনলোড",
+      spotlightDetails: "বিস্তারিত",
+      gamesKicker: "AlifVolt রিপোজিটরি",
+      gamesTitle: "গেম লাইব্রেরি",
+      gamesSubtitle:
+        "নাম বা ক্যাটাগরি দিয়ে খোঁজো। প্রতিটা রিলিজড গেম আমাদের অফিশিয়াল GitHub Releases থেকে সরাসরি ডাউনলোড হয়।",
+      searchPlaceholder: "গেমের নাম বা ক্যাটাগরি লিখো...",
+      sortFeatured: "ফিচার্ড",
+      sortAz: "নাম (A–Z)",
+      sortLive: "চালু গেম আগে",
       filterAll: "সব গেম",
       filterBoard: "বোর্ড ও স্ট্র্যাটেজি",
       filterPuzzle: "পাজল",
       filterArcade: "আর্কেড",
       filterSoon: "শীঘ্রই আসছে",
-      emptyState: "এই নামে কোনো গেম পাওয়া যায়নি।",
-      installTitle: "ফোনে APK ইনস্টল করার নিয়ম",
+      emptyState: "এই নামে কোনো গেম পাওয়া যায়নি।",
+      vaultKicker: "কমিউনিটি আর্কাইভ",
+      vaultTitle: "ফ্রি APK ভল্ট",
+      vaultSubtitle:
+        "GitHub Releases থেকে সরাসরি ক্লিন Android APK ফাইল। যেকোনো লিংক কপি করে বন্ধুদের সাথে শেয়ার করো।",
+      verifiedApk: "ভেরিফায়েড APK",
+      upcomingSlot: "আসছে শীঘ্রই",
+      copyLinkBtn: "লিংক কপি",
+      downloadBtn: "APK ডাউনলোড",
+      detailsBtn: "বিস্তারিত",
+      releasePageBtn: "রিলিজ পেজ",
+      comingSoonBtn: "শীঘ্রই আসছে",
+      liveBadge: "চালু আছে",
+      soonBadge: "শীঘ্রই আসছে",
+      installKicker: "সহজ সেটআপ গাইড",
+      installTitle: "ইনস্টল ও প্রশ্নোত্তর",
       installSubtitle:
-        "এই সাইটের প্রতিটা গেম আমাদের অফিশিয়াল GitHub Releases থেকে সরাসরি দেওয়া হয়।",
+        "এক মিনিটেরও কম সময়ে ফোনে AlifVolt Games-এর যেকোনো APK ইনস্টল করো।",
       step1Title: "Download APK-তে ট্যাপ করো",
       step1Body:
-        "যেকোনো গেমের Download APK বাটনে ক্লিক করলেই ফোনের ব্রাউজারে .apk ফাইল ডাউনলোড শুরু হবে।",
+        "যেকোনো চালু গেম বেছে নিয়ে Download APK বাটনে ক্লিক করলেই ফোনে .apk ফাইল ডাউনলোড হবে।",
       step2Title: "ফাইলটি ওপেন করো",
       step2Body:
         "ডাউনলোড শেষ হলে নোটিফিকেশনে ট্যাপ করো অথবা Files / Downloads ফোল্ডার থেকে APK ফাইলটি খোলো।",
-      step3Title: "Allow করে ইনস্টল দাও",
+      step3Title: "Allow করে খেলো",
       step3Body:
-        "Android চাইলে একবার 'Allow from this source' অন করে ইনস্টল সম্পন্ন করো এবং খেলা শুরু করো।",
-      faqTitle: "সাধারণ প্রশ্নোত্তর",
-      faq1Q: "Alif Games-এর সব গেম কি ফ্রি?",
+        "Android চাইলে একবার 'Allow from this source' অন করে ইনস্টল শেষ করো এবং খেলা শুরু করো।",
+      faq1Q: "AlifVolt Games-এর সব গেম কি ফ্রি?",
       faq1A:
-        "হ্যাঁ, এখানে প্রকাশিত প্রতিটা APK সম্পূর্ণ ফ্রি এবং বন্ধুদের সাথে সহজে শেয়ার করা যায়।",
+        "হ্যাঁ, এখানে প্রকাশিত প্রতিটা APK সম্পূর্ণ ফ্রি এবং বন্ধুদের সাথে সহজে শেয়ার করা যায়।",
       faq2Q: "Android কেন 'unknown apps' allow করতে বলে?",
       faq2A:
-        "কারণ এই APK ফাইলগুলো Play Store-এর বদলে সরাসরি আমাদের অফিশিয়াল ওয়েবসাইট থেকে ডাউনলোড করা হচ্ছে।",
-      faq3Q: "Royal Chess কি ইন্টারনেট ছাড়া খেলা যায়?",
+        "কারণ এই APK ফাইলগুলো Play Store-এর বদলে সরাসরি আমাদের অফিশিয়াল ওয়েবসাইট থেকে ডাউনলোড করা হয়।",
+      faq3Q: "Royal Chess কি ইন্টারনেট ছাড়া চলে?",
       faq3A:
-        "হ্যাঁ। Computer AI (Easy, Medium, Hard), ২-প্লেয়ার লোকাল ম্যাচ, ৮টি পাজল, কয়েন এবং শপ সবকিছু অফলাইনে কাজ করে।",
+        "হ্যাঁ। Computer AI (Easy, Medium, Hard), ২-প্লেয়ার লোকাল ম্যাচ, ৮টি পাজল, কয়েন ও শপ সবকিছু অফলাইনে কাজ করে।",
       faq4Q: "নতুন ভার্সন এলে কীভাবে আপডেট করবো?",
       faq4A:
-        "এই ওয়েবসাইটে এসে নতুন APK ডাউনলোড করলেই হবে। আমরা সবসময় সর্বশেষ GitHub Release লিংক এখানে আপডেট রাখি।",
-      footerCopy: "© 2026 Alif Games. সর্বস্বত্ব সংরক্ষিত।",
+        "আবার AlifVolt Games ওয়েবসাইটে এসে Download APK বাটনে ট্যাপ করলেই সর্বশেষ ভার্সন পেয়ে যাবে।",
+      footerCopy: "© 2026 AlifVolt Games. সর্বস্বত্ব সংরক্ষিত।",
+      footerReleases: "GitHub Releases",
       footerEmail: "যোগাযোগ",
-      toastCopied: "ডাইরেক্ট APK লিংক কপি হয়েছে!",
-      toastCopyFail: "লিংক অটোমেটিক কপি করা যায়নি।",
+      toastCopied: "ডাইরেক্ট APK লিংক কপি হয়েছে!",
+      toastCopyFail: "অটোমেটিক কপি করা যায়নি।",
       featuresHeading: "মূল ফিচারসমূহ",
       modalCloseLabel: "বন্ধ করো"
     }
   };
 
+  const VIEW_THEMES = {
+    home: "crimson",
+    games: "gold",
+    vault: "emerald",
+    install: "sapphire"
+  };
+
   const state = {
-    lang: localStorage.getItem("ags_lang") === "bn" ? "bn" : "en",
+    lang: localStorage.getItem("av_lang") === "bn" ? "bn" : "en",
+    view: "home",
     filter: "all",
+    sort: "featured",
     query: "",
     activeGameId: null
   };
 
   const games = Array.isArray(window.GAMES_CATALOG) ? window.GAMES_CATALOG : [];
   const t = () => I18N[state.lang];
-
   const toastEl = document.getElementById("toast");
   let toastTimer = null;
-
-  function showToast(message) {
-    toastEl.textContent = message;
-    toastEl.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
-  }
 
   function escapeHtml(value) {
     return String(value ?? "")
@@ -165,6 +186,13 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2500);
   }
 
   function copyText(text) {
@@ -179,19 +207,36 @@
   }
 
   function fallbackCopy(text) {
-    const input = document.createElement("textarea");
-    input.value = text;
-    input.style.position = "fixed";
-    input.style.opacity = "0";
-    document.body.appendChild(input);
-    input.select();
+    const el = document.createElement("textarea");
+    el.value = text;
+    el.style.position = "fixed";
+    el.style.opacity = "0";
+    document.body.appendChild(el);
+    el.select();
     try {
       document.execCommand("copy");
       showToast(t().toastCopied);
     } catch {
       showToast(t().toastCopyFail);
     }
-    document.body.removeChild(input);
+    document.body.removeChild(el);
+  }
+
+  function switchView(viewName, updateHash) {
+    if (!VIEW_THEMES[viewName]) viewName = "home";
+    state.view = viewName;
+    document.body.setAttribute("data-theme", VIEW_THEMES[viewName]);
+
+    document.querySelectorAll(".view-panel").forEach((panel) => {
+      panel.classList.toggle("active", panel.id === `view-${viewName}`);
+    });
+    document.querySelectorAll("[data-view]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-view") === viewName);
+    });
+    if (updateHash !== false) {
+      history.replaceState(null, "", viewName === "home" ? "#home" : `#${viewName}`);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function applyStaticTranslations() {
@@ -201,50 +246,45 @@
       const key = el.getAttribute("data-i18n");
       if (dict[key]) el.textContent = dict[key];
     });
-    const searchInput = document.getElementById("search-input");
-    if (searchInput) searchInput.placeholder = dict.searchPlaceholder;
+    const search = document.getElementById("search-input");
+    if (search) search.placeholder = dict.searchPlaceholder;
     const closeBtn = document.getElementById("modal-close");
     if (closeBtn) closeBtn.setAttribute("aria-label", dict.modalCloseLabel);
+
+    const sortSel = document.getElementById("sort-select");
+    if (sortSel) {
+      sortSel.options[0].textContent = dict.sortFeatured;
+      sortSel.options[1].textContent = dict.sortAz;
+      sortSel.options[2].textContent = dict.sortLive;
+    }
   }
 
-  function renderFeatured() {
-    const container = document.getElementById("featured-card");
+  function renderSpotlight() {
+    const host = document.getElementById("spotlight-card");
     const game = games.find((g) => g.featured && g.status === "live") || games[0];
-    if (!container || !game) return;
+    if (!host || !game) return;
     const dict = t();
 
-    container.innerHTML = `
-      <div class="featured-top">
-        <img class="featured-icon" src="${escapeHtml(game.icon)}" alt="${escapeHtml(game.title)} app icon" />
-        <div>
-          <span class="featured-badge">${escapeHtml(dict.featuredBadge)}</span>
-          <h2 class="featured-title">${escapeHtml(game.title)}</h2>
-          <p class="featured-meta">${escapeHtml(game.categoryLabel[state.lang])} · ${escapeHtml(game.mode[state.lang])}</p>
-        </div>
+    host.innerHTML = `
+      <div class="spotlight-art">
+        <img class="spotlight-icon" src="${escapeHtml(game.icon)}" alt="${escapeHtml(game.title)} app icon" />
       </div>
-      <p class="featured-desc">${escapeHtml(game.tagline[state.lang])}</p>
-      <div class="featured-specs">
-        <div class="spec-box">
-          <span class="spec-label">${escapeHtml(dict.specVersion)}</span>
-          <span class="spec-value">v${escapeHtml(game.version)}</span>
+      <div>
+        <span class="spotlight-tag">${escapeHtml(dict.spotlightTag)}</span>
+        <h2 class="spotlight-title">${escapeHtml(game.title)}</h2>
+        <p class="spotlight-desc">${escapeHtml(game.tagline[state.lang])}</p>
+        <div class="spec-row">
+          <span class="spec-chip">${escapeHtml(game.size)}</span>
+          <span class="spec-chip">${escapeHtml(game.androidMin)}</span>
+          <span class="spec-chip">${escapeHtml(game.mode[state.lang])}</span>
         </div>
-        <div class="spec-box">
-          <span class="spec-label">${escapeHtml(dict.specSize)}</span>
-          <span class="spec-value">${escapeHtml(game.size)}</span>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;">
+          <a class="btn btn-primary" href="${escapeHtml(game.apkUrl)}" download>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            ${escapeHtml(dict.spotlightCta)}
+          </a>
+          <button type="button" class="btn btn-glass" data-open-modal="${escapeHtml(game.id)}">${escapeHtml(dict.spotlightDetails)}</button>
         </div>
-        <div class="spec-box">
-          <span class="spec-label">${escapeHtml(dict.specOs)}</span>
-          <span class="spec-value">${escapeHtml(game.androidMin)}</span>
-        </div>
-      </div>
-      <div class="featured-actions">
-        <a class="btn btn-primary" href="${escapeHtml(game.apkUrl)}" download>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-          ${escapeHtml(dict.downloadBtn)}
-        </a>
-        <button type="button" class="btn btn-secondary" data-open-modal="${escapeHtml(game.id)}">
-          ${escapeHtml(dict.detailsBtn)}
-        </button>
       </div>
     `;
   }
@@ -255,122 +295,159 @@
     const dict = t();
     const q = state.query.trim().toLowerCase();
 
-    const filtered = games.filter((game) => {
-      const matchesFilter =
+    let list = games.filter((g) => {
+      const catMatch =
         state.filter === "all" ||
-        (state.filter === "soon" ? game.status === "soon" : game.category === state.filter);
-      if (!matchesFilter) return false;
+        (state.filter === "soon" ? g.status === "soon" : g.category === state.filter);
+      if (!catMatch) return false;
       if (!q) return true;
       return (
-        game.title.toLowerCase().includes(q) ||
-        game.tagline.en.toLowerCase().includes(q) ||
-        game.tagline.bn.toLowerCase().includes(q) ||
-        game.categoryLabel.en.toLowerCase().includes(q)
+        g.title.toLowerCase().includes(q) ||
+        g.tagline.en.toLowerCase().includes(q) ||
+        g.tagline.bn.toLowerCase().includes(q) ||
+        g.categoryLabel.en.toLowerCase().includes(q)
       );
     });
 
-    if (filtered.length === 0) {
+    if (state.sort === "az") {
+      list = [...list].sort((a, b) => a.title.localeCompare(b.title));
+    } else if (state.sort === "live") {
+      list = [...list].sort((a, b) => (a.status === b.status ? a.order - b.order : a.status === "live" ? -1 : 1));
+    } else {
+      list = [...list].sort((a, b) => a.order - b.order);
+    }
+
+    if (list.length === 0) {
       grid.innerHTML = `<div class="empty-state">${escapeHtml(dict.emptyState)}</div>`;
       return;
     }
 
-    grid.innerHTML = filtered
-      .map((game) => {
-        const iconHtml = game.icon
-          ? `<img class="game-icon" src="${escapeHtml(game.icon)}" alt="${escapeHtml(game.title)} icon" loading="lazy" />`
-          : `<div class="game-icon-placeholder ${escapeHtml(game.accent || "")}" aria-hidden="true">${escapeHtml(game.iconSymbol || "★")}</div>`;
+    grid.innerHTML = list
+      .map((g) => {
+        const isLive = g.status === "live" && g.apkUrl;
+        const art = g.icon
+          ? `<img class="card-banner-icon" src="${escapeHtml(g.icon)}" alt="${escapeHtml(g.title)} icon" loading="lazy" />`
+          : `<div class="card-banner-glyph" aria-hidden="true">${escapeHtml(g.iconSymbol || "◆")}</div>`;
 
-        const isLive = game.status === "live" && game.apkUrl;
-        const badgeHtml = isLive
-          ? `<span class="status-chip status-live">${escapeHtml(dict.liveBadge)}</span>`
-          : `<span class="status-chip status-soon">${escapeHtml(dict.soonBadge)}</span>`;
-
-        const actionHtml = isLive
+        const actions = isLive
           ? `
-            <a class="btn btn-primary" href="${escapeHtml(game.apkUrl)}" download>${escapeHtml(dict.downloadBtn)}</a>
-            <button type="button" class="btn btn-secondary" data-open-modal="${escapeHtml(game.id)}">${escapeHtml(dict.detailsBtn)}</button>
+            <a class="btn btn-primary" href="${escapeHtml(g.apkUrl)}" download>${escapeHtml(dict.downloadBtn)}</a>
+            <button type="button" class="btn btn-glass" data-open-modal="${escapeHtml(g.id)}">${escapeHtml(dict.detailsBtn)}</button>
           `
           : `
             <button type="button" class="btn btn-disabled" disabled>${escapeHtml(dict.comingSoonBtn)}</button>
-            <button type="button" class="btn btn-secondary" data-open-modal="${escapeHtml(game.id)}">${escapeHtml(dict.detailsBtn)}</button>
+            <button type="button" class="btn btn-glass" data-open-modal="${escapeHtml(g.id)}">${escapeHtml(dict.detailsBtn)}</button>
           `;
 
         return `
-          <article class="game-card">
-            <div class="game-card-head">
-              ${iconHtml}
-              <div>
-                <h3 class="game-title">${escapeHtml(game.title)}</h3>
-                <div class="game-category">${escapeHtml(game.categoryLabel[state.lang])}</div>
-                ${badgeHtml}
+          <article class="game-card spotlight-track">
+            <div class="card-banner ${escapeHtml(g.accent || "gold")}">
+              <span class="banner-badge-top">${escapeHtml(g.categoryLabel[state.lang])}</span>
+              <span class="banner-badge-status ${isLive ? "badge-live" : "badge-soon"}">${escapeHtml(isLive ? dict.liveBadge : dict.soonBadge)}</span>
+              ${art}
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${escapeHtml(g.title)}</h3>
+              <p class="card-desc">${escapeHtml(g.tagline[state.lang])}</p>
+              <div class="card-specs">
+                <span>${escapeHtml(isLive ? `v${g.version}` : g.version)}</span>
+                <span>${escapeHtml(g.size)}</span>
+                <span>${escapeHtml(g.androidMin)}</span>
               </div>
+              <div class="card-actions">${actions}</div>
             </div>
-            <p class="game-tagline">${escapeHtml(game.tagline[state.lang])}</p>
-            <div class="game-meta-line">
-              <span>${escapeHtml(isLive ? `v${game.version}` : game.version)}</span>
-              <span>${escapeHtml(game.size)}</span>
-              <span>${escapeHtml(game.androidMin)}</span>
-            </div>
-            <div class="game-card-actions">${actionHtml}</div>
           </article>
         `;
       })
       .join("");
   }
 
-  function openModal(gameId) {
-    const game = games.find((g) => g.id === gameId);
-    if (!game) return;
-    state.activeGameId = gameId;
+  function renderVault() {
+    const grid = document.getElementById("vault-grid");
+    if (!grid) return;
     const dict = t();
-    const isLive = game.status === "live" && game.apkUrl;
-    const iconHtml = game.icon
-      ? `<img class="game-icon" src="${escapeHtml(game.icon)}" alt="${escapeHtml(game.title)} icon" />`
-      : `<div class="game-icon-placeholder ${escapeHtml(game.accent || "")}" aria-hidden="true">${escapeHtml(game.iconSymbol || "★")}</div>`;
 
-    const featuresHtml =
-      game.features && Array.isArray(game.features[state.lang])
+    grid.innerHTML = games
+      .map((g) => {
+        const isLive = g.status === "live" && g.apkUrl;
+        const iconHtml = g.icon
+          ? `<img class="vault-icon-box" src="${escapeHtml(g.icon)}" alt="${escapeHtml(g.title)} icon" />`
+          : `<div class="card-banner-glyph" style="width:56px;height:56px;font-size:1.35rem;" aria-hidden="true">${escapeHtml(g.iconSymbol || "◆")}</div>`;
+
+        const btns = isLive
+          ? `
+            <div style="display:flex;gap:10px;">
+              <a class="btn btn-emerald" style="flex:1;min-height:44px;font-size:0.78rem;padding:0 12px;" href="${escapeHtml(g.apkUrl)}" download>${escapeHtml(dict.downloadBtn)}</a>
+              <button type="button" class="btn btn-glass" style="min-height:44px;font-size:0.78rem;padding:0 14px;" data-copy-url="${escapeHtml(g.apkUrl)}">${escapeHtml(dict.copyLinkBtn)}</button>
+            </div>
+          `
+          : `<button type="button" class="btn btn-disabled" style="min-height:44px;font-size:0.78rem;" disabled>${escapeHtml(dict.comingSoonBtn)}</button>`;
+
+        return `
+          <article class="vault-card spotlight-track">
+            <div class="vault-top">
+              ${iconHtml}
+              <span class="vault-pill">${escapeHtml(isLive ? dict.verifiedApk : dict.upcomingSlot)}</span>
+            </div>
+            <div>
+              <h3 class="card-title" style="margin-bottom:4px;">${escapeHtml(g.title)}</h3>
+              <p class="card-desc" style="margin:0;">${escapeHtml(g.tagline[state.lang])}</p>
+            </div>
+            <div class="vault-meta">
+              <span>${escapeHtml(g.sourceTag)}</span>
+              <span>${escapeHtml(isLive ? `v${g.version} · ${g.size}` : "TBA")}</span>
+            </div>
+            ${btns}
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  function openModal(id) {
+    const g = games.find((item) => item.id === id);
+    if (!g) return;
+    state.activeGameId = id;
+    const dict = t();
+    const isLive = g.status === "live" && g.apkUrl;
+
+    const icon = g.icon
+      ? `<img class="modal-icon" src="${escapeHtml(g.icon)}" alt="${escapeHtml(g.title)} icon" />`
+      : `<div class="card-banner-glyph" style="width:68px;height:68px;font-size:1.6rem;" aria-hidden="true">${escapeHtml(g.iconSymbol || "◆")}</div>`;
+
+    const features =
+      g.features && Array.isArray(g.features[state.lang])
         ? `
-          <h4 style="margin:0 0 10px;color:#f4d77b;">${escapeHtml(dict.featuresHeading)}</h4>
-          <ul class="modal-features">
-            ${game.features[state.lang].map((f) => `<li>${escapeHtml(f)}</li>`).join("")}
-          </ul>
+          <h4 style="margin:0 0 10px;color:var(--accent);letter-spacing:0.06em;text-transform:uppercase;font-size:0.82rem;">${escapeHtml(dict.featuresHeading)}</h4>
+          <ul class="modal-features">${g.features[state.lang].map((f) => `<li>${escapeHtml(f)}</li>`).join("")}</ul>
         `
         : "";
 
-    const actionsHtml = isLive
+    const actions = isLive
       ? `
-        <a class="btn btn-primary" href="${escapeHtml(game.apkUrl)}" download>${escapeHtml(dict.downloadBtn)}</a>
-        <button type="button" class="btn btn-secondary" data-copy-url="${escapeHtml(game.apkUrl)}">${escapeHtml(dict.copyLinkBtn)}</button>
-        <a class="btn btn-secondary" href="${escapeHtml(game.releaseUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(dict.releaseNotesBtn)}</a>
+        <a class="btn btn-primary" href="${escapeHtml(g.apkUrl)}" download>${escapeHtml(dict.downloadBtn)}</a>
+        <button type="button" class="btn btn-glass" data-copy-url="${escapeHtml(g.apkUrl)}">${escapeHtml(dict.copyLinkBtn)}</button>
+        <a class="btn btn-glass" href="${escapeHtml(g.releaseUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(dict.releasePageBtn)}</a>
       `
       : `<button type="button" class="btn btn-disabled" disabled>${escapeHtml(dict.comingSoonBtn)}</button>`;
 
     document.getElementById("modal-content").innerHTML = `
       <div class="modal-head">
-        ${iconHtml}
+        ${icon}
         <div>
-          <h3 class="featured-title" style="font-size:1.45rem;">${escapeHtml(game.title)}</h3>
-          <p class="featured-meta">${escapeHtml(game.categoryLabel[state.lang])} · ${escapeHtml(game.mode[state.lang])}</p>
+          <h3 class="spotlight-title" style="font-size:1.6rem;margin-bottom:4px;">${escapeHtml(g.title)}</h3>
+          <div style="color:var(--text-muted);font-size:0.86rem;">${escapeHtml(g.categoryLabel[state.lang])} · ${escapeHtml(g.mode[state.lang])}</div>
         </div>
       </div>
-      <div class="featured-specs" style="margin-bottom:18px;">
-        <div class="spec-box">
-          <span class="spec-label">${escapeHtml(dict.specVersion)}</span>
-          <span class="spec-value">${escapeHtml(isLive ? `v${game.version}` : game.version)}</span>
-        </div>
-        <div class="spec-box">
-          <span class="spec-label">${escapeHtml(dict.specSize)}</span>
-          <span class="spec-value">${escapeHtml(game.size)}</span>
-        </div>
-        <div class="spec-box">
-          <span class="spec-label">${escapeHtml(dict.specOs)}</span>
-          <span class="spec-value">${escapeHtml(game.androidMin)}</span>
-        </div>
+      <div class="spec-row">
+        <span class="spec-chip">${escapeHtml(isLive ? `v${g.version}` : g.version)}</span>
+        <span class="spec-chip">${escapeHtml(g.size)}</span>
+        <span class="spec-chip">${escapeHtml(g.androidMin)}</span>
+        <span class="spec-chip">${escapeHtml(g.updated)}</span>
       </div>
-      <p class="modal-desc">${escapeHtml(game.description[state.lang])}</p>
-      ${featuresHtml}
-      <div class="modal-actions">${actionsHtml}</div>
+      <p class="modal-desc">${escapeHtml(g.description[state.lang])}</p>
+      ${features}
+      <div class="modal-actions">${actions}</div>
     `;
 
     const backdrop = document.getElementById("modal-backdrop");
@@ -389,19 +466,26 @@
 
   function renderAll() {
     applyStaticTranslations();
-    renderFeatured();
+    renderSpotlight();
     renderGames();
+    renderVault();
     if (state.activeGameId) openModal(state.activeGameId);
   }
 
+  // Event wiring
   document.getElementById("lang-toggle").addEventListener("click", () => {
     state.lang = state.lang === "en" ? "bn" : "en";
-    localStorage.setItem("ags_lang", state.lang);
+    localStorage.setItem("av_lang", state.lang);
     renderAll();
   });
 
-  document.getElementById("search-input").addEventListener("input", (event) => {
-    state.query = event.target.value;
+  document.getElementById("search-input").addEventListener("input", (e) => {
+    state.query = e.target.value;
+    renderGames();
+  });
+
+  document.getElementById("sort-select").addEventListener("change", (e) => {
+    state.sort = e.target.value;
     renderGames();
   });
 
@@ -414,25 +498,159 @@
     });
   });
 
-  document.addEventListener("click", (event) => {
-    const openBtn = event.target.closest("[data-open-modal]");
-    if (openBtn) {
-      openModal(openBtn.getAttribute("data-open-modal"));
+  document.addEventListener("click", (e) => {
+    const viewBtn = e.target.closest("[data-view]");
+    if (viewBtn) {
+      e.preventDefault();
+      switchView(viewBtn.getAttribute("data-view"));
       return;
     }
-    const copyBtn = event.target.closest("[data-copy-url]");
+    const modalBtn = e.target.closest("[data-open-modal]");
+    if (modalBtn) {
+      openModal(modalBtn.getAttribute("data-open-modal"));
+      return;
+    }
+    const copyBtn = e.target.closest("[data-copy-url]");
     if (copyBtn) {
       copyText(copyBtn.getAttribute("data-copy-url"));
     }
   });
 
   document.getElementById("modal-close").addEventListener("click", closeModal);
-  document.getElementById("modal-backdrop").addEventListener("click", (event) => {
-    if (event.target.id === "modal-backdrop") closeModal();
+  document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+    if (e.target.id === "modal-backdrop") closeModal();
   });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && state.activeGameId) closeModal();
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state.activeGameId) closeModal();
   });
 
+  // Mouse-tracking radial spotlight on cards
+  document.addEventListener("pointermove", (e) => {
+    const card = e.target.closest(".spotlight-track");
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  }, { passive: true });
+
+  // ===================================================================
+  // GLOWING TRAILING CURSOR ORB + CROSSHAIR (Desktop only)
+  // ===================================================================
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (canHover && !reducedMotion) {
+    const orb = document.getElementById("cursor-orb");
+    const dot = document.getElementById("cursor-dot");
+    let targetX = -100, targetY = -100;
+    let orbX = -100, orbY = -100;
+    let active = false;
+
+    window.addEventListener("pointermove", (e) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+      if (!active) {
+        orbX = targetX;
+        orbY = targetY;
+        active = true;
+        document.body.classList.add("cursor-active");
+      }
+      dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+
+      const interactive = e.target.closest("a, button, input, select, summary, .game-card, .vault-card, .spotlight-shell");
+      document.body.classList.toggle("cursor-hover", Boolean(interactive));
+    }, { passive: true });
+
+    document.addEventListener("pointerleave", () => {
+      active = false;
+      document.body.classList.remove("cursor-active", "cursor-hover", "cursor-down");
+    });
+
+    document.addEventListener("pointerdown", () => document.body.classList.add("cursor-down"));
+    document.addEventListener("pointerup", () => document.body.classList.remove("cursor-down"));
+
+    function animateOrb() {
+      orbX += (targetX - orbX) * 0.16;
+      orbY += (targetY - orbY) * 0.16;
+      orb.style.transform = `translate3d(${orbX}px, ${orbY}px, 0)`;
+      requestAnimationFrame(animateOrb);
+    }
+    requestAnimationFrame(animateOrb);
+  }
+
+  // ===================================================================
+  // SUBTLE AMBIENT PARTICLES CANVAS
+  // ===================================================================
+  const canvas = document.getElementById("bg-particles");
+  if (canvas && !reducedMotion) {
+    const ctx = canvas.getContext("2d");
+    let width = 0, height = 0, dpr = 1;
+    let particles = [];
+    const COUNT = 38;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initParticles() {
+      particles = Array.from({ length: COUNT }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 1.8 + 0.6,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: -Math.random() * 0.35 - 0.08,
+        a: Math.random() * 0.5 + 0.18
+      }));
+    }
+
+    function draw() {
+      if (document.hidden) {
+        requestAnimationFrame(draw);
+        return;
+      }
+      ctx.clearRect(0, 0, width, height);
+      const color = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#ff2d46";
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) {
+          p.y = height + 10;
+          p.x = Math.random() * width;
+        }
+        if (p.x < -10) p.x = width + 10;
+        if (p.x > width + 10) p.x = -10;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = p.a;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    }
+
+    resize();
+    initParticles();
+    window.addEventListener("resize", () => {
+      resize();
+      initParticles();
+    }, { passive: true });
+    requestAnimationFrame(draw);
+  }
+
+  // Initial route from URL hash
+  const initialHash = location.hash.replace("#", "");
+  if (VIEW_THEMES[initialHash]) {
+    switchView(initialHash, false);
+  } else {
+    switchView("home", false);
+  }
   renderAll();
 })();
