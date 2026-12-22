@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cr7royal7x-rgb.github.io/Alif-Royal-Chess-Gane/sitemap.xml
+Sitemap: https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/sitemap.xml

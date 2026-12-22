@@ -9,9 +9,9 @@ window.STUDIO_CONFIG = {
   brandDisplayTop: "ALIFVOLT",
   brandDisplayAccent: "GAMES",
   brandShort: "AV",
-  siteUrl: "https://cr7royal7x-rgb.github.io/Alif-Royal-Chess-Gane/",
+  siteUrl: "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/",
   githubProfile: "https://github.com/cr7royal7x-rgb",
-  releasesUrl: "https://github.com/cr7royal7x-rgb/Alif-Royal-Chess-Gane/releases/tag/v1.0-latest",
+  releasesUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/tag/v1.0-latest",
   contactEmail: "alifenterprise456@gmail.com"
 };
 
@@ -45,8 +45,8 @@ window.GAMES_CATALOG = [
     },
     updated: "Dec 2026",
     order: 1,
-    apkUrl: "https://github.com/cr7royal7x-rgb/Alif-Royal-Chess-Gane/releases/download/v1.0-latest/Royal-Chess.apk",
-    releaseUrl: "https://github.com/cr7royal7x-rgb/Alif-Royal-Chess-Gane/releases/tag/v1.0-latest",
+    apkUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk",
+    releaseUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/tag/v1.0-latest",
     features: {
       en: [
         "Smart Computer AI with Easy, Medium, and Hard difficulty levels",

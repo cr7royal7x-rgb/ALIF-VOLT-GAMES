@@ -16,7 +16,7 @@ data class AppUpdateInfo(
 
 object AppUpdateChecker {
     private const val VERSION_URL =
-        "https://cr7royal7x-rgb.github.io/Alif-Royal-Chess-Gane/version.json"
+        "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/version.json"
 
     /**
      * Silently checks the hosted version.json on GitHub Pages.
