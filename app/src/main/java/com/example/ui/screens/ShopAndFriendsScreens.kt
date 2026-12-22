@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -63,6 +62,8 @@ import com.example.ui.components.ChessPieceIcon
 import com.example.ui.components.FramedAvatar
 import com.example.ui.components.GoldPrimaryButton
 import com.example.ui.components.formatNumber
+import com.example.ui.theme.ChessGreen
+import com.example.ui.theme.ChessGreenBright
 import com.example.ui.theme.CrimsonRuby
 import com.example.ui.theme.IvoryText
 import com.example.ui.theme.JetBrainsMono
@@ -70,8 +71,6 @@ import com.example.ui.theme.ObsidianBorder
 import com.example.ui.theme.ObsidianSurface
 import com.example.ui.theme.ObsidianSurfaceElevated
 import com.example.ui.theme.ParchmentMuted
-import com.example.ui.theme.RoyalEmerald
-import com.example.ui.theme.RoyalGold
 import com.example.ui.theme.RoyalGoldBright
 import com.example.viewmodel.RoyalChessViewModel
 
@@ -80,7 +79,7 @@ private enum class ShopCategory(val labelBn: String) {
     FRAMES("Frames"),
     BOARDS("Boards"),
     PIECES("Pieces"),
-    BOOSTS("Hints/Undo")
+    BOOSTS("Boosts")
 }
 
 @Composable
@@ -89,24 +88,22 @@ fun ShopTabContent(
     viewModel: RoyalChessViewModel,
     modifier: Modifier = Modifier
 ) {
-    var selectedCategory by remember { mutableStateOf(ShopCategory.AVATARS) }
+    var selectedCategory by remember { mutableStateOf(ShopCategory.BOARDS) }
 
     Column(modifier = modifier.fillMaxSize()) {
-        // Header
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
             Text(
-                text = "Royal Shop",
-                style = MaterialTheme.typography.headlineMedium,
-                color = RoyalGoldBright
+                text = "Shop",
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
+                color = IvoryText
             )
             Text(
-                text = "Spend Coins only to unlock Avatars, Frames, Boards, Pieces & Hints/Undos",
+                text = "Unlock board themes, piece sets, avatars & frames using Coins",
                 style = MaterialTheme.typography.bodySmall,
                 color = ParchmentMuted
             )
         }
 
-        // Category Filter Chips
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -120,8 +117,8 @@ fun ShopTabContent(
                     onClick = { selectedCategory = cat },
                     label = { Text(cat.labelBn, style = MaterialTheme.typography.labelMedium) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = RoyalGold,
-                        selectedLabelColor = Color(0xFF1D1506),
+                        selectedContainerColor = ChessGreen,
+                        selectedLabelColor = Color.White,
                         containerColor = ObsidianSurface,
                         labelColor = ParchmentMuted
                     ),
@@ -129,7 +126,7 @@ fun ShopTabContent(
                         enabled = true,
                         selected = selectedCategory == cat,
                         borderColor = ObsidianBorder,
-                        selectedBorderColor = RoyalGoldBright
+                        selectedBorderColor = ChessGreenBright
                     )
                 )
             }
@@ -146,7 +143,7 @@ fun ShopTabContent(
                     val equipped = state.selectedAvatarId == item.id
                     ShopRowCard(
                         title = item.nameBn,
-                        subtitle = if (owned) "Owned" else "New profile avatar",
+                        subtitle = if (owned) "Owned" else "Profile avatar",
                         priceCoins = item.priceCoins,
                         owned = owned,
                         equipped = equipped,
@@ -155,9 +152,7 @@ fun ShopTabContent(
                             if (owned) viewModel.equipAvatar(item.id)
                             else viewModel.buyAvatar(item)
                         },
-                        preview = {
-                            FramedAvatar(item.id, state.selectedFrameId, size = 50.dp)
-                        }
+                        preview = { FramedAvatar(item.id, state.selectedFrameId, size = 48.dp) }
                     )
                 }
 
@@ -166,7 +161,7 @@ fun ShopTabContent(
                     val equipped = state.selectedFrameId == item.id
                     ShopRowCard(
                         title = item.nameBn,
-                        subtitle = if (owned) "Owned" else "Royal decorative avatar frame",
+                        subtitle = if (owned) "Owned" else "Avatar border frame",
                         priceCoins = item.priceCoins,
                         owned = owned,
                         equipped = equipped,
@@ -175,9 +170,7 @@ fun ShopTabContent(
                             if (owned) viewModel.equipFrame(item.id)
                             else viewModel.buyFrame(item)
                         },
-                        preview = {
-                            FramedAvatar(state.selectedAvatarId, item.id, size = 50.dp)
-                        }
+                        preview = { FramedAvatar(state.selectedAvatarId, item.id, size = 48.dp) }
                     )
                 }
 
@@ -186,7 +179,7 @@ fun ShopTabContent(
                     val equipped = state.selectedBoardId == item.id
                     ShopRowCard(
                         title = item.nameBn,
-                        subtitle = if (owned) "Owned" else "8×8 chess board theme",
+                        subtitle = if (owned) "Owned" else "8×8 board theme",
                         priceCoins = item.priceCoins,
                         owned = owned,
                         equipped = equipped,
@@ -195,9 +188,7 @@ fun ShopTabContent(
                             if (owned) viewModel.equipBoard(item.id)
                             else viewModel.buyBoard(item)
                         },
-                        preview = {
-                            BoardSwatchPreview(item.lightSquare, item.darkSquare, item.borderColor)
-                        }
+                        preview = { BoardSwatchPreview(item.lightSquare, item.darkSquare, item.borderColor) }
                     )
                 }
 
@@ -206,7 +197,7 @@ fun ShopTabContent(
                     val equipped = state.selectedPieceSetId == item.id
                     ShopRowCard(
                         title = item.nameBn,
-                        subtitle = if (owned) "Owned" else "Custom chess piece set",
+                        subtitle = if (owned) "Owned" else "Chess piece style",
                         priceCoins = item.priceCoins,
                         owned = owned,
                         equipped = equipped,
@@ -219,11 +210,11 @@ fun ShopTabContent(
                             Row(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFF283044))
+                                    .background(Color(0xFF739552))
                                     .padding(4.dp)
                             ) {
-                                ChessPieceIcon(PieceType.KING, PieceColor.WHITE, item, size = 24.dp)
-                                ChessPieceIcon(PieceType.KNIGHT, PieceColor.BLACK, item, size = 24.dp)
+                                ChessPieceIcon(PieceType.KING, PieceColor.WHITE, item, size = 22.dp)
+                                ChessPieceIcon(PieceType.KNIGHT, PieceColor.BLACK, item, size = 22.dp)
                             }
                         }
                     )
@@ -232,30 +223,8 @@ fun ShopTabContent(
                 ShopCategory.BOOSTS -> {
                     item {
                         ShopRowCard(
-                            title = "+${GameCatalog.HINT_PACK_QTY} Hint Pack",
-                            subtitle = "Owned: ${state.hintsCount} • Highlights the best move",
-                            priceCoins = GameCatalog.HINT_PACK_PRICE,
-                            owned = false,
-                            equipped = false,
-                            canAfford = state.coins >= GameCatalog.HINT_PACK_PRICE,
-                            onAction = viewModel::buyHintPack,
-                            preview = {
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier = Modifier
-                                        .size(50.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(Color(0x33D9AE57))
-                                ) {
-                                    Icon(Icons.Rounded.AutoAwesome, "Hint", tint = RoyalGoldBright)
-                                }
-                            }
-                        )
-                    }
-                    item {
-                        ShopRowCard(
                             title = "+${GameCatalog.UNDO_PACK_QTY} Undo Pack",
-                            subtitle = "Owned: ${state.undosCount} • Take back a mistake",
+                            subtitle = "Owned: ${state.undosCount} · Take back a move in matches",
                             priceCoins = GameCatalog.UNDO_PACK_PRICE,
                             owned = false,
                             equipped = false,
@@ -265,11 +234,33 @@ fun ShopTabContent(
                                 Box(
                                     contentAlignment = Alignment.Center,
                                     modifier = Modifier
-                                        .size(50.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(Color(0x332D9D78))
+                                        .size(48.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(Color(0x2881B64C))
                                 ) {
-                                    Icon(Icons.Rounded.Replay, "Undo", tint = RoyalEmerald)
+                                    Icon(Icons.Rounded.Replay, "Undo", tint = ChessGreenBright)
+                                }
+                            }
+                        )
+                    }
+                    item {
+                        ShopRowCard(
+                            title = "GM Hints Are Free!",
+                            subtitle = "Tap the lightbulb inside any match anytime",
+                            priceCoins = 0,
+                            owned = true,
+                            equipped = true,
+                            canAfford = true,
+                            onAction = {},
+                            preview = {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(Color(0x28E5B54F))
+                                ) {
+                                    Icon(Icons.Rounded.AutoAwesome, "Hint", tint = RoyalGoldBright)
                                 }
                             }
                         )
@@ -284,9 +275,9 @@ fun ShopTabContent(
 fun BoardSwatchPreview(light: Color, dark: Color, border: Color) {
     Column(
         modifier = Modifier
-            .size(50.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .border(2.dp, border, RoundedCornerShape(10.dp))
+            .size(48.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .border(1.5.dp, border, RoundedCornerShape(8.dp))
     ) {
         Row(modifier = Modifier.weight(1f)) {
             Box(Modifier.weight(1f).fillMaxSize().background(light))
@@ -314,12 +305,12 @@ private fun ShopRowCard(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(ObsidianSurface)
             .border(
                 1.dp,
-                if (equipped) RoyalGoldBright else ObsidianBorder,
-                RoundedCornerShape(18.dp)
+                if (equipped) ChessGreen else ObsidianBorder,
+                RoundedCornerShape(14.dp)
             )
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
@@ -328,7 +319,7 @@ private fun ShopRowCard(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = IvoryText
             )
             Text(
@@ -344,42 +335,41 @@ private fun ShopRowCard(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(RoyalEmerald.copy(alpha = 0.22f))
-                        .border(1.dp, RoyalEmerald, RoundedCornerShape(50))
-                        .padding(horizontal = 12.dp, vertical = 7.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(ChessGreen.copy(alpha = 0.2f))
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
-                    Icon(Icons.Rounded.Check, "Equipped", tint = RoyalEmerald, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Check, "Active", tint = ChessGreenBright, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Equipped", style = MaterialTheme.typography.labelMedium, color = RoyalEmerald)
+                    Text("Active", style = MaterialTheme.typography.labelMedium, color = ChessGreenBright)
                 }
             }
             owned -> {
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(50))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(ObsidianSurfaceElevated)
-                        .border(1.dp, RoyalGold, RoundedCornerShape(50))
+                        .border(1.dp, ObsidianBorder, RoundedCornerShape(8.dp))
                         .clickable(onClick = onAction)
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                        .padding(horizontal = 12.dp, vertical = 7.dp)
                 ) {
-                    Text("Equip", style = MaterialTheme.typography.labelMedium, color = RoyalGoldBright)
+                    Text("Use", style = MaterialTheme.typography.labelMedium, color = IvoryText)
                 }
             }
             else -> {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(if (canAfford) RoyalGold else ObsidianSurfaceElevated)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (canAfford) ChessGreen else ObsidianSurfaceElevated)
                         .clickable(enabled = canAfford, onClick = onAction)
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .padding(horizontal = 12.dp, vertical = 7.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.MonetizationOn,
                         contentDescription = "Coins",
-                        tint = if (canAfford) Color(0xFF1D1506) else ParchmentMuted,
-                        modifier = Modifier.size(16.dp)
+                        tint = if (canAfford) RoyalGoldBright else ParchmentMuted,
+                        modifier = Modifier.size(15.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
@@ -387,7 +377,7 @@ private fun ShopRowCard(
                         fontFamily = JetBrainsMono,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
-                        color = if (canAfford) Color(0xFF1D1506) else ParchmentMuted
+                        color = if (canAfford) Color.White else ParchmentMuted
                     )
                 }
             }
@@ -412,26 +402,25 @@ fun FriendsTabContent(
     ) {
         item {
             Text(
-                text = "Friends & Challenges",
-                style = MaterialTheme.typography.headlineMedium,
-                color = RoyalGoldBright
+                text = "Friends",
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
+                color = IvoryText
             )
             Text(
-                text = "Add friends by Player ID and challenge them on the same phone",
+                text = "Add friends by Player ID for quick local challenges",
                 style = MaterialTheme.typography.bodySmall,
                 color = ParchmentMuted
             )
         }
 
-        // My Player ID Card
         item {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xDD1A2233))
-                    .border(1.dp, Color(0x55D9AE57), RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(ObsidianSurface)
+                    .border(1.dp, ObsidianBorder, RoundedCornerShape(14.dp))
                     .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -441,49 +430,44 @@ fun FriendsTabContent(
                         fontFamily = JetBrainsMono,
                         fontWeight = FontWeight.Bold,
                         fontSize = 17.sp,
-                        color = RoyalGoldBright
+                        color = IvoryText
                     )
                 }
                 IconButton(
-                    onClick = {
-                        clipboard.setText(AnnotatedString(state.playerId))
-                    },
+                    onClick = { clipboard.setText(AnnotatedString(state.playerId)) },
                     modifier = Modifier.testTag("copy_player_id_button")
                 ) {
-                    Icon(Icons.Rounded.ContentCopy, "Copy ID", tint = RoyalGoldBright)
+                    Icon(Icons.Rounded.ContentCopy, "Copy ID", tint = ChessGreenBright)
                 }
             }
         }
 
-        // Offline notice (Firebase declined)
         item {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0x264A8FE7))
-                    .border(1.dp, Color(0x554A8FE7), RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(ObsidianSurfaceElevated)
                     .padding(12.dp)
             ) {
-                Icon(Icons.Rounded.Info, "Info", tint = Color(0xFF7CB6FF), modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Info, "Info", tint = ParchmentMuted, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Live cross-device invites require Firebase setup. For now, save friends by ID and play local versus challenges.",
+                    text = "Cross-device online play needs cloud setup. Local pass-and-play works anytime.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = IvoryText
+                    color = ParchmentMuted
                 )
             }
         }
 
-        // Search & Add Friend Box
         item {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(ObsidianSurface)
-                    .border(1.dp, ObsidianBorder, RoundedCornerShape(18.dp))
+                    .border(1.dp, ObsidianBorder, RoundedCornerShape(14.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -491,14 +475,14 @@ fun FriendsTabContent(
                     value = searchId,
                     onValueChange = { searchId = it.uppercase().take(12) },
                     label = { Text("Player ID (e.g., RC-482190)") },
-                    leadingIcon = { Icon(Icons.Rounded.Search, null, tint = RoyalGold) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, null, tint = ParchmentMuted) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = RoyalGold,
+                        focusedBorderColor = ChessGreen,
                         unfocusedBorderColor = ObsidianBorder,
                         focusedTextColor = IvoryText,
                         unfocusedTextColor = IvoryText,
-                        focusedLabelColor = RoyalGoldBright,
+                        focusedLabelColor = ChessGreenBright,
                         unfocusedLabelColor = ParchmentMuted
                     ),
                     modifier = Modifier.fillMaxWidth().testTag("friend_id_input")
@@ -507,14 +491,14 @@ fun FriendsTabContent(
                     value = friendName,
                     onValueChange = { friendName = it.take(18) },
                     label = { Text("Friend Name (optional)") },
-                    leadingIcon = { Icon(Icons.Rounded.PersonAdd, null, tint = RoyalEmerald) },
+                    leadingIcon = { Icon(Icons.Rounded.PersonAdd, null, tint = ParchmentMuted) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = RoyalGold,
+                        focusedBorderColor = ChessGreen,
                         unfocusedBorderColor = ObsidianBorder,
                         focusedTextColor = IvoryText,
                         unfocusedTextColor = IvoryText,
-                        focusedLabelColor = RoyalGoldBright,
+                        focusedLabelColor = ChessGreenBright,
                         unfocusedLabelColor = ParchmentMuted
                     ),
                     modifier = Modifier.fillMaxWidth()
@@ -533,7 +517,6 @@ fun FriendsTabContent(
             }
         }
 
-        // Saved Friends List
         if (state.friends.isEmpty()) {
             item {
                 Column(
@@ -545,19 +528,14 @@ fun FriendsTabContent(
                     Icon(
                         imageVector = Icons.Rounded.PersonAdd,
                         contentDescription = null,
-                        tint = ParchmentMuted.copy(alpha = 0.5f),
-                        modifier = Modifier.size(48.dp)
+                        tint = ParchmentMuted.copy(alpha = 0.45f),
+                        modifier = Modifier.size(44.dp)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "No friends added yet",
                         style = MaterialTheme.typography.titleMedium,
                         color = ParchmentMuted
-                    )
-                    Text(
-                        text = "Enter a Player ID above to add your first friend!",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = ParchmentMuted.copy(alpha = 0.8f)
                     )
                 }
             }
@@ -567,33 +545,33 @@ fun FriendsTabContent(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .background(ObsidianSurface)
-                        .border(1.dp, ObsidianBorder, RoundedCornerShape(16.dp))
+                        .border(1.dp, ObsidianBorder, RoundedCornerShape(14.dp))
                         .padding(horizontal = 12.dp, vertical = 10.dp)
                 ) {
-                    FramedAvatar(friend.avatarId, friend.frameId, size = 46.dp)
+                    FramedAvatar(friend.avatarId, friend.frameId, size = 44.dp)
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(friend.displayName, style = MaterialTheme.typography.titleMedium, color = IvoryText)
                         Text(
-                            text = "${friend.playerId} • Rating ${friend.rating}",
+                            text = "${friend.playerId} · ${friend.rating}",
                             fontFamily = JetBrainsMono,
-                            fontSize = 10.sp,
+                            fontSize = 11.sp,
                             color = ParchmentMuted
                         )
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(RoyalEmerald)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(ChessGreen)
                             .clickable { viewModel.startFriendLocalChallenge(friend) }
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        Icon(Icons.Rounded.SportsEsports, "Challenge", tint = IvoryText, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.SportsEsports, "Play", tint = Color.White, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Challenge", style = MaterialTheme.typography.labelMedium, color = IvoryText)
+                        Text("Play", style = MaterialTheme.typography.labelMedium, color = Color.White)
                     }
                     IconButton(onClick = { viewModel.removeFriend(friend.playerId) }) {
                         Icon(Icons.Rounded.DeleteOutline, "Remove", tint = CrimsonRuby)

@@ -5,22 +5,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val RoyalDarkColorScheme = darkColorScheme(
-    primary = RoyalGold,
-    onPrimary = GoldInk,
-    primaryContainer = ColorTokens.GoldContainer,
-    onPrimaryContainer = RoyalGoldBright,
-    secondary = RoyalEmerald,
-    onSecondary = IvoryText,
-    secondaryContainer = RoyalEmeraldContainer,
-    onSecondaryContainer = RoyalEmeraldBright,
+    primary = ChessGreen,
+    onPrimary = Color.White,
+    primaryContainer = ChessGreenContainer,
+    onPrimaryContainer = ChessGreenBright,
+    secondary = RoyalGold,
+    onSecondary = GoldInk,
+    secondaryContainer = Color(0xFF3A301A),
+    onSecondaryContainer = RoyalGoldBright,
     tertiary = RoyalBlue,
     onTertiary = IvoryText,
     tertiaryContainer = RoyalBlueContainer,
     onTertiaryContainer = IvoryText,
-    background = ObsidianBg,
+    background = ObsidianDeep,
     onBackground = IvoryText,
     surface = ObsidianSurface,
     onSurface = IvoryText,
@@ -32,24 +33,19 @@ private val RoyalDarkColorScheme = darkColorScheme(
     surfaceContainerHigh = ObsidianSurfaceElevated,
     surfaceContainerHighest = ObsidianSurfaceHighest,
     outline = ObsidianBorder,
-    outlineVariant = ColorTokens.HairlineGold,
+    outlineVariant = Color(0xFF3A3732),
     error = CrimsonRuby,
-    onError = IvoryText,
+    onError = Color.White,
     errorContainer = CrimsonContainer,
     onErrorContainer = IvoryText
 )
 
-private object ColorTokens {
-    val GoldContainer = androidx.compose.ui.graphics.Color(0xFF33260C)
-    val HairlineGold = androidx.compose.ui.graphics.Color(0x40D9AE57)
-}
-
 val RoyalShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(18.dp),
+    extraLarge = RoundedCornerShape(24.dp)
 )
 
 @Composable

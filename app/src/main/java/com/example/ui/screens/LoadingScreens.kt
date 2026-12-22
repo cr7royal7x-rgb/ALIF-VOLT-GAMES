@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -45,13 +44,14 @@ import com.example.data.PlayerState
 import com.example.ui.components.FramedAvatar
 import com.example.ui.components.RoyalBackground
 import com.example.ui.components.RoyalCrestLogo
-import com.example.ui.theme.CinzelDisplay
+import com.example.ui.theme.ChessGreen
+import com.example.ui.theme.ChessGreenBright
 import com.example.ui.theme.IvoryText
 import com.example.ui.theme.JetBrainsMono
+import com.example.ui.theme.ObsidianBorder
+import com.example.ui.theme.ObsidianSurface
+import com.example.ui.theme.ObsidianSurfaceElevated
 import com.example.ui.theme.ParchmentMuted
-import com.example.ui.theme.RoyalGold
-import com.example.ui.theme.RoyalGoldBright
-import com.example.ui.theme.RoyalGoldDark
 import com.example.viewmodel.MatchConfig
 
 @Composable
@@ -71,40 +71,29 @@ fun AppLaunchLoadingScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .widthIn(max = 500.dp),
+                    .widthIn(max = 480.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Center Emblem + Game Title
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    RoyalCrestLogo(size = 138.dp)
-                    Spacer(modifier = Modifier.height(22.dp))
+                    RoyalCrestLogo(size = 96.dp)
+                    Spacer(modifier = Modifier.height(20.dp))
                     Text(
-                        text = "ROYAL CHESS",
-                        fontFamily = CinzelDisplay,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 32.sp,
-                        letterSpacing = 3.5.sp,
-                        color = RoyalGoldBright,
+                        text = "Royal Chess",
+                        style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold),
+                        color = IvoryText,
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Classic Strategy & Tactics",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = IvoryText
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Master the board. Claim the crown.",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = "Master every move",
+                        style = MaterialTheme.typography.bodyLarge,
                         color = ParchmentMuted
                     )
                 }
 
-                // Bottom Section: Rotating Loader ON TOP + 1% to 100% Loading Bar BELOW
                 LoadingFooter(percent = percent, subtitle = subtitle)
             }
         }
@@ -130,26 +119,24 @@ fun MatchLoadingScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .widthIn(max = 500.dp),
+                    .widthIn(max = 480.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // Mode Pill at top
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(Color(0x33D9AE57))
-                        .border(1.dp, Color(0x66D9AE57), RoundedCornerShape(50))
-                        .padding(horizontal = 20.dp, vertical = 8.dp)
+                        .background(ObsidianSurface)
+                        .border(1.dp, ObsidianBorder, RoundedCornerShape(50))
+                        .padding(horizontal = 18.dp, vertical = 8.dp)
                 ) {
                     Text(
                         text = config.puzzle?.titleBn ?: config.mode.bnTitle,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = RoyalGoldBright
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ChessGreenBright
                     )
                 }
 
-                // Center Versus Showcase
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -168,7 +155,7 @@ fun MatchLoadingScreen(
                             Spacer(modifier = Modifier.height(10.dp))
                             Text(
                                 text = playerState.playerName,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                 color = IvoryText,
                                 maxLines = 1
                             )
@@ -176,10 +163,10 @@ fun MatchLoadingScreen(
 
                         Text(
                             text = "VS",
-                            fontFamily = CinzelDisplay,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 26.sp,
-                            color = RoyalGold,
+                            fontFamily = JetBrainsMono,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 20.sp,
+                            color = ParchmentMuted,
                             modifier = Modifier.padding(horizontal = 12.dp)
                         )
 
@@ -195,7 +182,7 @@ fun MatchLoadingScreen(
                             Spacer(modifier = Modifier.height(10.dp))
                             Text(
                                 text = config.opponentName,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                 color = IvoryText,
                                 maxLines = 1
                             )
@@ -205,7 +192,7 @@ fun MatchLoadingScreen(
                     if (config.mode == com.example.chess.GameMode.COMPUTER) {
                         Spacer(modifier = Modifier.height(18.dp))
                         Text(
-                            text = "Level: ${config.difficulty.bnName} (${config.difficulty.rating})",
+                            text = "${config.difficulty.bnName} · Rating ${config.difficulty.rating}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = ParchmentMuted
                         )
@@ -214,12 +201,11 @@ fun MatchLoadingScreen(
                         Text(
                             text = config.puzzle.objectiveBn,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = RoyalGoldBright
+                            color = ChessGreenBright
                         )
                     }
                 }
 
-                // Bottom Section: Rotating Loader + 1%-100% Progress Bar
                 LoadingFooter(percent = percent, subtitle = subtitle)
             }
         }
@@ -233,7 +219,7 @@ private fun LoadingFooter(percent: Int, subtitle: String) {
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = LinearEasing),
+            animation = tween(durationMillis = 1000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "spinner_angle"
@@ -245,35 +231,28 @@ private fun LoadingFooter(percent: Int, subtitle: String) {
             .fillMaxWidth()
             .padding(bottom = 12.dp)
     ) {
-        // Rotating Loading Animation above bar
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(48.dp)) {
-            Canvas(modifier = Modifier.size(46.dp)) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(40.dp)) {
+            Canvas(modifier = Modifier.size(38.dp)) {
                 drawCircle(
-                    color = Color(0x33D9AE57),
-                    style = Stroke(width = 4.dp.toPx())
+                    color = ObsidianSurfaceElevated,
+                    style = Stroke(width = 3.5.dp.toPx())
                 )
                 rotate(degrees = angle) {
                     drawArc(
                         brush = Brush.sweepGradient(
-                            colors = listOf(Color.Transparent, RoyalGold, RoyalGoldBright)
+                            colors = listOf(Color.Transparent, ChessGreen, ChessGreenBright)
                         ),
                         startAngle = 0f,
-                        sweepAngle = 250f,
+                        sweepAngle = 240f,
                         useCenter = false,
-                        style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
+                        style = Stroke(width = 3.5.dp.toPx(), cap = StrokeCap.Round)
                     )
                 }
             }
-            Text(
-                text = "♚",
-                color = RoyalGoldBright,
-                fontSize = 18.sp
-            )
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Progress Bar + Percentage (left to right)
         val fraction = (percent.coerceIn(1, 100)) / 100f
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -289,8 +268,8 @@ private fun LoadingFooter(percent: Int, subtitle: String) {
                 text = "${percent.coerceIn(1, 100)}%",
                 fontFamily = JetBrainsMono,
                 fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                color = RoyalGoldBright,
+                fontSize = 13.sp,
+                color = ChessGreenBright,
                 modifier = Modifier.testTag("loading_percent_text")
             )
         }
@@ -300,21 +279,16 @@ private fun LoadingFooter(percent: Int, subtitle: String) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(12.dp)
+                .height(8.dp)
                 .clip(RoundedCornerShape(50))
-                .background(Color(0xFF1A2232))
-                .border(1.dp, Color(0x55D9AE57), RoundedCornerShape(50))
+                .background(ObsidianSurfaceElevated)
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
                     .fillMaxWidth(fraction)
                     .clip(RoundedCornerShape(50))
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(RoyalGoldDark, RoyalGold, RoyalGoldBright)
-                        )
-                    )
+                    .background(ChessGreen)
             )
         }
     }

@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,14 +23,13 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.PeopleOutline
 import androidx.compose.material.icons.outlined.Storefront
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CardGiftcard
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Home
@@ -49,10 +49,12 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -60,22 +62,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.chess.PieceColor
+import com.example.chess.PieceType
+import com.example.data.GameCatalog
 import com.example.data.PlayerState
 import com.example.ui.components.CoinPill
 import com.example.ui.components.FramedAvatar
+import com.example.ui.components.GoldPrimaryButton
 import com.example.ui.components.RedNotificationDot
 import com.example.ui.components.RoyalBackground
 import com.example.ui.components.RoyalCrestLogo
-import com.example.ui.theme.CinzelDisplay
+import com.example.ui.components.drawChessPiece
+import com.example.ui.theme.ChessGreen
+import com.example.ui.theme.ChessGreenBright
 import com.example.ui.theme.IvoryText
 import com.example.ui.theme.JetBrainsMono
+import com.example.ui.theme.ObsidianBg
 import com.example.ui.theme.ObsidianBorder
 import com.example.ui.theme.ObsidianDeep
 import com.example.ui.theme.ObsidianSurface
+import com.example.ui.theme.ObsidianSurfaceElevated
 import com.example.ui.theme.ParchmentMuted
 import com.example.ui.theme.RoyalBlue
-import com.example.ui.theme.RoyalEmerald
-import com.example.ui.theme.RoyalGold
 import com.example.ui.theme.RoyalGoldBright
 import com.example.ui.theme.RoyalPurple
 import com.example.viewmodel.LobbyDialog
@@ -91,6 +99,11 @@ fun LobbyScreen(
 ) {
     if (activeTab != LobbyTab.HOME && activeDialog == LobbyDialog.None) {
         BackHandler { viewModel.selectLobbyTab(LobbyTab.HOME) }
+    }
+
+    val dailyPuzzles = remember { viewModel.getPuzzles() }
+    val solvedToday = remember(state.solvedPuzzles, dailyPuzzles) {
+        dailyPuzzles.count { it.id in state.solvedPuzzles }
     }
 
     RoyalBackground {
@@ -111,7 +124,6 @@ fun LobbyScreen(
                     .padding(bottom = innerPadding.calculateBottomPadding()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Top Bar: Profile Card (left) | Coin Balance + '+' + Settings (right)
                 LobbyTopBar(
                     state = state,
                     onProfileClick = { viewModel.openDialog(LobbyDialog.Profile) },
@@ -120,7 +132,6 @@ fun LobbyScreen(
                     modifier = Modifier.widthIn(max = 600.dp)
                 )
 
-                // Body content switched by bottom navigation tab
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -130,6 +141,8 @@ fun LobbyScreen(
                     when (activeTab) {
                         LobbyTab.HOME -> LobbyHomeContent(
                             state = state,
+                            solvedToday = solvedToday,
+                            dailyTotal = dailyPuzzles.size,
                             onFreeReward = { viewModel.openDialog(LobbyDialog.FreeReward) },
                             onMissions = { viewModel.openDialog(LobbyDialog.Missions) },
                             onInventory = { viewModel.openDialog(LobbyDialog.Inventory) },
@@ -158,7 +171,6 @@ fun LobbyScreen(
         }
     }
 
-    // Active Lobby Dialogs
     LobbyDialogsHost(
         state = state,
         activeDialog = activeDialog,
@@ -177,32 +189,30 @@ private fun LobbyTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        // Left: Profile Card (Avatar + Frame + Name + Level + XP Bar)
+        // Left: clean brand + profile trigger
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .weight(1f)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color(0xBB161C29))
-                .border(1.dp, Color(0x55D9AE57), RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .clickable(onClick = onProfileClick)
-                .padding(horizontal = 8.dp, vertical = 6.dp)
+                .padding(end = 8.dp, top = 2.dp, bottom = 2.dp)
                 .testTag("profile_card_button")
         ) {
             FramedAvatar(
                 avatarId = state.selectedAvatarId,
                 frameId = state.selectedFrameId,
-                size = 44.dp
+                size = 42.dp
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = state.playerName,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = IvoryText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -216,50 +226,37 @@ private fun LobbyTopBar(
                         fontFamily = JetBrainsMono,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = RoyalGoldBright
+                        color = ChessGreenBright
                     )
                     Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .height(6.dp)
+                            .width(68.dp)
+                            .height(5.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(Color(0xFF0E131D))
+                            .background(ObsidianSurfaceElevated)
                     ) {
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth(state.xpProgress.coerceAtLeast(0.06f))
-                                .height(6.dp)
+                                .fillMaxWidth(state.xpProgress.coerceAtLeast(0.08f))
+                                .height(5.dp)
                                 .clip(RoundedCornerShape(50))
-                                .background(
-                                    Brush.horizontalGradient(listOf(RoyalEmerald, RoyalGoldBright))
-                                )
+                                .background(ChessGreen)
                         )
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
-
-        // Right: Coin Pill (+ opens Shop) & Settings Icon
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            CoinPill(
-                coins = state.coins,
-                onAddClick = onShopClick
-            )
-            Spacer(modifier = Modifier.width(4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            CoinPill(coins = state.coins, onAddClick = onShopClick)
             IconButton(
                 onClick = onSettingsClick,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(Color(0xBB161C29))
-                    .border(1.dp, ObsidianBorder, CircleShape)
-                    .testTag("lobby_settings_button")
+                modifier = Modifier.testTag("lobby_settings_button")
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Settings,
                     contentDescription = "Settings",
-                    tint = RoyalGoldBright,
+                    tint = ParchmentMuted,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -270,6 +267,8 @@ private fun LobbyTopBar(
 @Composable
 private fun LobbyHomeContent(
     state: PlayerState,
+    solvedToday: Int,
+    dailyTotal: Int,
     onFreeReward: () -> Unit,
     onMissions: () -> Unit,
     onInventory: () -> Unit,
@@ -280,238 +279,306 @@ private fun LobbyHomeContent(
     onPuzzlesClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val activeBoard = GameCatalog.boardById(state.selectedBoardId)
+    val activePieces = GameCatalog.pieceSetById(state.selectedPieceSetId)
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Flanked Hero Crest + Side Quick Buttons (Free Reward, Missions, Inventory)
+        // Brand Identity Strip
         item {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(top = 2.dp)
             ) {
-                // Left Side Buttons
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.width(86.dp)
-                ) {
-                    SideQuickButton(
-                        title = "Free Reward",
-                        icon = Icons.Rounded.CardGiftcard,
-                        accent = RoyalEmerald,
-                        showBadge = state.canClaimDailyReward,
-                        onClick = onFreeReward,
-                        testTag = "free_reward_button"
-                    )
-                    SideQuickButton(
-                        title = "Missions",
-                        icon = Icons.Rounded.TaskAlt,
-                        accent = RoyalBlue,
-                        showBadge = state.hasClaimableMission,
-                        onClick = onMissions,
-                        testTag = "missions_button"
-                    )
-                }
-
-                // Center Royal Brand Emblem
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    RoyalCrestLogo(size = 94.dp)
-                    Spacer(modifier = Modifier.height(6.dp))
+                RoyalCrestLogo(size = 38.dp)
+                Column {
                     Text(
-                        text = "ROYAL CHESS",
-                        fontFamily = CinzelDisplay,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp,
-                        letterSpacing = 2.sp,
-                        color = RoyalGoldBright
+                        text = "Royal Chess",
+                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                        color = IvoryText
                     )
                     Text(
-                        text = "Choose a game mode",
+                        text = "Tournament Board · Free GM Hints",
                         style = MaterialTheme.typography.bodySmall,
                         color = ParchmentMuted
-                    )
-                }
-
-                // Right Side Buttons
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.width(86.dp)
-                ) {
-                    SideQuickButton(
-                        title = "Collection",
-                        icon = Icons.Rounded.Inventory2,
-                        accent = RoyalPurple,
-                        showBadge = false,
-                        onClick = onInventory,
-                        testTag = "inventory_button"
-                    )
-                    SideQuickButton(
-                        title = "Hints/Undo",
-                        icon = Icons.Rounded.AutoAwesome,
-                        accent = RoyalGold,
-                        showBadge = false,
-                        subText = "${state.hintsCount}/${state.undosCount}",
-                        onClick = onInventory,
-                        testTag = "powerups_status_button"
                     )
                 }
             }
         }
 
-        // Primary Mode Card: Computer
+        // Hero Play Card (clean Chess.com aesthetic with live mini board preview + 3D green CTA)
         item {
-            ModeBannerCard(
-                title = "Computer",
-                subtitle = "Easy • Medium • Hard — Play vs AI Bot",
-                badge = "Play",
-                icon = Icons.Rounded.SmartToy,
-                gradientStart = Color(0xFF2B2414),
-                gradientEnd = Color(0xFF191F2E),
-                accent = RoyalGoldBright,
-                onClick = onComputerClick,
-                testTag = "mode_computer_button"
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(ObsidianSurface)
+                    .border(1.dp, ObsidianBorder, RoundedCornerShape(18.dp))
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    // Crisp live miniature board preview using equipped theme & Neo pieces
+                    Canvas(
+                        modifier = Modifier
+                            .size(92.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .border(1.dp, ObsidianBorder, RoundedCornerShape(10.dp))
+                    ) {
+                        val cell = size.width / 4f
+                        for (r in 0..3) {
+                            for (c in 0..3) {
+                                val isLight = (r + c) % 2 == 0
+                                drawRect(
+                                    color = if (isLight) activeBoard.lightSquare else activeBoard.darkSquare,
+                                    topLeft = Offset(c * cell, r * cell),
+                                    size = Size(cell, cell)
+                                )
+                            }
+                        }
+                        // Highlight diagonal move
+                        drawRect(color = activeBoard.highlightLastMove, topLeft = Offset(cell, 2 * cell), size = Size(cell, cell))
+                        drawRect(color = activeBoard.highlightLastMove, topLeft = Offset(2 * cell, cell), size = Size(cell, cell))
+                        drawChessPiece(PieceType.KING, PieceColor.BLACK, activePieces, Offset(2 * cell, 0f), cell)
+                        drawChessPiece(PieceType.KNIGHT, PieceColor.WHITE, activePieces, Offset(2 * cell, cell), cell)
+                        drawChessPiece(PieceType.PAWN, PieceColor.BLACK, activePieces, Offset(0f, cell), cell)
+                        drawChessPiece(PieceType.QUEEN, PieceColor.WHITE, activePieces, Offset(cell, 3 * cell), cell)
+                        drawChessPiece(PieceType.ROOK, PieceColor.WHITE, activePieces, Offset(3 * cell, 3 * cell), cell)
+                    }
+
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Icons.Rounded.SmartToy, null, tint = ChessGreenBright, modifier = Modifier.size(18.dp))
+                            Text(
+                                text = "Play vs Computer",
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                                color = IvoryText
+                            )
+                        }
+                        Text(
+                            text = "Smooth drag & drop, real wooden sounds, and smart bots from Beginner to Master.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ParchmentMuted
+                        )
+                    }
+                }
+
+                GoldPrimaryButton(
+                    text = "Play Computer",
+                    onClick = onComputerClick,
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "mode_computer_button"
+                )
+            }
         }
 
-        // Secondary 2x2 Mode Grid: Online, Friends, 2 Players, Puzzles
+        // Daily Puzzles Featured Row
+        item {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("mode_puzzles_button")
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(ObsidianSurface)
+                    .border(1.dp, ObsidianBorder, RoundedCornerShape(16.dp))
+                    .clickable(onClick = onPuzzlesClick)
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0x28E5B54F))
+                ) {
+                    Icon(Icons.Rounded.Extension, "Puzzles", tint = RoyalGoldBright, modifier = Modifier.size(26.dp))
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Daily Puzzles",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = IvoryText
+                    )
+                    Text(
+                        text = "$solvedToday / $dailyTotal solved today · Auto-rotates daily",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ParchmentMuted
+                    )
+                }
+                Icon(Icons.Rounded.ChevronRight, null, tint = ParchmentMuted)
+            }
+        }
+
+        // Clean 3-column Mode Strip: 2 Players | Friends | Online
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                CompactModeCard(
-                    title = "Online",
-                    subtitle = "Matchmaking Server",
-                    icon = Icons.Rounded.Public,
-                    accent = RoyalBlue,
-                    onClick = onOnlineClick,
+                CompactModeTile(
+                    title = "Pass & Play",
+                    subtitle = "2 Players",
+                    icon = Icons.Rounded.Groups,
+                    accent = ChessGreenBright,
+                    onClick = onTwoPlayerClick,
                     modifier = Modifier.weight(1f),
-                    testTag = "mode_online_button"
+                    testTag = "mode_two_player_button"
                 )
-                CompactModeCard(
+                CompactModeTile(
                     title = "Friends",
-                    subtitle = "ID Search & Invite",
+                    subtitle = "Challenge",
                     icon = Icons.Rounded.People,
                     accent = RoyalPurple,
                     onClick = onFriendsClick,
                     modifier = Modifier.weight(1f),
                     testTag = "mode_friends_button"
                 )
+                CompactModeTile(
+                    title = "Online",
+                    subtitle = "Offline Notice",
+                    icon = Icons.Rounded.Public,
+                    accent = RoyalBlue,
+                    onClick = onOnlineClick,
+                    modifier = Modifier.weight(1f),
+                    testTag = "mode_online_button"
+                )
             }
         }
 
+        // Sleek Rewards / Missions / Collection Quick Actions
         item {
+            Text(
+                text = "Daily Hub",
+                style = MaterialTheme.typography.labelLarge,
+                color = ParchmentMuted,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+            Spacer(Modifier.height(6.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                CompactModeCard(
-                    title = "2 Players",
-                    subtitle = "Pass & Play on One Phone",
-                    icon = Icons.Rounded.Groups,
-                    accent = RoyalEmerald,
-                    onClick = onTwoPlayerClick,
+                QuickHubTile(
+                    title = "Free Gift",
+                    icon = Icons.Rounded.CardGiftcard,
+                    accent = ChessGreenBright,
+                    showBadge = state.canClaimDailyReward,
+                    onClick = onFreeReward,
                     modifier = Modifier.weight(1f),
-                    testTag = "mode_two_player_button"
+                    testTag = "free_reward_button"
                 )
-                CompactModeCard(
-                    title = "Puzzles",
-                    subtitle = "${state.puzzlesSolvedCount}/8 Solved • Bonus Coins",
-                    icon = Icons.Rounded.Extension,
-                    accent = RoyalGold,
-                    onClick = onPuzzlesClick,
+                QuickHubTile(
+                    title = "Missions",
+                    icon = Icons.Rounded.TaskAlt,
+                    accent = RoyalBlue,
+                    showBadge = state.hasClaimableMission,
+                    onClick = onMissions,
                     modifier = Modifier.weight(1f),
-                    testTag = "mode_puzzles_button"
+                    testTag = "missions_button"
+                )
+                QuickHubTile(
+                    title = "Collection",
+                    icon = Icons.Rounded.Inventory2,
+                    accent = RoyalGoldBright,
+                    showBadge = false,
+                    onClick = onInventory,
+                    modifier = Modifier.weight(1f),
+                    testTag = "inventory_button"
                 )
             }
         }
 
-        // Subtle Coin Economy Info Note
-        item {
-            Spacer(modifier = Modifier.height(4.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0x66161C29))
-                    .border(1.dp, Color(0x33333F57), RoundedCornerShape(14.dp))
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
-            ) {
-                Text(
-                    text = "All progress is auto-saved. Win matches and puzzles to earn Coins, then unlock Avatars, Frames, Boards & Piece Sets in the Shop.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ParchmentMuted
-                )
-            }
-        }
+        item { Spacer(Modifier.height(8.dp)) }
     }
 }
 
 @Composable
-private fun SideQuickButton(
+private fun CompactModeTile(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    accent: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    testTag: String
+) {
+    Column(
+        horizontalAlignment = Alignment.Start,
+        modifier = modifier
+            .testTag(testTag)
+            .clip(RoundedCornerShape(14.dp))
+            .background(ObsidianSurface)
+            .border(1.dp, ObsidianBorder, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 14.dp)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(accent.copy(alpha = 0.16f))
+        ) {
+            Icon(icon, title, tint = accent, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+            color = IvoryText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            fontSize = 11.sp,
+            color = ParchmentMuted,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun QuickHubTile(
     title: String,
     icon: ImageVector,
     accent: Color,
     showBadge: Boolean,
-    subText: String? = null,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     testTag: String
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(testTag)
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
+    Box(modifier = modifier.testTag(testTag)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color(0xCC161C29))
-                .border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(12.dp))
+                .background(ObsidianSurface)
+                .border(1.dp, ObsidianBorder, RoundedCornerShape(12.dp))
                 .clickable(onClick = onClick)
-                .padding(horizontal = 6.dp, vertical = 9.dp)
+                .padding(horizontal = 8.dp, vertical = 12.dp)
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(accent.copy(alpha = 0.18f))
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = title,
-                    tint = accent,
-                    modifier = Modifier.size(19.dp)
-                )
-            }
-            Spacer(modifier = Modifier.height(4.dp))
+            Icon(icon, title, tint = accent, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = IvoryText,
-                fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (subText != null) {
-                Text(
-                    text = subText,
-                    fontFamily = JetBrainsMono,
-                    fontSize = 9.sp,
-                    color = RoyalGoldBright
-                )
-            }
         }
         if (showBadge) {
             RedNotificationDot(
@@ -524,147 +591,21 @@ private fun SideQuickButton(
 }
 
 @Composable
-private fun ModeBannerCard(
-    title: String,
-    subtitle: String,
-    badge: String,
-    icon: ImageVector,
-    gradientStart: Color,
-    gradientEnd: Color,
-    accent: Color,
-    onClick: () -> Unit,
-    testTag: String
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(testTag)
-            .clip(RoundedCornerShape(22.dp))
-            .background(Brush.horizontalGradient(listOf(gradientStart, gradientEnd)))
-            .border(1.2.dp, accent.copy(alpha = 0.55f), RoundedCornerShape(22.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 18.dp)
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(56.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(accent.copy(alpha = 0.16f))
-                .border(1.dp, accent.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = title,
-                tint = accent,
-                modifier = Modifier.size(30.dp)
-            )
-        }
-        Spacer(modifier = Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                color = IvoryText
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = ParchmentMuted
-            )
-        }
-        Spacer(modifier = Modifier.width(10.dp))
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .background(accent)
-                .padding(horizontal = 14.dp, vertical = 7.dp)
-        ) {
-            Text(
-                text = badge,
-                style = MaterialTheme.typography.labelMedium,
-                color = Color(0xFF1A1305)
-            )
-        }
-    }
-}
-
-@Composable
-private fun CompactModeCard(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    accent: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    testTag: String
-) {
-    Column(
-        modifier = modifier
-            .testTag(testTag)
-            .clip(RoundedCornerShape(20.dp))
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color(0xDD1A2233), ObsidianSurface)
-                )
-            )
-            .border(1.dp, accent.copy(alpha = 0.42f), RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 16.dp)
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(accent.copy(alpha = 0.16f))
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = title,
-                tint = accent,
-                modifier = Modifier.size(24.dp)
-            )
-        }
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = IvoryText,
-            maxLines = 1
-        )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = ParchmentMuted,
-            maxLines = 2
-        )
-    }
-}
-
-@Composable
 private fun LobbyBottomBar(
     activeTab: LobbyTab,
     onSelectTab: (LobbyTab) -> Unit
 ) {
     NavigationBar(
-        containerColor = ObsidianDeep,
+        containerColor = ObsidianBg,
         contentColor = IvoryText,
         windowInsets = WindowInsets.navigationBars,
-        tonalElevation = 8.dp,
-        modifier = Modifier.border(
-            width = 0.5.dp,
-            color = Color(0x33D9AE57),
-            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-        )
+        tonalElevation = 0.dp,
+        modifier = Modifier.border(width = 0.5.dp, color = ObsidianBorder, shape = RoundedCornerShape(0.dp))
     ) {
         val navColors = NavigationBarItemDefaults.colors(
-            selectedIconColor = Color(0xFF1D1506),
-            selectedTextColor = RoyalGoldBright,
-            indicatorColor = RoyalGold,
+            selectedIconColor = Color.White,
+            selectedTextColor = ChessGreenBright,
+            indicatorColor = ChessGreen,
             unselectedIconColor = ParchmentMuted,
             unselectedTextColor = ParchmentMuted
         )

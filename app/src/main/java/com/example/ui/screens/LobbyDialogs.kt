@@ -70,15 +70,16 @@ import com.example.ui.components.ChessPieceIcon
 import com.example.ui.components.FramedAvatar
 import com.example.ui.components.GoldPrimaryButton
 import com.example.ui.components.SoundToggleLogo
+import com.example.ui.theme.ChessGreen
+import com.example.ui.theme.ChessGreenBright
 import com.example.ui.theme.CrimsonRuby
 import com.example.ui.theme.IvoryText
 import com.example.ui.theme.JetBrainsMono
 import com.example.ui.theme.ObsidianBorder
+import com.example.ui.theme.ObsidianDeep
 import com.example.ui.theme.ObsidianSurface
 import com.example.ui.theme.ObsidianSurfaceElevated
 import com.example.ui.theme.ParchmentMuted
-import com.example.ui.theme.RoyalEmerald
-import com.example.ui.theme.RoyalGold
 import com.example.ui.theme.RoyalGoldBright
 import com.example.viewmodel.LobbyDialog
 import com.example.viewmodel.LobbyTab
@@ -114,11 +115,11 @@ private fun RoyalDialogCard(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            color = ObsidianSurface,
-            shape = RoundedCornerShape(24.dp),
+            color = ObsidianDeep,
+            shape = RoundedCornerShape(20.dp),
             modifier = Modifier
                 .fillMaxWidth(0.92f)
-                .border(1.2.dp, Color(0x66D9AE57), RoundedCornerShape(24.dp))
+                .border(1.dp, ObsidianBorder, RoundedCornerShape(20.dp))
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
                 Row(
@@ -128,8 +129,8 @@ private fun RoyalDialogCard(
                 ) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = RoyalGoldBright
+                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                        color = IvoryText
                     )
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Rounded.Close, "Close", tint = ParchmentMuted)
@@ -162,7 +163,7 @@ private fun ProfilePopupDialog(
                     Text(
                         text = "Level ${state.level} • ${state.xp}/${state.xpNeeded} XP",
                         style = MaterialTheme.typography.titleSmall,
-                        color = RoyalGoldBright
+                        color = ChessGreenBright
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -172,7 +173,7 @@ private fun ProfilePopupDialog(
                             color = ParchmentMuted
                         )
                         IconButton(onClick = { clipboard.setText(AnnotatedString(state.playerId)) }) {
-                            Icon(Icons.Rounded.ContentCopy, "Copy", tint = RoyalGold, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.ContentCopy, "Copy", tint = ChessGreenBright, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -186,7 +187,7 @@ private fun ProfilePopupDialog(
                     label = { Text("Your Name") },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = RoyalGold,
+                        focusedBorderColor = ChessGreen,
                         unfocusedBorderColor = ObsidianBorder,
                         focusedTextColor = IvoryText,
                         unfocusedTextColor = IvoryText
@@ -200,13 +201,13 @@ private fun ProfilePopupDialog(
                 )
             }
 
-            // Match Stats Grid: Total, Wins, Losses, Draws, Win Rate
+            // Match Stats Grid
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 StatChip("Matches", "${state.totalGames}", IvoryText, Modifier.weight(1f))
-                StatChip("Wins", "${state.wins}", RoyalEmerald, Modifier.weight(1f))
+                StatChip("Wins", "${state.wins}", ChessGreenBright, Modifier.weight(1f))
                 StatChip("Losses", "${state.losses}", CrimsonRuby, Modifier.weight(1f))
             }
             Row(
@@ -217,7 +218,6 @@ private fun ProfilePopupDialog(
                 StatChip("Win Rate", "${state.winRatePercent}%", RoyalGoldBright, Modifier.weight(1f))
             }
 
-            // Quick Avatar Swap (owned avatars)
             Text("Change Avatar", style = MaterialTheme.typography.titleSmall, color = IvoryText)
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -227,11 +227,11 @@ private fun ProfilePopupDialog(
                     val selected = av.id == state.selectedAvatarId
                     Box(
                         modifier = Modifier
-                            .clip(CircleShape)
+                            .clip(RoundedCornerShape(12.dp))
                             .border(
                                 width = if (selected) 2.dp else 0.dp,
-                                color = if (selected) RoyalGoldBright else Color.Transparent,
-                                shape = CircleShape
+                                color = if (selected) ChessGreenBright else Color.Transparent,
+                                shape = RoundedCornerShape(12.dp)
                             )
                             .clickable { viewModel.equipAvatar(av.id) }
                             .padding(2.dp)
@@ -241,7 +241,6 @@ private fun ProfilePopupDialog(
                 }
             }
 
-            // Quick Frame Swap (owned frames)
             Text("Change Frame", style = MaterialTheme.typography.titleSmall, color = IvoryText)
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -257,7 +256,7 @@ private fun ProfilePopupDialog(
                         Text(
                             text = fr.nameBn,
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (selected) RoyalGoldBright else ParchmentMuted,
+                            color = if (selected) ChessGreenBright else ParchmentMuted,
                             fontSize = 10.sp
                         )
                     }
@@ -313,7 +312,7 @@ private fun LobbySettingsDialog(
                 Switch(
                     checked = state.soundEnabled,
                     onCheckedChange = { viewModel.toggleSound() },
-                    colors = SwitchDefaults.colors(checkedTrackColor = RoyalGold)
+                    colors = SwitchDefaults.colors(checkedTrackColor = ChessGreen)
                 )
             }
 
@@ -368,7 +367,7 @@ private fun SettingsSwitchRow(label: String, checked: Boolean, onToggle: () -> U
         Switch(
             checked = checked,
             onCheckedChange = { onToggle() },
-            colors = SwitchDefaults.colors(checkedTrackColor = RoyalGold)
+            colors = SwitchDefaults.colors(checkedTrackColor = ChessGreen)
         )
     }
 }
@@ -398,27 +397,24 @@ private fun FreeRewardDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                if (isToday) Color(0x33D9AE57) else ObsidianSurfaceElevated
-                            )
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (isToday) Color(0x2681B64C) else ObsidianSurface)
                             .border(
                                 1.dp,
-                                if (isToday) RoyalGoldBright else if (claimed) RoyalEmerald else ObsidianBorder,
-                                RoundedCornerShape(14.dp)
+                                if (isToday) ChessGreenBright else if (claimed) ChessGreen else ObsidianBorder,
+                                RoundedCornerShape(12.dp)
                             )
                             .padding(horizontal = 14.dp, vertical = 10.dp)
                     ) {
                         Text(reward.labelBn, style = MaterialTheme.typography.titleMedium, color = IvoryText, modifier = Modifier.weight(1f))
                         val bonusText = buildString {
                             append("+${reward.coins} Coins")
-                            if (reward.bonusHint > 0) append(" • +${reward.bonusHint} Hint")
                             if (reward.bonusUndo > 0) append(" • +${reward.bonusUndo} Undo")
                         }
                         Text(bonusText, style = MaterialTheme.typography.labelMedium, color = RoyalGoldBright)
                         Spacer(modifier = Modifier.width(8.dp))
                         if (claimed) {
-                            Icon(Icons.Rounded.CheckCircle, "Claimed", tint = RoyalEmerald, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.CheckCircle, "Claimed", tint = ChessGreenBright, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
@@ -456,8 +452,8 @@ private fun MissionsDialog(
                         .background(ObsidianSurfaceElevated)
                         .border(
                             1.dp,
-                            if (completed && !claimed) RoyalGoldBright else ObsidianBorder,
-                            RoundedCornerShape(16.dp)
+                            if (completed && !claimed) ChessGreenBright else ObsidianBorder,
+                            RoundedCornerShape(14.dp)
                         )
                         .padding(12.dp)
                 ) {
@@ -475,8 +471,8 @@ private fun MissionsDialog(
                     Spacer(modifier = Modifier.height(8.dp))
                     LinearProgressIndicator(
                         progress = { (progress.toFloat() / mission.target).coerceIn(0f, 1f) },
-                        color = if (completed) RoyalEmerald else RoyalGold,
-                        trackColor = Color(0xFF0E131D),
+                        color = ChessGreen,
+                        trackColor = ObsidianSurface,
                         modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50))
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -492,7 +488,7 @@ private fun MissionsDialog(
                             color = ParchmentMuted
                         )
                         when {
-                            claimed -> Text("Claimed", style = MaterialTheme.typography.labelMedium, color = RoyalEmerald)
+                            claimed -> Text("Claimed", style = MaterialTheme.typography.labelMedium, color = ChessGreenBright)
                             completed -> GoldPrimaryButton(
                                 text = "Claim",
                                 onClick = { viewModel.claimMission(mission) }
@@ -521,8 +517,8 @@ private fun InventoryDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    StatChip("Hints Left", "${state.hintsCount}", RoyalGoldBright, Modifier.weight(1f))
-                    StatChip("Undos Left", "${state.undosCount}", RoyalEmerald, Modifier.weight(1f))
+                    StatChip("GM Hints", "FREE", ChessGreenBright, Modifier.weight(1f))
+                    StatChip("Undos Left", "${state.undosCount}", RoyalGoldBright, Modifier.weight(1f))
                 }
             }
 
@@ -541,13 +537,13 @@ private fun InventoryDialog(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .clip(CircleShape)
-                                    .border(if (active) 2.dp else 0.dp, RoyalGoldBright, CircleShape)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .border(if (active) 2.dp else 0.dp, ChessGreenBright, RoundedCornerShape(12.dp))
                                     .padding(2.dp)
                             ) {
                                 FramedAvatar(av.id, state.selectedFrameId, size = 48.dp)
                             }
-                            Text(av.nameBn, style = MaterialTheme.typography.bodySmall, color = if (active) RoyalGoldBright else ParchmentMuted)
+                            Text(av.nameBn, style = MaterialTheme.typography.bodySmall, color = if (active) ChessGreenBright else ParchmentMuted)
                         }
                     }
                 }
@@ -567,7 +563,7 @@ private fun InventoryDialog(
                             modifier = Modifier.clickable { viewModel.equipFrame(fr.id) }
                         ) {
                             FramedAvatar(state.selectedAvatarId, fr.id, size = 46.dp)
-                            Text(fr.nameBn, style = MaterialTheme.typography.bodySmall, color = if (active) RoyalGoldBright else ParchmentMuted)
+                            Text(fr.nameBn, style = MaterialTheme.typography.bodySmall, color = if (active) ChessGreenBright else ParchmentMuted)
                         }
                     }
                 }
@@ -586,13 +582,13 @@ private fun InventoryDialog(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .border(if (active) 2.dp else 1.dp, if (active) RoyalGoldBright else ObsidianBorder, RoundedCornerShape(12.dp))
+                                .border(if (active) 2.dp else 1.dp, if (active) ChessGreenBright else ObsidianBorder, RoundedCornerShape(12.dp))
                                 .clickable { viewModel.equipBoard(bd.id) }
                                 .padding(8.dp)
                         ) {
                             BoardSwatchPreview(bd.lightSquare, bd.darkSquare, bd.borderColor)
                             Spacer(Modifier.height(4.dp))
-                            Text(bd.nameBn, style = MaterialTheme.typography.bodySmall, color = if (active) RoyalGoldBright else ParchmentMuted)
+                            Text(bd.nameBn, style = MaterialTheme.typography.bodySmall, color = if (active) ChessGreenBright else ParchmentMuted)
                         }
                     }
                 }
@@ -611,8 +607,8 @@ private fun InventoryDialog(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(ObsidianSurfaceElevated)
-                                .border(if (active) 2.dp else 1.dp, if (active) RoyalGoldBright else ObsidianBorder, RoundedCornerShape(12.dp))
+                                .background(ObsidianSurface)
+                                .border(if (active) 2.dp else 1.dp, if (active) ChessGreenBright else ObsidianBorder, RoundedCornerShape(12.dp))
                                 .clickable { viewModel.equipPieceSet(ps.id) }
                                 .padding(8.dp)
                         ) {
@@ -620,7 +616,7 @@ private fun InventoryDialog(
                                 ChessPieceIcon(PieceType.KING, PieceColor.WHITE, ps, size = 26.dp)
                                 ChessPieceIcon(PieceType.QUEEN, PieceColor.BLACK, ps, size = 26.dp)
                             }
-                            Text(ps.nameBn, style = MaterialTheme.typography.bodySmall, color = if (active) RoyalGoldBright else ParchmentMuted)
+                            Text(ps.nameBn, style = MaterialTheme.typography.bodySmall, color = if (active) ChessGreenBright else ParchmentMuted)
                         }
                     }
                 }
@@ -646,9 +642,9 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
     var selectedColor by remember { mutableStateOf(PieceColor.WHITE) }
     var timeSeconds by remember { mutableIntStateOf(600) }
 
-    RoyalDialogCard(title = "Computer Match Setup", onDismiss = viewModel::closeDialog) {
+    RoyalDialogCard(title = "Play Bots", onDismiss = viewModel::closeDialog) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Choose Difficulty", style = MaterialTheme.typography.titleSmall, color = IvoryText)
+            Text("Choose Difficulty", style = MaterialTheme.typography.titleSmall, color = ParchmentMuted)
 
             ChessDifficulty.entries.forEach { diff ->
                 val selected = selectedDifficulty == diff
@@ -656,12 +652,12 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(if (selected) Color(0x33D9AE57) else ObsidianSurfaceElevated)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (selected) Color(0x2881B64C) else ObsidianSurface)
                         .border(
                             if (selected) 1.5.dp else 1.dp,
-                            if (selected) RoyalGoldBright else ObsidianBorder,
-                            RoundedCornerShape(14.dp)
+                            if (selected) ChessGreenBright else ObsidianBorder,
+                            RoundedCornerShape(12.dp)
                         )
                         .clickable { selectedDifficulty = diff }
                         .padding(horizontal = 14.dp, vertical = 12.dp)
@@ -670,11 +666,11 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
                     Icon(
                         imageVector = Icons.Rounded.SmartToy,
                         contentDescription = diff.bnName,
-                        tint = if (selected) RoyalGoldBright else ParchmentMuted
+                        tint = if (selected) ChessGreenBright else ParchmentMuted
                     )
                     Spacer(Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("${diff.bnName} (${diff.botName})", style = MaterialTheme.typography.titleMedium, color = IvoryText)
+                        Text("${diff.bnName} (${diff.botName})", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = IvoryText)
                         Text("Rating ${diff.rating}", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -685,15 +681,15 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
                 }
             }
 
-            Text("Play As", style = MaterialTheme.typography.titleSmall, color = IvoryText)
+            Text("Play As", style = MaterialTheme.typography.titleSmall, color = ParchmentMuted)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 FilterChip(
                     selected = selectedColor == PieceColor.WHITE,
                     onClick = { selectedColor = PieceColor.WHITE },
-                    label = { Text("White (First)") },
+                    label = { Text("White") },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = RoyalGold,
-                        selectedLabelColor = Color(0xFF1D1506)
+                        selectedContainerColor = ChessGreen,
+                        selectedLabelColor = Color.White
                     )
                 )
                 FilterChip(
@@ -701,13 +697,13 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
                     onClick = { selectedColor = PieceColor.BLACK },
                     label = { Text("Black") },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = RoyalGold,
-                        selectedLabelColor = Color(0xFF1D1506)
+                        selectedContainerColor = ChessGreen,
+                        selectedLabelColor = Color.White
                     )
                 )
             }
 
-            Text("Time Control", style = MaterialTheme.typography.titleSmall, color = IvoryText)
+            Text("Time Control", style = MaterialTheme.typography.titleSmall, color = ParchmentMuted)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(300 to "5 min", 600 to "10 min", 900 to "15 min").forEach { (sec, label) ->
                     FilterChip(
@@ -715,15 +711,15 @@ private fun ComputerDifficultyDialog(viewModel: RoyalChessViewModel) {
                         onClick = { timeSeconds = sec },
                         label = { Text(label) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = RoyalEmerald,
-                            selectedLabelColor = IvoryText
+                            selectedContainerColor = ChessGreen,
+                            selectedLabelColor = Color.White
                         )
                     )
                 }
             }
 
             GoldPrimaryButton(
-                text = "Start Match",
+                text = "Play",
                 onClick = { viewModel.startComputerMatch(selectedDifficulty, selectedColor, timeSeconds) },
                 modifier = Modifier.fillMaxWidth(),
                 testTag = "start_computer_match_button"
@@ -746,9 +742,9 @@ private fun PuzzlePickerDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(ObsidianSurfaceElevated)
-                    .border(1.dp, Color(0x44739552), RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(ObsidianSurface)
+                    .border(1.dp, ObsidianBorder, RoundedCornerShape(12.dp))
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
@@ -760,7 +756,7 @@ private fun PuzzlePickerDialog(
                     Text(
                         text = "$solvedToday / ${puzzles.size} Solved Today",
                         style = MaterialTheme.typography.titleSmall,
-                        color = if (solvedToday >= puzzles.size) RoyalEmerald else RoyalGoldBright
+                        color = if (solvedToday >= puzzles.size) ChessGreenBright else IvoryText
                     )
                     Text(
                         text = "Auto-rotates daily",
@@ -771,8 +767,8 @@ private fun PuzzlePickerDialog(
                 }
                 LinearProgressIndicator(
                     progress = { (solvedToday.toFloat() / puzzles.size.coerceAtLeast(1)).coerceIn(0f, 1f) },
-                    color = RoyalEmerald,
-                    trackColor = Color(0xFF0E131D),
+                    color = ChessGreen,
+                    trackColor = ObsidianSurfaceElevated,
                     modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50))
                 )
             }
@@ -787,19 +783,19 @@ private fun PuzzlePickerDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(ObsidianSurfaceElevated)
-                            .border(1.dp, if (solved) RoyalEmerald else ObsidianBorder, RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(ObsidianSurface)
+                            .border(1.dp, if (solved) ChessGreen else ObsidianBorder, RoundedCornerShape(12.dp))
                             .clickable { viewModel.startPuzzle(pz) }
                             .padding(horizontal = 14.dp, vertical = 12.dp)
                             .testTag("puzzle_item_${pz.id}")
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(pz.titleBn, style = MaterialTheme.typography.titleMedium, color = IvoryText)
+                                Text(pz.titleBn, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = IvoryText)
                                 if (solved) {
                                     Spacer(Modifier.width(6.dp))
-                                    Icon(Icons.Rounded.CheckCircle, "Solved", tint = RoyalEmerald, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Rounded.CheckCircle, "Solved", tint = ChessGreenBright, modifier = Modifier.size(16.dp))
                                 }
                             }
                             Text("${pz.objectiveBn} • ${pz.difficultyBn}", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)

@@ -2,9 +2,12 @@ package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -13,7 +16,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,7 +49,6 @@ import androidx.compose.material.icons.rounded.MonetizationOn
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -57,7 +60,12 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,6 +79,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -84,8 +93,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.chess.ChessEngine
+import com.example.chess.ChessMove
 import com.example.chess.GameMode
 import com.example.chess.GameStatus
+import com.example.chess.Piece
 import com.example.chess.PieceColor
 import com.example.chess.PieceType
 import com.example.chess.Square
@@ -100,14 +111,18 @@ import com.example.ui.components.RoyalBackground
 import com.example.ui.components.SoundToggleLogo
 import com.example.ui.components.drawChessPiece
 import com.example.ui.components.formatClock
+import com.example.ui.theme.ChessGreen
+import com.example.ui.theme.ChessGreenBright
 import com.example.ui.theme.CrimsonRuby
 import com.example.ui.theme.IvoryText
 import com.example.ui.theme.JetBrainsMono
+import com.example.ui.theme.ObsidianBg
 import com.example.ui.theme.ObsidianBorder
+import com.example.ui.theme.ObsidianDeep
 import com.example.ui.theme.ObsidianSurface
 import com.example.ui.theme.ObsidianSurfaceElevated
+import com.example.ui.theme.ObsidianSurfaceHighest
 import com.example.ui.theme.ParchmentMuted
-import com.example.ui.theme.RoyalEmerald
 import com.example.ui.theme.RoyalGold
 import com.example.ui.theme.RoyalGoldBright
 import com.example.viewmodel.InGameUiState
@@ -157,35 +172,43 @@ fun InGameScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .widthIn(max = 560.dp)
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                    .widthIn(max = 580.dp)
+                    .padding(top = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Top Opponent / Player 2 Panel (NO shop/rewards/XP bar!)
-                PlayerHudCard(
+                // Clean Chess.com-style Top Opponent Bar
+                PlayerHudStrip(
                     name = game.config.opponentName,
+                    subtitle = if (game.config.mode == GameMode.COMPUTER) "${game.config.difficulty.rating}" else null,
                     avatarId = game.config.opponentAvatarId,
                     frameId = game.config.opponentFrameId,
                     captured = topCaptured,
                     capturedColor = topColor.opposite(),
                     materialLead = topAdv,
                     timeSeconds = topTime,
+                    clockSide = topColor,
                     showClock = game.config.timeControlSeconds > 0 && game.config.mode != GameMode.PUZZLE,
                     isActiveTurn = isMatchActive && game.boardState.turn == topColor,
                     isThinking = game.isAiThinking && game.boardState.turn == topColor,
                     emoji = game.opponentEmoji,
-                    pieceSet = pieceSet
+                    pieceSet = pieceSet,
+                    modifier = Modifier.padding(horizontal = 10.dp)
                 )
 
-                // Puzzle Objective / Turn / GM Hint Eval Banner + quick Emoji button
-                StatusBannerRow(game = game, onEmojiClick = viewModel::toggleEmojiPicker)
+                // Slim Status / Puzzle / GM Hint Eval Bar
+                StatusBannerRow(
+                    game = game,
+                    onEmojiClick = viewModel::toggleEmojiPicker,
+                    modifier = Modifier.padding(horizontal = 10.dp)
+                )
 
-                // Center 8×8 Interactive Chess Board — scales cleanly on compact phones & landscape
+                // Full-width Crisp 8x8 Interactive Board with Drag-and-Drop & Slide Animation
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     ChessBoardCanvas(
@@ -193,46 +216,64 @@ fun InGameScreen(
                         boardTheme = boardTheme,
                         pieceSet = pieceSet,
                         flipped = flipped,
+                        hapticsEnabled = playerState.hapticsEnabled,
                         onSquareTap = { sq ->
                             if (playerState.hapticsEnabled) {
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             }
                             viewModel.onSquareTapped(sq)
                         },
+                        onBeginDrag = { sq ->
+                            if (playerState.hapticsEnabled) {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                            viewModel.beginDragPiece(sq)
+                        },
+                        onDropMove = { from, to ->
+                            val moved = viewModel.tryDragMove(from, to)
+                            if (moved && playerState.hapticsEnabled) {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            }
+                            moved
+                        },
                         modifier = Modifier.aspectRatio(1f)
                     )
                 }
 
-                // Bottom Self / Player 1 Panel
-                PlayerHudCard(
+                // Clean Bottom Self / Player 1 Bar
+                PlayerHudStrip(
                     name = if (game.config.mode == GameMode.TWO_PLAYER) "Player 1 (${playerState.playerName})" else playerState.playerName,
+                    subtitle = "LV.${playerState.level}",
                     avatarId = playerState.selectedAvatarId,
                     frameId = playerState.selectedFrameId,
                     captured = bottomCaptured,
                     capturedColor = bottomColor.opposite(),
                     materialLead = bottomAdv,
                     timeSeconds = bottomTime,
+                    clockSide = bottomColor,
                     showClock = game.config.timeControlSeconds > 0 && game.config.mode != GameMode.PUZZLE,
                     isActiveTurn = isMatchActive && game.boardState.turn == bottomColor,
                     isThinking = false,
                     emoji = game.playerEmoji,
-                    pieceSet = pieceSet
+                    pieceSet = pieceSet,
+                    modifier = Modifier.padding(horizontal = 10.dp)
                 )
 
-                // Emoji Picker Strip (appears cleanly above bottom action bar)
+                // Emoji Picker Strip
                 AnimatedVisibility(
                     visible = game.showEmojiPicker,
-                    enter = fadeIn() + scaleIn(initialScale = 0.92f),
-                    exit = fadeOut() + scaleOut(targetScale = 0.92f)
+                    enter = fadeIn() + scaleIn(initialScale = 0.94f),
+                    exit = fadeOut() + scaleOut(targetScale = 0.94f)
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xEE182030))
-                            .border(1.dp, Color(0x66D9AE57), RoundedCornerShape(16.dp))
+                            .padding(horizontal = 10.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(ObsidianSurface)
+                            .border(1.dp, ObsidianBorder, RoundedCornerShape(14.dp))
                             .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         GameCatalog.chatEmojis.forEach { emoji ->
@@ -249,7 +290,7 @@ fun InGameScreen(
                     }
                 }
 
-                // Bottom In-Game Action Bar: Settings | Hint | Undo | Replay | Resign | Leave
+                // Flush Matte Bottom Action Bar: Options | Hint | Undo | Replay | Resign | Leave
                 InGameActionBar(
                     canHint = isMatchActive && !game.isAiThinking && !game.isHintThinking,
                     hintThinking = game.isHintThinking,
@@ -272,16 +313,10 @@ fun InGameScreen(
         }
     }
 
-    // In-Game Settings Popup (Sound with diagonal slash, Resume, Board Theme, Move Hints)
     if (game.showSettingsDialog) {
-        InGameSettingsDialog(
-            playerState = playerState,
-            game = game,
-            viewModel = viewModel
-        )
+        InGameSettingsDialog(playerState = playerState, game = game, viewModel = viewModel)
     }
 
-    // Pawn Promotion Picker
     if (game.pendingPromotion != null) {
         PromotionPickerDialog(
             color = game.boardState.turn,
@@ -291,7 +326,6 @@ fun InGameScreen(
         )
     }
 
-    // Resign Confirmation Popup
     if (game.showResignConfirm) {
         AlertDialog(
             onDismissRequest = { viewModel.setResignConfirm(false) },
@@ -305,13 +339,12 @@ fun InGameScreen(
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.setResignConfirm(false) }) {
-                    Text("Keep Playing", color = RoyalGoldBright)
+                    Text("Keep Playing", color = ChessGreenBright)
                 }
             }
         )
     }
 
-    // Leave Confirmation Popup
     if (game.showLeaveConfirm) {
         AlertDialog(
             onDismissRequest = { viewModel.setLeaveConfirm(false) },
@@ -325,13 +358,12 @@ fun InGameScreen(
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.setLeaveConfirm(false) }) {
-                    Text("Stay", color = RoyalGoldBright)
+                    Text("Stay", color = ChessGreenBright)
                 }
             }
         )
     }
 
-    // Play Again Confirmation Popup
     if (game.showPlayAgainConfirm) {
         AlertDialog(
             onDismissRequest = { viewModel.setPlayAgainConfirm(false) },
@@ -343,7 +375,7 @@ fun InGameScreen(
                     viewModel.setPlayAgainConfirm(false)
                     viewModel.restartCurrentMatch()
                 }) {
-                    Text("Start", color = RoyalGoldBright)
+                    Text("Start", color = ChessGreenBright)
                 }
             },
             dismissButton = {
@@ -354,7 +386,6 @@ fun InGameScreen(
         )
     }
 
-    // Match Result Popup (Win/Loss/Draw + Coins + XP + Level Up + Play Again / Home)
     if (!isMatchActive && game.resultOutcome != null) {
         MatchEndResultDialog(
             game = game,
@@ -365,78 +396,78 @@ fun InGameScreen(
 }
 
 @Composable
-private fun PlayerHudCard(
+private fun PlayerHudStrip(
     name: String,
+    subtitle: String?,
     avatarId: String,
     frameId: String,
     captured: List<PieceType>,
     capturedColor: PieceColor,
     materialLead: Int,
     timeSeconds: Int,
+    clockSide: PieceColor,
     showClock: Boolean,
     isActiveTurn: Boolean,
     isThinking: Boolean,
     emoji: String?,
-    pieceSet: PieceSetItem
+    pieceSet: PieceSetItem,
+    modifier: Modifier = Modifier
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (isActiveTurn) Color(0xDD1E273A) else Color(0xBB141A26))
-            .border(
-                width = if (isActiveTurn) 1.5.dp else 1.dp,
-                color = if (isActiveTurn) RoyalGoldBright else ObsidianBorder,
-                shape = RoundedCornerShape(16.dp)
-            )
-            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .padding(vertical = 2.dp)
     ) {
-        FramedAvatar(avatarId = avatarId, frameId = frameId, size = 46.dp)
+        FramedAvatar(avatarId = avatarId, frameId = frameId, size = 44.dp)
         Spacer(modifier = Modifier.width(10.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = name,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = IvoryText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        fontFamily = JetBrainsMono,
+                        fontSize = 11.sp,
+                        color = ParchmentMuted
+                    )
+                }
                 if (isThinking) {
-                    Spacer(Modifier.width(6.dp))
                     CircularProgressIndicator(
-                        color = RoyalGoldBright,
+                        color = ChessGreenBright,
                         strokeWidth = 2.dp,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(13.dp)
                     )
                 }
             }
-            // Captured pieces row + material lead
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.height(20.dp)
+                modifier = Modifier.height(18.dp)
             ) {
-                val sorted = captured.sortedByDescending { it.value }.take(9)
-                sorted.forEach { pt ->
-                    ChessPieceIcon(pt, capturedColor, pieceSet, size = 16.dp)
+                captured.sortedByDescending { it.value }.take(9).forEach { pt ->
+                    ChessPieceIcon(pt, capturedColor, pieceSet, size = 15.dp)
                 }
                 if (materialLead > 0) {
                     Spacer(Modifier.width(4.dp))
                     Text(
                         text = "+$materialLead",
                         fontFamily = JetBrainsMono,
-                        fontSize = 10.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        color = RoyalGoldBright
+                        color = ParchmentMuted
                     )
                 }
             }
         }
 
-        // Floating Emoji Bubble right next to player
         AnimatedVisibility(
             visible = emoji != null,
             enter = fadeIn() + scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)),
@@ -446,43 +477,43 @@ private fun PlayerHudCard(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .padding(end = 6.dp)
-                    .size(38.dp)
+                    .size(36.dp)
                     .clip(CircleShape)
-                    .background(Color(0xEE2B3447))
-                    .border(1.dp, RoyalGold, CircleShape)
+                    .background(ObsidianSurfaceElevated)
+                    .border(1.dp, ObsidianBorder, CircleShape)
             ) {
-                Text(emoji ?: "", fontSize = 20.sp)
+                Text(emoji ?: "", fontSize = 19.sp)
             }
         }
 
-        // Chess Clock
+        // Authentic high-contrast Chess.com clock block
         if (showClock) {
             val lowTime = timeSeconds <= 30
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            val clockBg = when {
+                lowTime && isActiveTurn -> CrimsonRuby
+                isActiveTurn && clockSide == PieceColor.WHITE -> Color(0xFFFFFFFF)
+                isActiveTurn -> ObsidianSurfaceHighest
+                else -> ObsidianBg
+            }
+            val clockInk = when {
+                lowTime && isActiveTurn -> Color.White
+                isActiveTurn && clockSide == PieceColor.WHITE -> Color(0xFF211F1C)
+                isActiveTurn -> IvoryText
+                else -> ParchmentMuted.copy(alpha = 0.7f)
+            }
+            Box(
+                contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(if (lowTime) Color(0x44D94B57) else Color(0xFF0E131D))
-                    .border(
-                        1.dp,
-                        if (lowTime) CrimsonRuby else if (isActiveTurn) RoyalGold else ObsidianBorder,
-                        RoundedCornerShape(10.dp)
-                    )
-                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(clockBg)
+                    .padding(horizontal = 12.dp, vertical = 7.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Timer,
-                    contentDescription = "Clock",
-                    tint = if (lowTime) CrimsonRuby else RoyalGoldBright,
-                    modifier = Modifier.size(14.dp)
-                )
-                Spacer(Modifier.width(4.dp))
                 Text(
                     text = formatClock(timeSeconds),
                     fontFamily = JetBrainsMono,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    color = if (lowTime) CrimsonRuby else IvoryText
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 16.sp,
+                    color = clockInk
                 )
             }
         }
@@ -492,35 +523,36 @@ private fun PlayerHudCard(
 @Composable
 private fun StatusBannerRow(
     game: InGameUiState,
-    onEmojiClick: () -> Unit
+    onEmojiClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val puzzle = game.config.puzzle
     val inCheck = game.boardState.status is GameStatus.Check
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp),
+            .height(38.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         val text = when {
             game.puzzleFeedback != null -> game.puzzleFeedback
             puzzle != null -> puzzle.objectiveBn
-            inCheck -> "Check! Your King is under attack!"
-            game.isAiThinking -> "${game.config.opponentName} is thinking..."
-            game.isHintThinking -> "GM Engine analyzing best move..."
+            inCheck -> "Check!"
+            game.isAiThinking -> "${game.config.opponentName} thinking..."
+            game.isHintThinking -> "Analyzing best move..."
             else -> if (game.boardState.turn == PieceColor.WHITE) "White to move" else "Black to move"
         }
         val color = when {
             inCheck -> CrimsonRuby
-            game.isHintThinking -> Color(0xFF92C83E)
+            game.isHintThinking -> ChessGreenBright
             game.puzzleFeedback != null -> RoyalGoldBright
             else -> ParchmentMuted
         }
         Text(
             text = text,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
             color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -533,29 +565,27 @@ private fun StatusBannerRow(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(Color(0x2E92C83E))
-                    .border(1.dp, Color(0x8892C83E), RoundedCornerShape(50))
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                    .background(Color(0x2881B64C))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
             ) {
                 CircularProgressIndicator(
-                    color = Color(0xFFB3E65A),
+                    color = ChessGreenBright,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(12.dp)
                 )
                 Spacer(Modifier.width(6.dp))
-                Text("Analyzing", fontFamily = JetBrainsMono, color = Color(0xFFB3E65A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("GM...", fontFamily = JetBrainsMono, color = ChessGreenBright, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
         } else if (info != null) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(Color(0x338FD13B))
-                    .border(1.dp, Color(0xAA92C83E), RoundedCornerShape(50))
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                    .background(Color(0x3381B64C))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
                     .testTag("hint_eval_badge")
             ) {
-                Icon(Icons.Rounded.AutoAwesome, "Best Move", tint = Color(0xFFB3E65A), modifier = Modifier.size(13.dp))
+                Icon(Icons.Rounded.AutoAwesome, "Best Move", tint = ChessGreenBright, modifier = Modifier.size(13.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(
                     text = "${info.move.from.toAlgebraic()}→${info.move.to.toAlgebraic()} · ${info.evalText}",
@@ -574,8 +604,8 @@ private fun StatusBannerRow(
             Icon(
                 imageVector = Icons.Rounded.Mood,
                 contentDescription = "Send Emoji",
-                tint = RoyalGoldBright,
-                modifier = Modifier.size(22.dp)
+                tint = ParchmentMuted,
+                modifier = Modifier.size(21.dp)
             )
         }
     }
@@ -587,48 +617,133 @@ private fun ChessBoardCanvas(
     boardTheme: BoardThemeItem,
     pieceSet: PieceSetItem,
     flipped: Boolean,
+    hapticsEnabled: Boolean,
     onSquareTap: (Square) -> Unit,
+    onBeginDrag: (Square) -> List<ChessMove>,
+    onDropMove: (Square, Square) -> Boolean,
     modifier: Modifier = Modifier
 ) {
     val state = game.boardState
+    val latestGame by rememberUpdatedState(game)
+    val latestFlipped by rememberUpdatedState(flipped)
+    val latestOnTap by rememberUpdatedState(onSquareTap)
+    val latestOnBeginDrag by rememberUpdatedState(onBeginDrag)
+    val latestOnDropMove by rememberUpdatedState(onDropMove)
+
     val checkKingSq = (state.status as? GameStatus.Check)?.let {
         ChessEngine.findKing(state.board, it.color)
     } ?: (state.status as? GameStatus.Checkmate)?.let {
         ChessEngine.findKing(state.board, it.winner.opposite())
     }
 
+    // Active drag state (exact Chess.com drag-to-move feel)
+    var draggingPiece by remember { mutableStateOf<Piece?>(null) }
+    var dragFrom by remember { mutableStateOf<Square?>(null) }
+    var dragPointer by remember { mutableStateOf(Offset.Zero) }
+    var hoverSquare by remember { mutableStateOf<Square?>(null) }
+    var dragLegalTargets by remember { mutableStateOf<List<ChessMove>>(emptyList()) }
+
+    // Smooth piece slide animation for non-drag moves (tap, AI, puzzle reply, undo)
+    val slideProgress = remember { Animatable(1f) }
+    val lastMove = state.lastMove
+    LaunchedEffect(lastMove, state.board.hashCode(), game.lastMoveWasDrag) {
+        if (lastMove != null && !game.lastMoveWasDrag) {
+            slideProgress.snapTo(0f)
+            slideProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 155, easing = FastOutSlowInEasing)
+            )
+        } else {
+            slideProgress.snapTo(1f)
+        }
+    }
+
     BoxWithConstraints(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(boardTheme.borderColor)
-            .border(2.5.dp, Color(0x99D9AE57), RoundedCornerShape(14.dp))
-            .padding(5.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(ObsidianBg)
             .testTag("chess_board")
     ) {
         val boardPx = maxWidth
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(RoundedCornerShape(9.dp))
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
-                    .pointerInput(flipped, game.selectedSquare, state.board) {
-                        detectTapGestures { offset ->
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
                             val cell = size.width / 8f
-                            val cDisp = (offset.x / cell).toInt().coerceIn(0, 7)
-                            val rDisp = (offset.y / cell).toInt().coerceIn(0, 7)
-                            val r = if (flipped) 7 - rDisp else rDisp
-                            val c = if (flipped) 7 - cDisp else cDisp
-                            onSquareTap(Square(r, c))
+                            fun offsetToSquare(off: Offset): Square {
+                                val cDisp = (off.x / cell).toInt().coerceIn(0, 7)
+                                val rDisp = (off.y / cell).toInt().coerceIn(0, 7)
+                                return Square(
+                                    row = if (latestFlipped) 7 - rDisp else rDisp,
+                                    col = if (latestFlipped) 7 - cDisp else cDisp
+                                )
+                            }
+
+                            val startSq = offsetToSquare(down.position)
+                            val startPiece = latestGame.boardState.pieceAt(startSq)
+                            val canDragOwn = startPiece != null &&
+                                startPiece.color == latestGame.boardState.turn &&
+                                (latestGame.config.mode != GameMode.COMPUTER || latestGame.boardState.turn == latestGame.config.playerColor) &&
+                                (latestGame.config.mode != GameMode.PUZZLE || latestGame.boardState.turn == PieceColor.WHITE) &&
+                                !latestGame.isPaused &&
+                                !latestGame.isAiThinking &&
+                                latestGame.pendingPromotion == null
+
+                            var movedFar = false
+                            val dragThreshold = 10f
+
+                            if (canDragOwn) {
+                                // Immediately select and show legal dots on finger down
+                                val legal = latestOnBeginDrag(startSq)
+                                dragFrom = startSq
+                                draggingPiece = startPiece
+                                dragLegalTargets = legal
+                                dragPointer = down.position
+                                hoverSquare = startSq
+                            }
+
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull() ?: break
+                                if (!change.pressed) {
+                                    // Released
+                                    val endSq = offsetToSquare(change.position)
+                                    if (canDragOwn && movedFar && endSq != startSq) {
+                                        latestOnDropMove(startSq, endSq)
+                                    } else if (!canDragOwn) {
+                                        latestOnTap(startSq)
+                                    } else {
+                                        // Simple tap on own piece: already selected above
+                                    }
+                                    draggingPiece = null
+                                    dragFrom = null
+                                    hoverSquare = null
+                                    dragLegalTargets = emptyList()
+                                    break
+                                }
+                                if (canDragOwn) {
+                                    val dist = hypot(
+                                        change.position.x - down.position.x,
+                                        change.position.y - down.position.y
+                                    )
+                                    if (dist > dragThreshold) movedFar = true
+                                    dragPointer = change.position
+                                    hoverSquare = offsetToSquare(change.position)
+                                    change.consume()
+                                }
+                            }
                         }
                     }
             ) {
                 val cell = size.width / 8f
                 val hint = game.hintMove
+                val activeDragSq = dragFrom
+                val isSliding = slideProgress.value < 1f && lastMove != null && !game.lastMoveWasDrag
 
-                // Draw 8x8 Squares, Highlights & Pieces
+                // 1. Squares & Highlights
                 for (rDisp in 0..7) {
                     for (cDisp in 0..7) {
                         val r = if (flipped) 7 - rDisp else rDisp
@@ -644,8 +759,7 @@ private fun ChessBoardCanvas(
                         )
 
                         // Last move highlight (warm yellow tint like Chess.com)
-                        val last = state.lastMove
-                        if (last != null && (last.from == sq || last.to == sq)) {
+                        if (lastMove != null && (lastMove.from == sq || lastMove.to == sq)) {
                             drawRect(
                                 color = boardTheme.highlightLastMove,
                                 topLeft = topLeft,
@@ -653,35 +767,29 @@ private fun ChessBoardCanvas(
                             )
                         }
 
-                        // Hint `from` square sky-blue fill underneath the piece (Chess.com style)
+                        // Selected / dragging origin square highlight
+                        if (game.selectedSquare == sq || activeDragSq == sq) {
+                            drawRect(
+                                color = Color(0x9EF6F669),
+                                topLeft = topLeft,
+                                size = Size(cell, cell)
+                            )
+                        }
+
+                        // Hint `from` square sky-blue fill (Chess.com style)
                         if (hint != null && hint.from == sq) {
                             drawRect(
-                                color = Color(0xBD6BC3F0),
+                                color = Color(0xC26BC3F0),
                                 topLeft = topLeft,
                                 size = Size(cell, cell)
                             )
                         }
 
-                        // Selected square highlight
-                        if (game.selectedSquare == sq) {
-                            drawRect(
-                                color = Color(0x88F6F669),
-                                topLeft = topLeft,
-                                size = Size(cell, cell)
-                            )
-                            drawRect(
-                                color = RoyalEmerald,
-                                topLeft = topLeft + Offset(2f, 2f),
-                                size = Size(cell - 4f, cell - 4f),
-                                style = Stroke(width = 3.5f)
-                            )
-                        }
-
-                        // King in check crimson alert pulse
+                        // King in check crimson radial glow
                         if (checkKingSq == sq) {
                             drawRect(
                                 brush = Brush.radialGradient(
-                                    colors = listOf(Color(0xE0E53945), Color(0x66D94B57), Color.Transparent),
+                                    colors = listOf(Color(0xE6E53945), Color(0x66D94B57), Color.Transparent),
                                     center = Offset(topLeft.x + cell / 2f, topLeft.y + cell / 2f),
                                     radius = cell * 0.65f
                                 ),
@@ -690,59 +798,124 @@ private fun ChessBoardCanvas(
                             )
                         }
 
-                        // Draw crystal-clear chess piece
-                        val piece = state.board[r][c]
-                        if (piece != null) {
-                            drawChessPiece(
-                                type = piece.type,
-                                color = piece.color,
-                                pieceSet = pieceSet,
-                                topLeft = topLeft,
-                                cellSize = cell
+                        // Hovered target square crisp white frame border while dragging (exact Chess.com effect!)
+                        if (draggingPiece != null && hoverSquare == sq && sq != activeDragSq) {
+                            val strokeW = (cell * 0.075f).coerceAtLeast(3f)
+                            drawRect(
+                                color = Color(0xCCFFFFFF),
+                                topLeft = topLeft + Offset(strokeW / 2f, strokeW / 2f),
+                                size = Size(cell - strokeW, cell - strokeW),
+                                style = Stroke(width = strokeW)
                             )
-                        }
-
-                        // Legal move dots / capture rings
-                        if (game.showMoveHints) {
-                            val legal = game.legalTargets.firstOrNull { it.to == sq }
-                            if (legal != null) {
-                                val center = Offset(topLeft.x + cell / 2f, topLeft.y + cell / 2f)
-                                if (legal.isCapture || state.pieceAt(sq) != null) {
-                                    drawCircle(
-                                        color = Color(0x36000000),
-                                        radius = cell * 0.42f,
-                                        center = center,
-                                        style = Stroke(width = cell * 0.085f)
-                                    )
-                                } else {
-                                    drawCircle(
-                                        color = Color(0x32000000),
-                                        radius = cell * 0.165f,
-                                        center = center
-                                    )
-                                }
-                            }
                         }
                     }
                 }
 
-                // Translucent Lime-Green GM Hint Arrow Overlay (straight or L-shaped Knight elbow!)
+                // 2. Static Pieces (skip dragged piece & actively sliding destination piece)
+                for (rDisp in 0..7) {
+                    for (cDisp in 0..7) {
+                        val r = if (flipped) 7 - rDisp else rDisp
+                        val c = if (flipped) 7 - cDisp else cDisp
+                        val sq = Square(r, c)
+                        if (draggingPiece != null && activeDragSq == sq) continue
+                        if (isSliding && lastMove != null && lastMove.to == sq) continue
+
+                        val piece = state.board[r][c] ?: continue
+                        drawChessPiece(
+                            type = piece.type,
+                            color = piece.color,
+                            pieceSet = pieceSet,
+                            topLeft = Offset(cDisp * cell, rDisp * cell),
+                            cellSize = cell
+                        )
+                    }
+                }
+
+                // 3. Legal Move Dots / Hollow Capture Rings
+                val activeLegals = if (dragLegalTargets.isNotEmpty()) dragLegalTargets else game.legalTargets
+                if (game.showMoveHints && activeLegals.isNotEmpty()) {
+                    for (legal in activeLegals) {
+                        val tR = if (flipped) 7 - legal.to.row else legal.to.row
+                        val tC = if (flipped) 7 - legal.to.col else legal.to.col
+                        val center = Offset((tC + 0.5f) * cell, (tR + 0.5f) * cell)
+                        val occupied = legal.isCapture || state.pieceAt(legal.to) != null
+                        if (occupied) {
+                            drawCircle(
+                                color = Color(0x2E000000),
+                                radius = cell * 0.42f,
+                                center = center,
+                                style = Stroke(width = cell * 0.088f)
+                            )
+                        } else {
+                            drawCircle(
+                                color = Color(0x2B000000),
+                                radius = cell * 0.165f,
+                                center = center
+                            )
+                        }
+                    }
+                }
+
+                // 4. Translucent Lime-Green GM Hint Arrow Overlay (straight or L-shaped Knight)
                 if (hint != null) {
                     val fR = if (flipped) 7 - hint.from.row else hint.from.row
                     val fC = if (flipped) 7 - hint.from.col else hint.from.col
                     val tR = if (flipped) 7 - hint.to.row else hint.to.row
                     val tC = if (flipped) 7 - hint.to.col else hint.to.col
-                    drawChessHintArrow(
-                        fromCol = fC,
-                        fromRow = fR,
-                        toCol = tC,
-                        toRow = tR,
-                        cell = cell
+                    drawChessHintArrow(fromCol = fC, fromRow = fR, toCol = tC, toRow = tR, cell = cell)
+                }
+
+                // 5. Smoothly Sliding Piece (tap / AI / undo / puzzle reply)
+                if (isSliding && lastMove != null) {
+                    val piece = state.pieceAt(lastMove.to)
+                    if (piece != null) {
+                        val fR = if (flipped) 7 - lastMove.from.row else lastMove.from.row
+                        val fC = if (flipped) 7 - lastMove.from.col else lastMove.from.col
+                        val tR = if (flipped) 7 - lastMove.to.row else lastMove.to.row
+                        val tC = if (flipped) 7 - lastMove.to.col else lastMove.to.col
+                        val p = slideProgress.value
+                        val curX = (fC + (tC - fC) * p) * cell
+                        val curY = (fR + (tR - fR) * p) * cell
+                        drawChessPiece(
+                            type = piece.type,
+                            color = piece.color,
+                            pieceSet = pieceSet,
+                            topLeft = Offset(curX, curY),
+                            cellSize = cell
+                        )
+                    }
+                }
+
+                // 6. Actively Dragged Piece (lifted, scaled up 1.24x, soft shadow under finger!)
+                val dPiece = draggingPiece
+                if (dPiece != null) {
+                    val scaledCell = cell * 1.24f
+                    val drawTopLeft = Offset(
+                        x = dragPointer.x - scaledCell / 2f,
+                        y = dragPointer.y - scaledCell * 0.62f // lifted slightly above finger so you see clearly
                     )
+                    // Soft elevated shadow
+                    drawOval(
+                        color = Color(0x36000000),
+                        topLeft = Offset(
+                            drawTopLeft.x + scaledCell * 0.22f,
+                            drawTopLeft.y + scaledCell * 0.88f
+                        ),
+                        size = Size(scaledCell * 0.56f, scaledCell * 0.14f)
+                    )
+                    withTransform({}) {
+                        drawChessPiece(
+                            type = dPiece.type,
+                            color = dPiece.color,
+                            pieceSet = pieceSet,
+                            topLeft = drawTopLeft,
+                            cellSize = scaledCell
+                        )
+                    }
                 }
             }
 
-            // Per-square contrasting edge coordinates (1-8 on left, a-h on bottom)
+            // Per-square contrasting edge coordinates (1-8 left, a-h bottom)
             if (game.showCoords && boardPx > 120.dp) {
                 Column(modifier = Modifier.fillMaxSize()) {
                     for (rDisp in 0..7) {
@@ -832,7 +1005,6 @@ private fun DrawScope.drawChessHintArrow(
         val px = -uy
         val py = ux
 
-        // Start slightly forward toward elbow so origin piece stays clean
         val fDx = elbow.x - start.x
         val fDy = elbow.y - start.y
         val fLen = hypot(fDx, fDy).coerceAtLeast(1f)
@@ -902,9 +1074,8 @@ private fun InGameActionBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color(0xEE141B29))
-            .border(1.dp, Color(0x55D9AE57), RoundedCornerShape(18.dp))
+            .background(ObsidianBg)
+            .border(width = 0.5.dp, color = ObsidianBorder, shape = RoundedCornerShape(0.dp))
             .padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
@@ -913,13 +1084,13 @@ private fun InGameActionBar(
         GameActionIcon(
             icon = Icons.Rounded.Lightbulb,
             label = if (hintThinking) "Wait..." else "Hint",
-            tint = Color(0xFFB3E65A),
+            tint = ChessGreenBright,
             enabled = canHint,
             onClick = onHint,
             testTag = "in_game_hint_button",
             modifier = Modifier.weight(1f)
         )
-        GameActionIcon(Icons.AutoMirrored.Rounded.Undo, "Undo", RoyalEmerald, canUndo, onUndo, "game_undo_button", Modifier.weight(1f))
+        GameActionIcon(Icons.AutoMirrored.Rounded.Undo, "Undo", IvoryText, canUndo, onUndo, "game_undo_button", Modifier.weight(1f))
         GameActionIcon(Icons.Rounded.Refresh, "Replay", IvoryText, true, onPlayAgain, "game_play_again_button", Modifier.weight(1f))
         GameActionIcon(Icons.Rounded.Flag, "Resign", CrimsonRuby, canResign, onResign, "game_resign_button", Modifier.weight(1f))
         GameActionIcon(Icons.AutoMirrored.Rounded.ExitToApp, "Leave", ParchmentMuted, true, onLeave, "game_leave_button", Modifier.weight(1f))
@@ -942,7 +1113,7 @@ private fun GameActionIcon(
         modifier = modifier
             .testTag(testTag)
             .height(50.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(10.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 2.dp, vertical = 4.dp)
     ) {
@@ -957,7 +1128,7 @@ private fun GameActionIcon(
             text = label,
             style = MaterialTheme.typography.bodySmall,
             fontSize = 10.sp,
-            color = if (enabled) IvoryText else ParchmentMuted.copy(alpha = 0.4f)
+            color = if (enabled) IvoryText else ParchmentMuted.copy(alpha = 0.38f)
         )
     }
 }
@@ -973,33 +1144,32 @@ private fun InGameSettingsDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            color = ObsidianSurface,
-            shape = RoundedCornerShape(24.dp),
+            color = ObsidianDeep,
+            shape = RoundedCornerShape(20.dp),
             modifier = Modifier
                 .fillMaxWidth(0.9f)
-                .border(1.2.dp, Color(0x66D9AE57), RoundedCornerShape(24.dp))
+                .border(1.dp, ObsidianBorder, RoundedCornerShape(20.dp))
         ) {
             Column(
                 modifier = Modifier.padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Game Settings (Paused)", style = MaterialTheme.typography.headlineSmall, color = RoyalGoldBright)
+                Text("Game Options", style = MaterialTheme.typography.headlineSmall, color = IvoryText)
 
-                // Sound Toggle with explicit diagonal slash logo
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(ObsidianSurfaceElevated)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(ObsidianSurface)
                         .clickable(onClick = viewModel::toggleSound)
                         .padding(horizontal = 14.dp, vertical = 12.dp)
                         .testTag("in_game_sound_toggle")
                 ) {
-                    SoundToggleLogo(soundEnabled = playerState.soundEnabled, size = 32.dp)
+                    SoundToggleLogo(soundEnabled = playerState.soundEnabled, size = 28.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Sound", style = MaterialTheme.typography.titleMedium, color = IvoryText)
+                        Text("Wood Sound Effects", style = MaterialTheme.typography.titleMedium, color = IvoryText)
                         Text(
                             text = if (playerState.soundEnabled) "On — Tap to mute" else "Muted — Tap to unmute",
                             style = MaterialTheme.typography.bodySmall,
@@ -1008,20 +1178,19 @@ private fun InGameSettingsDialog(
                     }
                 }
 
-                // Quick toggles
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(ObsidianSurfaceElevated)
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(ObsidianSurface)
+                        .padding(horizontal = 14.dp, vertical = 6.dp)
                 ) {
-                    Text("Legal Move Highlights", style = MaterialTheme.typography.titleSmall, color = IvoryText, modifier = Modifier.weight(1f))
+                    Text("Legal Move Dots", style = MaterialTheme.typography.titleSmall, color = IvoryText, modifier = Modifier.weight(1f))
                     Switch(
                         checked = game.showMoveHints,
                         onCheckedChange = { viewModel.toggleInGameMoveHints() },
-                        colors = SwitchDefaults.colors(checkedTrackColor = RoyalGold)
+                        colors = SwitchDefaults.colors(checkedTrackColor = ChessGreen)
                     )
                 }
 
@@ -1029,20 +1198,19 @@ private fun InGameSettingsDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(ObsidianSurfaceElevated)
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(ObsidianSurface)
+                        .padding(horizontal = 14.dp, vertical = 6.dp)
                 ) {
                     Text("Coordinates (a-h, 1-8)", style = MaterialTheme.typography.titleSmall, color = IvoryText, modifier = Modifier.weight(1f))
                     Switch(
                         checked = game.showCoords,
                         onCheckedChange = { viewModel.toggleInGameCoords() },
-                        colors = SwitchDefaults.colors(checkedTrackColor = RoyalGold)
+                        colors = SwitchDefaults.colors(checkedTrackColor = ChessGreen)
                     )
                 }
 
-                // Board theme quick switch (owned themes only)
-                Text("Switch Board Theme", style = MaterialTheme.typography.titleSmall, color = IvoryText)
+                Text("Board Theme", style = MaterialTheme.typography.titleSmall, color = ParchmentMuted)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1052,18 +1220,18 @@ private fun InGameSettingsDialog(
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .border(if (active) 2.dp else 1.dp, if (active) RoyalGoldBright else ObsidianBorder, RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(10.dp))
+                                .border(if (active) 2.dp else 1.dp, if (active) ChessGreenBright else ObsidianBorder, RoundedCornerShape(10.dp))
                                 .clickable { viewModel.equipBoard(bd.id) }
                                 .padding(6.dp)
                         ) {
                             BoardSwatchPreview(bd.lightSquare, bd.darkSquare, bd.borderColor)
-                            Text(bd.nameBn, style = MaterialTheme.typography.bodySmall, fontSize = 10.sp, color = if (active) RoyalGoldBright else ParchmentMuted)
+                            Spacer(Modifier.height(4.dp))
+                            Text(bd.nameBn, style = MaterialTheme.typography.bodySmall, fontSize = 10.sp, color = if (active) ChessGreenBright else ParchmentMuted)
                         }
                     }
                 }
 
-                // Resume Button (returns to exact same board state & unpauses clocks!)
                 GoldPrimaryButton(
                     text = "Resume Game",
                     onClick = { viewModel.setInGameSettingsOpen(false) },
@@ -1084,24 +1252,24 @@ private fun PromotionPickerDialog(
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            color = ObsidianSurface,
-            shape = RoundedCornerShape(22.dp),
-            modifier = Modifier.border(1.5.dp, RoyalGold, RoundedCornerShape(22.dp))
+            color = ObsidianDeep,
+            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier.border(1.dp, ObsidianBorder, RoundedCornerShape(20.dp))
         ) {
             Column(
                 modifier = Modifier.padding(18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("Choose Pawn Promotion", style = MaterialTheme.typography.titleLarge, color = RoyalGoldBright)
+                Text("Promote Pawn", style = MaterialTheme.typography.titleLarge, color = IvoryText)
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ChessEngine.PROMOTION_TYPES.forEach { pt ->
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(ObsidianSurfaceElevated)
-                                .border(1.dp, Color(0x66D9AE57), RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(ObsidianSurface)
+                                .border(1.dp, ObsidianBorder, RoundedCornerShape(12.dp))
                                 .clickable { onSelect(pt) }
                                 .padding(10.dp)
                         ) {
@@ -1126,21 +1294,21 @@ private fun MatchEndResultDialog(
     val playerColor = game.config.playerColor
 
     val (title, subtitle, accent) = when (status) {
-        is GameStatus.PuzzleSolved -> Triple("Puzzle Solved!", "Brilliant tactic! Bonus Coins earned.", RoyalEmerald)
+        is GameStatus.PuzzleSolved -> Triple("Puzzle Solved!", "Brilliant tactic! Bonus Coins earned.", ChessGreenBright)
         is GameStatus.Checkmate -> {
             if (status.winner == playerColor || game.config.mode == GameMode.TWO_PLAYER) {
                 val winnerText = if (status.winner == PieceColor.WHITE) "White wins!" else "Black wins!"
-                Triple("Victory!", "Checkmate — $winnerText", RoyalGoldBright)
+                Triple("Victory!", "Checkmate — $winnerText", ChessGreenBright)
             } else {
                 Triple("Defeat", "Checkmate — try again next match!", CrimsonRuby)
             }
         }
         is GameStatus.Timeout -> {
-            if (status.winner == playerColor) Triple("Time Out — Win!", "Your opponent ran out of time.", RoyalGoldBright)
+            if (status.winner == playerColor) Triple("Time Out — Win!", "Your opponent ran out of time.", ChessGreenBright)
             else Triple("Time Out — Loss", "Your clock ran out of time.", CrimsonRuby)
         }
         is GameStatus.Resigned -> {
-            if (status.winner == playerColor) Triple("Victory!", "Your opponent resigned.", RoyalGoldBright)
+            if (status.winner == playerColor) Triple("Victory!", "Your opponent resigned.", ChessGreenBright)
             else Triple("Resigned", "Come back stronger next match!", CrimsonRuby)
         }
         else -> Triple("Draw", "A balanced battle!", ParchmentMuted)
@@ -1157,12 +1325,12 @@ private fun MatchEndResultDialog(
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false, usePlatformDefaultWidth = false)
     ) {
         Surface(
-            color = ObsidianSurface,
-            shape = RoundedCornerShape(26.dp),
+            color = ObsidianDeep,
+            shape = RoundedCornerShape(22.dp),
             modifier = Modifier
                 .fillMaxWidth(0.9f)
                 .scale(scaleAnim)
-                .border(1.5.dp, accent, RoundedCornerShape(26.dp))
+                .border(1.dp, accent.copy(alpha = 0.7f), RoundedCornerShape(22.dp))
         ) {
             Column(
                 modifier = Modifier.padding(22.dp),
@@ -1172,18 +1340,16 @@ private fun MatchEndResultDialog(
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(68.dp)
+                        .size(64.dp)
                         .clip(CircleShape)
-                        .background(accent.copy(alpha = 0.2f))
-                        .border(2.dp, accent, CircleShape)
+                        .background(accent.copy(alpha = 0.16f))
                 ) {
-                    Icon(Icons.Rounded.EmojiEvents, "Result", tint = accent, modifier = Modifier.size(38.dp))
+                    Icon(Icons.Rounded.EmojiEvents, "Result", tint = accent, modifier = Modifier.size(34.dp))
                 }
 
-                Text(title, style = MaterialTheme.typography.headlineLarge, color = accent, textAlign = TextAlign.Center)
+                Text(title, style = MaterialTheme.typography.headlineLarge, color = IvoryText, textAlign = TextAlign.Center)
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = ParchmentMuted, textAlign = TextAlign.Center)
 
-                // Rewards row: Coins + XP
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1192,8 +1358,8 @@ private fun MatchEndResultDialog(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(ObsidianSurfaceElevated)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(ObsidianSurface)
                             .padding(vertical = 10.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1201,35 +1367,35 @@ private fun MatchEndResultDialog(
                             Spacer(Modifier.width(4.dp))
                             Text("+${outcome.coinsEarned}", fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold, color = RoyalGoldBright, fontSize = 18.sp)
                         }
-                        Text("Coins Earned", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
+                        Text("Coins", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
                     }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(ObsidianSurfaceElevated)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(ObsidianSurface)
                             .padding(vertical = 10.dp)
                     ) {
-                        Text("+${outcome.xpEarned} XP", fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold, color = RoyalEmerald, fontSize = 18.sp)
+                        Text("+${outcome.xpEarned} XP", fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold, color = ChessGreenBright, fontSize = 18.sp)
                         Text("Experience", style = MaterialTheme.typography.bodySmall, color = ParchmentMuted)
                     }
                 }
 
-                // Level Up celebration banner
                 if (outcome.leveledUp) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Brush.horizontalGradient(listOf(RoyalEmerald, RoyalGold)))
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(ChessGreen.copy(alpha = 0.2f))
+                            .border(1.dp, ChessGreen, RoundedCornerShape(12.dp))
                             .padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "🎉 Level Up! LV.${outcome.oldLevel} → LV.${outcome.newLevel}",
+                            text = "Level Up! LV.${outcome.oldLevel} → LV.${outcome.newLevel}",
                             style = MaterialTheme.typography.titleMedium,
-                            color = Color(0xFF141106)
+                            color = ChessGreenBright
                         )
                     }
                 }

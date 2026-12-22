@@ -84,6 +84,7 @@ data class InGameUiState(
     val hintMove: ChessMove? = null,
     val hintInfo: HintResult? = null,
     val isHintThinking: Boolean = false,
+    val lastMoveWasDrag: Boolean = false,
     val pendingPromotion: Pair<Square, Square>? = null,
     val whiteTimeSeconds: Int = 600,
     val blackTimeSeconds: Int = 600,
@@ -330,6 +331,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
         val tappedPiece = game.boardState.pieceAt(square)
         if (tappedPiece != null && tappedPiece.color == game.boardState.turn) {
             val moves = ChessEngine.legalMovesFrom(game.boardState, square)
+            sound.playSelect()
             _inGameState.update {
                 it?.copy(
                     selectedSquare = square,
@@ -342,6 +344,55 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                 it?.copy(selectedSquare = null, legalTargets = emptyList())
             }
         }
+    }
+
+    /**
+     * Selects a piece immediately on pointer down (for drag-and-drop), returning legal moves.
+     */
+    fun beginDragPiece(square: Square): List<ChessMove> {
+        val game = _inGameState.value ?: return emptyList()
+        if (game.isPaused || game.isAiThinking || game.pendingPromotion != null) return emptyList()
+        if (!isBoardActive(game.boardState.status)) return emptyList()
+        if (game.config.mode == GameMode.COMPUTER && game.boardState.turn != game.config.playerColor) return emptyList()
+        if (game.config.mode == GameMode.PUZZLE && game.boardState.turn != PieceColor.WHITE) return emptyList()
+
+        val piece = game.boardState.pieceAt(square) ?: return emptyList()
+        if (piece.color != game.boardState.turn) return emptyList()
+
+        val moves = ChessEngine.legalMovesFrom(game.boardState, square)
+        if (game.selectedSquare != square) {
+            sound.playSelect()
+        }
+        _inGameState.update {
+            it?.copy(
+                selectedSquare = square,
+                legalTargets = moves,
+                puzzleFeedback = null
+            )
+        }
+        return moves
+    }
+
+    /**
+     * Attempts to commit a dragged move from [from] to [to].
+     * Returns true if the move was executed (or opened promotion picker).
+     */
+    fun tryDragMove(from: Square, to: Square): Boolean {
+        val game = _inGameState.value ?: return false
+        if (from == to) return false
+        if (game.isPaused || game.isAiThinking || game.pendingPromotion != null) return false
+        if (!isBoardActive(game.boardState.status)) return false
+        if (game.config.mode == GameMode.COMPUTER && game.boardState.turn != game.config.playerColor) return false
+        if (game.config.mode == GameMode.PUZZLE && game.boardState.turn != PieceColor.WHITE) return false
+
+        val moves = ChessEngine.legalMovesFrom(game.boardState, from)
+        val match = moves.firstOrNull { it.to == to } ?: return false
+        if (ChessEngine.isPromotionMove(game.boardState, from, to)) {
+            _inGameState.update { it?.copy(pendingPromotion = from to to) }
+        } else {
+            executePlayerMove(match, wasDrag = true)
+        }
+        return true
     }
 
     fun onPromotionSelected(type: PieceType) {
@@ -357,11 +408,11 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
         _inGameState.update { it?.copy(pendingPromotion = null) }
     }
 
-    private fun executePlayerMove(move: ChessMove) {
+    private fun executePlayerMove(move: ChessMove, wasDrag: Boolean = false) {
         val game = _inGameState.value ?: return
 
         if (game.config.mode == GameMode.PUZZLE && game.config.puzzle != null) {
-            handlePuzzleMove(game, move, game.config.puzzle)
+            handlePuzzleMove(game, move, game.config.puzzle, wasDrag)
             return
         }
 
@@ -376,7 +427,8 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                 legalTargets = emptyList(),
                 hintMove = null,
                 hintInfo = null,
-                isHintThinking = false
+                isHintThinking = false,
+                lastMoveWasDrag = wasDrag
             )
         }
 
@@ -387,7 +439,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    private fun handlePuzzleMove(game: InGameUiState, move: ChessMove, puzzle: PuzzleDefinition) {
+    private fun handlePuzzleMove(game: InGameUiState, move: ChessMove, puzzle: PuzzleDefinition, wasDrag: Boolean = false) {
         val expected = puzzle.solutionMoves.getOrNull(game.puzzleStepIndex)
         if (expected == null || move.uci().lowercase() != expected.lowercase()) {
             sound.playCheck()
@@ -414,6 +466,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                 hintMove = null,
                 hintInfo = null,
                 isHintThinking = false,
+                lastMoveWasDrag = wasDrag,
                 puzzleStepIndex = nextStep,
                 puzzleFeedback = "Great move!"
             )
@@ -484,7 +537,8 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                     isAiThinking = false,
                     hintMove = null,
                     hintInfo = null,
-                    isHintThinking = false
+                    isHintThinking = false,
+                    lastMoveWasDrag = false
                 )
             }
             if (chosen.isCapture && Random.nextFloat() < 0.35f) {
