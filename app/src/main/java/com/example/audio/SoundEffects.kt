@@ -33,6 +33,17 @@ class SoundEffects {
     private val victoryPcm by lazy { renderChime(listOf(523.25 to 0, 659.25 to 95, 783.99 to 190, 1046.5 to 285), 340, 0.38f) }
     private val defeatPcm by lazy { renderChime(listOf(392.0 to 0, 349.23 to 110, 293.66 to 220), 280, 0.34f) }
 
+    /** Pre-renders core wooden foley PCM buffers off the UI thread so the first move has zero stutter. */
+    fun warmUp() {
+        scope.launch {
+            movePcm.size
+            capturePcm.size
+            selectPcm.size
+            checkPcm.size
+            errorPcm.size
+        }
+    }
+
     fun playMove() {
         if (!enabled) return
         playPcm(movePcm)

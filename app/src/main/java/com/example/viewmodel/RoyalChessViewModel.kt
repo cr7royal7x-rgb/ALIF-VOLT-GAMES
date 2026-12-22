@@ -29,6 +29,8 @@ import com.example.data.PieceSetItem
 import com.example.data.PlayerRepository
 import com.example.data.PlayerState
 import com.example.data.RoyalChessDatabase
+import com.example.update.AppUpdateChecker
+import com.example.update.AppUpdateInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -135,6 +137,9 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
     private val _toast = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val toast: SharedFlow<String> = _toast.asSharedFlow()
 
+    private val _availableUpdate = MutableStateFlow<AppUpdateInfo?>(null)
+    val availableUpdate: StateFlow<AppUpdateInfo?> = _availableUpdate.asStateFlow()
+
     private var clockJob: Job? = null
     private var aiJob: Job? = null
     private var loadingJob: Job? = null
@@ -142,6 +147,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
     private var opponentEmojiJob: Job? = null
 
     init {
+        sound.warmUp()
         viewModelScope.launch {
             repository.ensureInitialized()
             repository.playerStateFlow.collect { state ->
@@ -149,7 +155,14 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                 sound.enabled = state.soundEnabled
             }
         }
+        viewModelScope.launch {
+            _availableUpdate.value = AppUpdateChecker.checkForUpdate()
+        }
         startAppLaunchLoading()
+    }
+
+    fun dismissUpdateDialog() {
+        _availableUpdate.value = null
     }
 
     private fun startAppLaunchLoading() {

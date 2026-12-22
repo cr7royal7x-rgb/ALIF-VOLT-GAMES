@@ -64,6 +64,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -80,6 +81,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -127,6 +129,7 @@ import com.example.ui.theme.RoyalGold
 import com.example.ui.theme.RoyalGoldBright
 import com.example.viewmodel.InGameUiState
 import com.example.viewmodel.RoyalChessViewModel
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.hypot
 
@@ -172,9 +175,9 @@ fun InGameScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .widthIn(max = 580.dp)
-                    .padding(top = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                    .widthIn(max = 640.dp)
+                    .padding(top = 2.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Clean Chess.com-style Top Opponent Bar
@@ -203,12 +206,11 @@ fun InGameScreen(
                     modifier = Modifier.padding(horizontal = 10.dp)
                 )
 
-                // Full-width Crisp 8x8 Interactive Board with Drag-and-Drop & Slide Animation
+                // Full edge-to-edge Crisp 8x8 Interactive Board with Drag-and-Drop & Slide Animation
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp),
+                        .fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
                     ChessBoardCanvas(
@@ -419,8 +421,8 @@ private fun PlayerHudStrip(
             .fillMaxWidth()
             .padding(vertical = 2.dp)
     ) {
-        FramedAvatar(avatarId = avatarId, frameId = frameId, size = 44.dp)
-        Spacer(modifier = Modifier.width(10.dp))
+        FramedAvatar(avatarId = avatarId, frameId = frameId, size = 40.dp)
+        Spacer(modifier = Modifier.width(8.dp))
 
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -532,7 +534,7 @@ private fun StatusBannerRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(38.dp),
+            .height(34.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -637,11 +639,24 @@ private fun ChessBoardCanvas(
     }
 
     // Active drag state (exact Chess.com drag-to-move feel)
+    val scope = rememberCoroutineScope()
     var draggingPiece by remember { mutableStateOf<Piece?>(null) }
     var dragFrom by remember { mutableStateOf<Square?>(null) }
     var dragPointer by remember { mutableStateOf(Offset.Zero) }
     var hoverSquare by remember { mutableStateOf<Square?>(null) }
     var dragLegalTargets by remember { mutableStateOf<List<ChessMove>>(emptyList()) }
+
+    // Smooth snap-back state when releasing a dragged piece on an illegal square
+    var snapBackPiece by remember { mutableStateOf<Piece?>(null) }
+    var snapBackFrom by remember { mutableStateOf<Square?>(null) }
+    var snapBackStartTopLeft by remember { mutableStateOf(Offset.Zero) }
+    val snapBackProgress = remember { Animatable(1f) }
+
+    // Pre-index active legal moves into a Map for O(1) lookup during drag & render
+    val activeLegals = if (dragLegalTargets.isNotEmpty()) dragLegalTargets else game.legalTargets
+    val legalMoveMap = remember(activeLegals) {
+        activeLegals.associateBy { it.to }
+    }
 
     // Smooth piece slide animation for non-drag moves (tap, AI, puzzle reply, undo)
     val slideProgress = remember { Animatable(1f) }
@@ -660,7 +675,7 @@ private fun ChessBoardCanvas(
 
     BoxWithConstraints(
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(ObsidianBg)
             .testTag("chess_board")
     ) {
@@ -669,6 +684,7 @@ private fun ChessBoardCanvas(
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
+                    .graphicsLayer {}
                     .pointerInput(Unit) {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
@@ -696,7 +712,9 @@ private fun ChessBoardCanvas(
                             val dragThreshold = 10f
 
                             if (canDragOwn) {
-                                // Immediately select and show legal dots on finger down
+                                // Cancel any in-flight snap-back and show legal dots immediately
+                                snapBackPiece = null
+                                snapBackFrom = null
                                 val legal = latestOnBeginDrag(startSq)
                                 dragFrom = startSq
                                 draggingPiece = startPiece
@@ -712,11 +730,31 @@ private fun ChessBoardCanvas(
                                     // Released
                                     val endSq = offsetToSquare(change.position)
                                     if (canDragOwn && movedFar && endSq != startSq) {
-                                        latestOnDropMove(startSq, endSq)
+                                        val moved = latestOnDropMove(startSq, endSq)
+                                        if (!moved && startPiece != null) {
+                                            val scaledCell = cell * 1.24f
+                                            val releaseTopLeft = Offset(
+                                                x = change.position.x - scaledCell / 2f,
+                                                y = change.position.y - scaledCell * 0.62f
+                                            )
+                                            snapBackPiece = startPiece
+                                            snapBackFrom = startSq
+                                            snapBackStartTopLeft = releaseTopLeft
+                                            scope.launch {
+                                                snapBackProgress.snapTo(0f)
+                                                snapBackProgress.animateTo(
+                                                    targetValue = 1f,
+                                                    animationSpec = tween(
+                                                        durationMillis = 135,
+                                                        easing = FastOutSlowInEasing
+                                                    )
+                                                )
+                                                snapBackPiece = null
+                                                snapBackFrom = null
+                                            }
+                                        }
                                     } else if (!canDragOwn) {
                                         latestOnTap(startSq)
-                                    } else {
-                                        // Simple tap on own piece: already selected above
                                     }
                                     draggingPiece = null
                                     dragFrom = null
@@ -742,6 +780,7 @@ private fun ChessBoardCanvas(
                 val hint = game.hintMove
                 val activeDragSq = dragFrom
                 val isSliding = slideProgress.value < 1f && lastMove != null && !game.lastMoveWasDrag
+                val isSnapping = snapBackPiece != null && snapBackFrom != null && snapBackProgress.value < 1f
 
                 // 1. Squares & Highlights
                 for (rDisp in 0..7) {
@@ -801,8 +840,9 @@ private fun ChessBoardCanvas(
                         // Hovered target square crisp white frame border while dragging (exact Chess.com effect!)
                         if (draggingPiece != null && hoverSquare == sq && sq != activeDragSq) {
                             val strokeW = (cell * 0.075f).coerceAtLeast(3f)
+                            val borderColor = if (legalMoveMap.containsKey(sq)) Color(0xE6FFFFFF) else Color(0x66FFFFFF)
                             drawRect(
-                                color = Color(0xCCFFFFFF),
+                                color = borderColor,
                                 topLeft = topLeft + Offset(strokeW / 2f, strokeW / 2f),
                                 size = Size(cell - strokeW, cell - strokeW),
                                 style = Stroke(width = strokeW)
@@ -811,13 +851,14 @@ private fun ChessBoardCanvas(
                     }
                 }
 
-                // 2. Static Pieces (skip dragged piece & actively sliding destination piece)
+                // 2. Static Pieces (skip dragged, snapping, & actively sliding destination piece)
                 for (rDisp in 0..7) {
                     for (cDisp in 0..7) {
                         val r = if (flipped) 7 - rDisp else rDisp
                         val c = if (flipped) 7 - cDisp else cDisp
                         val sq = Square(r, c)
                         if (draggingPiece != null && activeDragSq == sq) continue
+                        if (isSnapping && snapBackFrom == sq) continue
                         if (isSliding && lastMove != null && lastMove.to == sq) continue
 
                         val piece = state.board[r][c] ?: continue
@@ -831,10 +872,9 @@ private fun ChessBoardCanvas(
                     }
                 }
 
-                // 3. Legal Move Dots / Hollow Capture Rings
-                val activeLegals = if (dragLegalTargets.isNotEmpty()) dragLegalTargets else game.legalTargets
-                if (game.showMoveHints && activeLegals.isNotEmpty()) {
-                    for (legal in activeLegals) {
+                // 3. Legal Move Dots / Hollow Capture Rings (O(1) map)
+                if (game.showMoveHints && legalMoveMap.isNotEmpty()) {
+                    for (legal in legalMoveMap.values) {
                         val tR = if (flipped) 7 - legal.to.row else legal.to.row
                         val tC = if (flipped) 7 - legal.to.col else legal.to.col
                         val center = Offset((tC + 0.5f) * cell, (tR + 0.5f) * cell)
@@ -903,15 +943,35 @@ private fun ChessBoardCanvas(
                         ),
                         size = Size(scaledCell * 0.56f, scaledCell * 0.14f)
                     )
-                    withTransform({}) {
-                        drawChessPiece(
-                            type = dPiece.type,
-                            color = dPiece.color,
-                            pieceSet = pieceSet,
-                            topLeft = drawTopLeft,
-                            cellSize = scaledCell
-                        )
-                    }
+                    drawChessPiece(
+                        type = dPiece.type,
+                        color = dPiece.color,
+                        pieceSet = pieceSet,
+                        topLeft = drawTopLeft,
+                        cellSize = scaledCell
+                    )
+                }
+
+                // 7. Smooth Snap-Back Piece (on illegal drag release)
+                val sPiece = snapBackPiece
+                val sFrom = snapBackFrom
+                if (isSnapping && sPiece != null && sFrom != null) {
+                    val p = snapBackProgress.value
+                    val origR = if (flipped) 7 - sFrom.row else sFrom.row
+                    val origC = if (flipped) 7 - sFrom.col else sFrom.col
+                    val targetTopLeft = Offset(origC * cell, origR * cell)
+                    val curTopLeft = Offset(
+                        x = snapBackStartTopLeft.x + (targetTopLeft.x - snapBackStartTopLeft.x) * p,
+                        y = snapBackStartTopLeft.y + (targetTopLeft.y - snapBackStartTopLeft.y) * p
+                    )
+                    val curCell = cell * (1.24f - 0.24f * p)
+                    drawChessPiece(
+                        type = sPiece.type,
+                        color = sPiece.color,
+                        pieceSet = pieceSet,
+                        topLeft = curTopLeft,
+                        cellSize = curCell
+                    )
                 }
             }
 

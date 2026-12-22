@@ -71,13 +71,17 @@ fun DrawScope.drawChessPiece(
     fun py(y: Float) = oy + y * s
 
     // Draw subtle grounded contact shadow under the base
-    drawOval(
-        color = Color(0x2E000000),
-        topLeft = Offset(px(0.20f), py(0.84f)),
-        size = Size(s * 0.60f, s * 0.075f)
-    )
+    withTransform({
+        translate(left = 0f, top = s * 0.022f)
+        scale(scaleX = 1.09f, scaleY = 1.09f, pivot = Offset(ox + s * 0.50f, oy + s * 0.87f))
+    }) {
+        drawOval(
+            color = Color(0x2E000000),
+            topLeft = Offset(px(0.20f), py(0.84f)),
+            size = Size(s * 0.60f, s * 0.075f)
+        )
 
-    when (type) {
+        when (type) {
         PieceType.PAWN -> {
             val body = Path().apply {
                 moveTo(px(0.23f), py(0.87f))
@@ -459,6 +463,7 @@ fun DrawScope.drawChessPiece(
             // Crown base bands
             drawLine(detailStroke, Offset(px(0.265f), py(0.71f)), Offset(px(0.735f), py(0.71f)), strokeWidth = detailW, cap = StrokeCap.Round)
             drawLine(detailStroke, Offset(px(0.255f), py(0.785f)), Offset(px(0.745f), py(0.785f)), strokeWidth = detailW, cap = StrokeCap.Round)
+        }
         }
     }
 }
