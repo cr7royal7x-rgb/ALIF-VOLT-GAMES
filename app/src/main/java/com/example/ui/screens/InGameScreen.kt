@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -71,6 +72,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -98,6 +100,7 @@ import com.example.chess.ChessEngine
 import com.example.chess.ChessMove
 import com.example.chess.GameMode
 import com.example.chess.GameStatus
+import com.example.chess.MoveQuality
 import com.example.chess.Piece
 import com.example.chess.PieceColor
 import com.example.chess.PieceType
@@ -614,6 +617,32 @@ private fun StatusBannerRow(
                     fontSize = 11.sp
                 )
             }
+        } else if (game.lastMoveBadge != null) {
+            val quality = game.lastMoveBadge.second
+            val (bgColor, fgColor) = moveQualityColors(quality)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(bgColor.copy(alpha = 0.22f))
+                    .border(1.dp, bgColor.copy(alpha = 0.65f), RoundedCornerShape(50))
+                    .padding(horizontal = 9.dp, vertical = 3.dp)
+                    .testTag("move_quality_pill")
+            ) {
+                Text(
+                    text = quality.symbol,
+                    fontWeight = FontWeight.Black,
+                    color = if (quality == MoveQuality.INACCURACY) Color(0xFFF6CB65) else bgColor,
+                    fontSize = 11.sp
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = quality.label,
+                    fontWeight = FontWeight.Bold,
+                    color = IvoryText,
+                    fontSize = 11.sp
+                )
+            }
         }
 
         IconButton(
@@ -843,17 +872,29 @@ private fun ChessBoardCanvas(
                             )
                         }
 
-                        // King in check crimson radial glow
+                        // King in check crimson radial glow / checkmate dark-crimson spotlight
                         if (checkKingSq == sq) {
-                            drawRect(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(Color(0xE6E53945), Color(0x66D94B57), Color.Transparent),
-                                    center = Offset(topLeft.x + cell / 2f, topLeft.y + cell / 2f),
-                                    radius = cell * 0.65f
-                                ),
-                                topLeft = topLeft,
-                                size = Size(cell, cell)
-                            )
+                            if (state.status is GameStatus.Checkmate) {
+                                drawRect(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(Color(0xFF9C1B26), Color(0xFF3E1418)),
+                                        center = Offset(topLeft.x + cell / 2f, topLeft.y + cell / 2f),
+                                        radius = cell * 0.78f
+                                    ),
+                                    topLeft = topLeft,
+                                    size = Size(cell, cell)
+                                )
+                            } else {
+                                drawRect(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(Color(0xE6E53945), Color(0x66D94B57), Color.Transparent),
+                                        center = Offset(topLeft.x + cell / 2f, topLeft.y + cell / 2f),
+                                        radius = cell * 0.65f
+                                    ),
+                                    topLeft = topLeft,
+                                    size = Size(cell, cell)
+                                )
+                            }
                         }
 
                         // Hovered target square crisp white frame border while dragging (exact Chess.com effect!)
@@ -1049,6 +1090,213 @@ private fun ChessBoardCanvas(
                     }
                 }
             }
+
+            // 8. Pro Corner Badges: Move Classification (!! / ! / ★ / ?! / ??) & End-State King Badges (Crown / # / ½)
+            BoardCornerBadgesOverlay(
+                game = game,
+                flipped = flipped,
+                boardSize = boardPx
+            )
+        }
+    }
+}
+
+private fun moveQualityColors(quality: MoveQuality): Pair<Color, Color> = when (quality) {
+    MoveQuality.BRILLIANT -> Color(0xFF1FBEA0) to Color.White
+    MoveQuality.GREAT -> Color(0xFF4D8FCC) to Color.White
+    MoveQuality.BEST -> Color(0xFF69B552) to Color.White
+    MoveQuality.INACCURACY -> Color(0xFFF0B43C) to Color(0xFF1F1604)
+    MoveQuality.BLUNDER -> Color(0xFFD93838) to Color.White
+}
+
+@Composable
+private fun BoardCornerBadgesOverlay(
+    game: InGameUiState,
+    flipped: Boolean,
+    boardSize: androidx.compose.ui.unit.Dp
+) {
+    val state = game.boardState
+    val cellDp = boardSize / 8f
+    val badgeSize = (cellDp * 0.42f).coerceIn(18.dp, 26.dp)
+
+    fun badgeTopLeft(sq: Square): Pair<androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp> {
+        val rDisp = if (flipped) 7 - sq.row else sq.row
+        val cDisp = if (flipped) 7 - sq.col else sq.col
+        val rawX = cellDp * (cDisp + 1) - badgeSize * 0.78f
+        val rawY = cellDp * rDisp - badgeSize * 0.22f
+        val x = rawX.coerceIn(2.dp, (boardSize - badgeSize - 2.dp).coerceAtLeast(2.dp))
+        val y = rawY.coerceIn(2.dp, (boardSize - badgeSize - 2.dp).coerceAtLeast(2.dp))
+        return x to y
+    }
+
+    val status = state.status
+    val endWinner: PieceColor? = when (status) {
+        is GameStatus.Checkmate -> status.winner
+        is GameStatus.Resigned -> status.winner
+        is GameStatus.Timeout -> status.winner
+        else -> null
+    }
+    val isDraw = status is GameStatus.Stalemate ||
+        status is GameStatus.DrawInsufficientMaterial ||
+        status is GameStatus.DrawFiftyMove ||
+        status is GameStatus.DrawRepetition
+
+    val winnerKingSq = endWinner?.let { ChessEngine.findKing(state.board, it) }
+    val loserKingSq = endWinner?.let { ChessEngine.findKing(state.board, it.opposite()) }
+    val whiteKingSq = if (isDraw) ChessEngine.findKing(state.board, PieceColor.WHITE) else null
+    val blackKingSq = if (isDraw) ChessEngine.findKing(state.board, PieceColor.BLACK) else null
+
+    val occupiedKingBadges = setOfNotNull(winnerKingSq, loserKingSq, whiteKingSq, blackKingSq)
+
+    val moveBadge = game.lastMoveBadge
+    if (moveBadge != null && moveBadge.first !in occupiedKingBadges) {
+        val (sq, quality) = moveBadge
+        val (bg, fg) = moveQualityColors(quality)
+        val (bx, by) = badgeTopLeft(sq)
+        var visible by remember(sq, quality, state.fullMoveNumber, state.turn) { mutableStateOf(false) }
+        LaunchedEffect(sq, quality, state.fullMoveNumber, state.turn) { visible = true }
+        AnimatedVisibility(
+            visible = visible,
+            enter = scaleIn(
+                initialScale = 0.25f,
+                animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium)
+            ) + fadeIn(tween(110)),
+            exit = fadeOut(tween(80)),
+            modifier = Modifier.offset(x = bx, y = by)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(badgeSize)
+                    .shadow(3.dp, CircleShape)
+                    .clip(CircleShape)
+                    .background(bg)
+                    .border(1.4.dp, Color.White.copy(alpha = 0.92f), CircleShape)
+                    .testTag("board_move_badge")
+            ) {
+                Text(
+                    text = quality.symbol,
+                    color = fg,
+                    fontSize = (badgeSize.value * 0.46f).sp,
+                    fontWeight = FontWeight.Black,
+                    lineHeight = (badgeSize.value * 0.48f).sp,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+
+    if (winnerKingSq != null) {
+        val (bx, by) = badgeTopLeft(winnerKingSq)
+        var visible by remember(winnerKingSq, status) { mutableStateOf(false) }
+        LaunchedEffect(winnerKingSq, status) { visible = true }
+        AnimatedVisibility(
+            visible = visible,
+            enter = scaleIn(
+                initialScale = 0.2f,
+                animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow)
+            ) + fadeIn(tween(140)),
+            modifier = Modifier.offset(x = bx, y = by)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(badgeSize)
+                    .shadow(4.dp, CircleShape)
+                    .clip(CircleShape)
+                    .background(Color(0xFF3EB582))
+                    .border(1.5.dp, Color.White, CircleShape)
+                    .testTag("winner_king_badge")
+            ) {
+                Canvas(modifier = Modifier.size(badgeSize * 0.62f)) {
+                    val w = size.width
+                    val h = size.height
+                    val crown = Path().apply {
+                        moveTo(w * 0.10f, h * 0.78f)
+                        lineTo(w * 0.05f, h * 0.30f)
+                        lineTo(w * 0.32f, h * 0.52f)
+                        lineTo(w * 0.50f, h * 0.18f)
+                        lineTo(w * 0.68f, h * 0.52f)
+                        lineTo(w * 0.95f, h * 0.30f)
+                        lineTo(w * 0.90f, h * 0.78f)
+                        close()
+                    }
+                    drawPath(crown, color = Color.White)
+                    drawRect(
+                        color = Color.White,
+                        topLeft = Offset(w * 0.12f, h * 0.82f),
+                        size = Size(w * 0.76f, h * 0.12f)
+                    )
+                }
+            }
+        }
+    }
+
+    if (loserKingSq != null) {
+        val (bx, by) = badgeTopLeft(loserKingSq)
+        var visible by remember(loserKingSq, status) { mutableStateOf(false) }
+        LaunchedEffect(loserKingSq, status) { visible = true }
+        AnimatedVisibility(
+            visible = visible,
+            enter = scaleIn(
+                initialScale = 0.2f,
+                animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow)
+            ) + fadeIn(tween(140)),
+            modifier = Modifier.offset(x = bx, y = by)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(badgeSize)
+                    .shadow(4.dp, CircleShape)
+                    .clip(CircleShape)
+                    .background(Color(0xFFD93838))
+                    .border(1.5.dp, Color.White, CircleShape)
+                    .testTag("loser_king_badge")
+            ) {
+                Text(
+                    text = "#",
+                    color = Color.White,
+                    fontSize = (badgeSize.value * 0.56f).sp,
+                    fontWeight = FontWeight.Black,
+                    lineHeight = (badgeSize.value * 0.56f).sp
+                )
+            }
+        }
+    }
+
+    if (isDraw) {
+        listOfNotNull(whiteKingSq, blackKingSq).forEachIndexed { idx, sq ->
+            val (bx, by) = badgeTopLeft(sq)
+            var visible by remember(sq, status) { mutableStateOf(false) }
+            LaunchedEffect(sq, status) { visible = true }
+            AnimatedVisibility(
+                visible = visible,
+                enter = scaleIn(
+                    initialScale = 0.2f,
+                    animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow)
+                ) + fadeIn(tween(140)),
+                modifier = Modifier.offset(x = bx, y = by)
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(badgeSize)
+                        .shadow(3.dp, CircleShape)
+                        .clip(CircleShape)
+                        .background(Color(0xFF6C7689))
+                        .border(1.4.dp, Color.White, CircleShape)
+                        .testTag("draw_king_badge_$idx")
+                ) {
+                    Text(
+                        text = "½",
+                        color = Color.White,
+                        fontSize = (badgeSize.value * 0.54f).sp,
+                        fontWeight = FontWeight.Black,
+                        lineHeight = (badgeSize.value * 0.54f).sp
+                    )
+                }
+            }
         }
     }
 }
@@ -1160,12 +1408,12 @@ private fun InGameActionBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         GameActionIcon(
-            icon = Icons.AutoMirrored.Rounded.Undo,
-            label = "Undo",
-            tint = RoyalGoldBright,
-            enabled = canUndo,
-            onClick = onUndo,
-            testTag = "game_undo_button",
+            icon = Icons.Rounded.Settings,
+            label = "Options",
+            tint = ParchmentMuted,
+            enabled = true,
+            onClick = onSettings,
+            testTag = "game_settings_button",
             modifier = Modifier.weight(1f)
         )
         GameActionIcon(
@@ -1178,17 +1426,17 @@ private fun InGameActionBar(
             modifier = Modifier.weight(1f)
         )
         GameActionIcon(
-            icon = Icons.Rounded.Flag,
-            label = "Resign",
-            tint = CrimsonRuby,
-            enabled = canResign,
-            onClick = onResign,
-            testTag = "game_resign_button",
+            icon = Icons.AutoMirrored.Rounded.Undo,
+            label = "Undo",
+            tint = RoyalGoldBright,
+            enabled = canUndo,
+            onClick = onUndo,
+            testTag = "game_undo_button",
             modifier = Modifier.weight(1f)
         )
         GameActionIcon(
             icon = Icons.Rounded.Refresh,
-            label = "New",
+            label = "Replay",
             tint = IvoryText,
             enabled = true,
             onClick = onPlayAgain,
@@ -1196,12 +1444,12 @@ private fun InGameActionBar(
             modifier = Modifier.weight(1f)
         )
         GameActionIcon(
-            icon = Icons.Rounded.Settings,
-            label = "Options",
-            tint = ParchmentMuted,
-            enabled = true,
-            onClick = onSettings,
-            testTag = "game_settings_button",
+            icon = Icons.Rounded.Flag,
+            label = "Resign",
+            tint = CrimsonRuby,
+            enabled = canResign,
+            onClick = onResign,
+            testTag = "game_resign_button",
             modifier = Modifier.weight(1f)
         )
         GameActionIcon(

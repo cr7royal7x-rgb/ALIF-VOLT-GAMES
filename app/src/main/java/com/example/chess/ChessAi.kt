@@ -215,6 +215,50 @@ object ChessAi {
         return HintResult(result.move, evalText, source)
     }
 
+    /**
+     * Fast real evaluation-based move badge classifier (runs on Dispatchers.Default).
+     * Returns Brilliant (!!), Great (!), Best (★), Inaccuracy (?!), Blunder (??), or null.
+     */
+    fun classifyMove(before: BoardState, move: ChessMove, after: BoardState): MoveQuality? {
+        if (after.status is GameStatus.Checkmate) return MoveQuality.BRILLIANT
+        val isCheck = after.status is GameStatus.Check
+        val mover = before.turn
+
+        // Quick search before the move to find the engine's reference score
+        val bestBefore = EngineSession(before, timeLimitMs = 95L, maxDepth = 3).search() ?: return null
+        val bestScore = bestBefore.score // from mover perspective
+        val playedBest = bestBefore.move.from == move.from && bestBefore.move.to == move.to &&
+            bestBefore.move.promotion == move.promotion
+
+        // Quick search after the move from opponent perspective, negated back to mover perspective
+        val afterSearch = EngineSession(after, timeLimitMs = 90L, maxDepth = 3).search()
+        val afterScore = if (afterSearch != null) -afterSearch.score else {
+            when (after.status) {
+                is GameStatus.Checkmate -> MATE_SCORE
+                is GameStatus.Stalemate,
+                is GameStatus.DrawInsufficientMaterial,
+                is GameStatus.DrawFiftyMove,
+                is GameStatus.DrawRepetition -> 0
+                else -> bestScore
+            }
+        }
+
+        val drop = bestScore - afterScore
+        val capturedPiece = before.pieceAt(move.to)
+        val movedPiece = before.pieceAt(move.from)
+        val materialSac = movedPiece != null && (capturedPiece == null || movedPiece.type.value > capturedPiece.type.value + 1)
+
+        return when {
+            afterScore >= MATE_THRESHOLD -> MoveQuality.BRILLIANT
+            (playedBest && isCheck && materialSac && afterScore > 120) -> MoveQuality.BRILLIANT
+            (playedBest && (isCheck || capturedPiece != null) && afterScore > 100) -> MoveQuality.GREAT
+            drop >= 280 -> MoveQuality.BLUNDER
+            drop >= 145 -> MoveQuality.INACCURACY
+            playedBest && before.fullMoveNumber >= 2 -> MoveQuality.BEST
+            else -> null
+        }
+    }
+
     private fun lookupBookMove(state: BoardState, legal: List<ChessMove>): ChessMove? {
         val key = state.positionKey()
         val ucis = OPENING_BOOK[key] ?: return null

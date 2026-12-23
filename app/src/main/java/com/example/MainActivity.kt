@@ -177,11 +177,10 @@ private fun RoyalChessApp(
 
         val update = availableUpdate
         if (update != null && update.isForced) {
-            // Non-dismissible luxury Force-Update blocker: old versions cannot continue playing
+            // Non-dismissible Update popup: opens Android Download APK slot (#games) directly
             ForceUpdateBlockingDialog(
                 update = update,
-                onOpenWebsite = { openExternalUrl(update.websiteUrl) },
-                onDownloadApk = { openExternalUrl(update.apkUrl.ifEmpty { update.websiteUrl }) }
+                onUpdateClick = { openExternalUrl(update.androidSlotUrl) }
             )
         } else if (screen is AppScreen.Lobby && update != null) {
             AlertDialog(
@@ -190,21 +189,21 @@ private fun RoyalChessApp(
                 shape = RoundedCornerShape(18.dp),
                 title = {
                     Text(
-                        text = "Update Available (v${update.versionName})",
+                        text = "নতুন আপডেট এসেছে! (v${update.versionName})",
                         color = IvoryText,
                         fontWeight = FontWeight.Bold
                     )
                 },
                 text = {
                     Text(
-                        text = update.notes,
+                        text = "Royal Chess-এর নতুন ভার্সন রেডি। নিচের Update বাটনে চাপ দিলে সরাসরি Android ডাউনলোড পেজে চলে যাবেন।",
                         color = ParchmentMuted
                     )
                 },
                 confirmButton = {
                     Button(
                         onClick = {
-                            openExternalUrl(update.websiteUrl)
+                            openExternalUrl(update.androidSlotUrl)
                             viewModel.dismissUpdateDialog()
                         },
                         colors = ButtonDefaults.buttonColors(
@@ -214,7 +213,7 @@ private fun RoyalChessApp(
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.testTag("update_now_button")
                     ) {
-                        Text("Update Now", fontWeight = FontWeight.Bold)
+                        Text("Update", fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
@@ -233,8 +232,7 @@ private fun RoyalChessApp(
 @Composable
 private fun ForceUpdateBlockingDialog(
     update: AppUpdateInfo,
-    onOpenWebsite: () -> Unit,
-    onDownloadApk: () -> Unit
+    onUpdateClick: () -> Unit
 ) {
     Dialog(
         onDismissRequest = { /* Mandatory update cannot be dismissed */ },
@@ -274,11 +272,9 @@ private fun ForceUpdateBlockingDialog(
                 RoyalCrestLogo(size = 80.dp)
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "UPDATE REQUIRED",
-                    fontFamily = CinzelDisplay,
+                    text = "নতুন আপডেট এসেছে!",
                     fontWeight = FontWeight.Bold,
                     fontSize = 22.sp,
-                    letterSpacing = 2.sp,
                     color = IvoryText,
                     textAlign = TextAlign.Center
                 )
@@ -290,41 +286,29 @@ private fun ForceUpdateBlockingDialog(
                         .padding(horizontal = 14.dp, vertical = 5.dp)
                 ) {
                     Text(
-                        text = "VERSION ${update.versionName} AVAILABLE",
+                        text = "NEW UPDATE · VERSION ${update.versionName}",
                         fontFamily = JetBrainsMono,
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp,
-                        letterSpacing = 1.sp,
+                        letterSpacing = 0.8.sp,
                         color = RoyalGoldBright
                     )
                 }
                 Text(
-                    text = update.notes,
+                    text = "গেমের নতুন ভার্সন প্রকাশ হয়েছে। খেলতে চালিয়ে যেতে নিচের Update বাটনে চাপুন — সরাসরি Android ডাউনলোড APK স্লটে নিয়ে যাবে।",
                     style = MaterialTheme.typography.bodyMedium,
                     color = ParchmentMuted,
                     textAlign = TextAlign.Center
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(6.dp))
                 GoldPrimaryButton(
-                    text = "Visit AlifVolt Games Website",
-                    onClick = onOpenWebsite,
+                    text = "Update",
+                    onClick = onUpdateClick,
                     modifier = Modifier.fillMaxWidth(),
                     testTag = "force_update_website_button"
                 )
-                if (update.apkUrl.startsWith("https://")) {
-                    TextButton(
-                        onClick = onDownloadApk,
-                        modifier = Modifier.testTag("force_update_apk_button")
-                    ) {
-                        Text(
-                            text = "Direct APK Download",
-                            color = RoyalGoldBright,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
                 Text(
-                    text = "Your saved coins, progress & unlocks stay safe after updating.",
+                    text = "আপডেট করলেও আপনার কয়েন, নাম ও সব সেভ করা প্রোগ্রেস নিরাপদ থাকবে।",
                     style = MaterialTheme.typography.bodySmall,
                     color = ParchmentMuted.copy(alpha = 0.72f),
                     textAlign = TextAlign.Center

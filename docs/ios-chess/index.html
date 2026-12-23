@@ -247,6 +247,7 @@
     .sq.hint-from { box-shadow: inset 0 0 0 999px rgba(62, 181, 130, 0.44); }
     .sq.hint-to { box-shadow: inset 0 0 0 4px rgba(62, 181, 130, 0.95); }
     .sq.in-check { background: radial-gradient(circle, #e53945 12%, #a8202c 70%, var(--dark-sq) 100%); }
+    .sq.in-mate { background: radial-gradient(circle, #9c1b26 10%, #3e1418 90%); }
     .dot {
       position: absolute;
       width: 28%;
@@ -268,8 +269,8 @@
     .piece {
       position: relative;
       z-index: 2;
-      width: 88%;
-      height: 88%;
+      width: 92%;
+      height: 92%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -277,6 +278,55 @@
       filter: drop-shadow(0 2px 2px rgba(0,0,0,0.34));
     }
     .piece svg { width: 100%; height: 100%; display: block; }
+    @keyframes badgePop {
+      0% { transform: scale(0.2); opacity: 0; }
+      70% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .sq-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      border: 1.6px solid rgba(255,255,255,0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 900;
+      line-height: 1;
+      z-index: 8;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.48);
+      animation: badgePop 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+    }
+    .sq-badge.edge-top { top: 2px; }
+    .sq-badge.edge-right { right: 2px; }
+    .sq-badge.brilliant { background: #1fbea0; color: #fff; }
+    .sq-badge.great { background: #4d8fcc; color: #fff; }
+    .sq-badge.best { background: #69b552; color: #fff; }
+    .sq-badge.inaccuracy { background: #f0b43c; color: #1f1604; }
+    .sq-badge.blunder { background: #d93838; color: #fff; }
+    .sq-badge.mate-win { background: #3eb582; color: #fff; }
+    .sq-badge.mate-lose { background: #d93838; color: #fff; font-size: 12px; }
+    .sq-badge.draw-half { background: #6c7689; color: #fff; font-size: 11px; }
+    .sq-badge svg { width: 12px; height: 12px; display: block; }
+    .quality-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .quality-pill:empty { display: none; }
+    .quality-pill.brilliant { background: rgba(31,190,160,0.2); color: #54ebd0; border: 1px solid rgba(31,190,160,0.55); }
+    .quality-pill.great { background: rgba(77,143,204,0.2); color: #8bc4f7; border: 1px solid rgba(77,143,204,0.55); }
+    .quality-pill.best { background: rgba(105,181,82,0.2); color: #9ce084; border: 1px solid rgba(105,181,82,0.55); }
+    .quality-pill.inaccuracy { background: rgba(240,180,60,0.2); color: #f6cb65; border: 1px solid rgba(240,180,60,0.55); }
+    .quality-pill.blunder { background: rgba(217,56,56,0.2); color: #ff8e8e; border: 1px solid rgba(217,56,56,0.55); }
     .coord {
       position: absolute;
       font-size: 9px;
@@ -292,17 +342,17 @@
 
     .actions {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
     }
     .act-btn {
       min-height: 54px;
-      padding: 6px 2px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.09);
+      padding: 6px 1px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
       background: var(--surface);
       color: var(--ivory);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -310,25 +360,40 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
+      text-decoration: none;
       transition: opacity 0.15s ease, transform 0.08s ease;
     }
-    .act-btn:active:not(:disabled) { transform: scale(0.96); }
+    .act-btn:active:not(:disabled) { transform: scale(0.95); }
     .act-btn:disabled { opacity: 0.34; cursor: default; }
     .act-btn svg { width: 20px; height: 20px; }
-    .act-btn.undo {
-      background: rgba(212, 175, 55, 0.14);
-      border-color: rgba(212, 175, 55, 0.34);
-      color: var(--gold-bright);
+    .act-btn.hint { color: #7df0be; }
+    .act-btn.undo { color: var(--gold-bright); }
+    .act-btn.resign { color: #ff8e99; }
+    .opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ivory);
+      cursor: pointer;
     }
-    .act-btn.hint {
-      background: rgba(62, 181, 130, 0.14);
-      border-color: rgba(62, 181, 130, 0.4);
+    .opt-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(62, 181, 130, 0.2);
       color: #7df0be;
     }
-    .act-btn.resign {
-      background: rgba(226, 81, 95, 0.12);
-      border-color: rgba(226, 81, 95, 0.34);
-      color: #ff8e99;
+    .opt-pill.off {
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
     }
 
     .ios-tip {
@@ -476,6 +541,7 @@
         <span id="status-text" class="status-text">White to move</span>
       </div>
       <div class="status-right">
+        <span id="quality-pill" class="quality-pill"></span>
         <span id="move-pill" class="move-pill">Move 1</span>
         <button id="btn-sound" class="sound-btn" type="button" aria-label="Toggle sound"></button>
       </div>
@@ -494,26 +560,30 @@
     </div>
 
     <div class="actions">
-      <button id="btn-undo" class="act-btn undo" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-        <span>Undo</span>
+      <button id="btn-options" class="act-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 9 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span>Options</span>
       </button>
       <button id="btn-hint" class="act-btn hint" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
         <span>Hint</span>
       </button>
-      <button id="btn-resign" class="act-btn resign" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h12l-2.5 5L16 14H4"/></svg>
-        <span>Resign</span>
-      </button>
-      <button id="btn-flip" class="act-btn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4-4 4 4 4"/><path d="M3 8h13a4 4 0 0 1 4 4"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8a4 4 0 0 1-4-4"/></svg>
-        <span>Flip</span>
+      <button id="btn-undo" class="act-btn undo" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        <span>Undo</span>
       </button>
       <button id="btn-new" class="act-btn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-        <span>New</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Replay</span>
       </button>
+      <button id="btn-resign" class="act-btn resign" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h12l-2.5 5L16 14H4"/></svg>
+        <span>Resign</span>
+      </button>
+      <a id="btn-leave" class="act-btn" href="../index.html#ios">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Leave</span>
+      </a>
     </div>
 
     <div id="ios-tip" class="ios-tip">
@@ -571,6 +641,34 @@
     </div>
   </div>
 
+  <!-- Options Modal -->
+  <div id="options-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Options</h3>
+      <div id="opt-sound" class="opt-row" role="button" tabindex="0">
+        <span>Sound Effects</span>
+        <span id="opt-sound-pill" class="opt-pill">ON</span>
+      </div>
+      <div id="opt-flip" class="opt-row" role="button" tabindex="0">
+        <span>Flip Board</span>
+        <span id="opt-flip-pill" class="opt-pill off">OFF</span>
+      </div>
+      <button id="opt-close" class="modal-btn gold" style="width:100%;margin-top:6px;" type="button">Done</button>
+    </div>
+  </div>
+
+  <!-- iOS Update Modal (opens direct iOS slot, never home screen) -->
+  <div id="update-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="result-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      </div>
+      <h3>নতুন আপডেট এসেছে!</h3>
+      <p>Royal Chess-এর নতুন iOS ভার্সন তৈরি। নিচের Update বাটনে চাপ দিলে সরাসরি iOS স্লটে চলে যাবেন।</p>
+      <a id="ios-update-link" class="modal-btn gold" style="width:100%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;" href="https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/#ios">Update</a>
+    </div>
+  </div>
+
   <script>
   (() => {
     const PIECE_PATHS = {
@@ -615,9 +713,9 @@
     function pieceSvg(code) {
       const isW = code[0] === "w";
       const type = code[1];
-      const fill = isW ? "#fffdf6" : "#1c1917";
-      const stroke = isW ? "#241d15" : "#0e0c0a";
-      const detail = isW ? "#241d15" : "#b8ab95";
+      const fill = isW ? "#ffffff" : "#2b2a28";
+      const stroke = isW ? "#1f1e1c" : "#11100e";
+      const detail = isW ? "#1f1e1c" : "#b8b2a6";
       return `<svg viewBox="0 0 45 45" aria-hidden="true">${PIECE_PATHS[type](fill, stroke, detail)}</svg>`;
     }
 
@@ -940,10 +1038,13 @@
     let pendingPromo = null;
     let resignedInfo = null; // { winner: "w" | "b" }
     let shownResultKey = null;
+    let resultTimer = null;
+    let lastBadge = null; // { r, c, cls, symbol, label }
 
     const boardEl = document.getElementById("board");
     const statusEl = document.getElementById("status-text");
     const turnDotEl = document.getElementById("turn-dot");
+    const qualityPillEl = document.getElementById("quality-pill");
     const movePillEl = document.getElementById("move-pill");
     const capTopEl = document.getElementById("cap-top");
     const capBotEl = document.getElementById("cap-bottom");
@@ -961,12 +1062,80 @@
     const resultTitle = document.getElementById("result-title");
     const resultSub = document.getElementById("result-sub");
 
+    const CROWN_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18L2 7l6 5 4-7 4 7 6-5-1 11H3zm0 2h18v2H3v-2z"/></svg>`;
+
     function cancelAi() {
       if (aiTimer !== null) {
         clearTimeout(aiTimer);
         aiTimer = null;
       }
+      if (resultTimer !== null) {
+        clearTimeout(resultTimer);
+        resultTimer = null;
+      }
       aiBusy = false;
+    }
+
+    function evalForTurn(st, perspective) {
+      const ms = legalMoves(st);
+      if (!ms.length) {
+        if (inCheck(st.board, st.turn)) {
+          return st.turn === perspective ? -9999 : 9999;
+        }
+        return 0;
+      }
+      const raw = evalBoard(st);
+      return perspective === "w" ? raw : -raw;
+    }
+
+    function classifyMove(before, move, after) {
+      const mover = before.turn;
+      if (!legalMoves(after).length && inCheck(after.board, after.turn)) {
+        return { r: move.tr, c: move.tc, cls: "brilliant", symbol: "!!", label: "Brilliant" };
+      }
+      const all = legalMoves(before);
+      if (all.length <= 1) return null;
+
+      let bestVal = -Infinity;
+      let playedVal = -Infinity;
+      for (const m of all) {
+        const st1 = applyRaw(before, m);
+        // Fast 1-ply opponent reply penalty (captures) so blunders get caught accurately
+        const replies = legalMoves(st1);
+        let score = evalForTurn(st1, mover);
+        if (replies.length) {
+          let worst = Infinity;
+          for (const rp of replies) {
+            const val = evalForTurn(applyRaw(st1, rp), mover);
+            if (val < worst) worst = val;
+          }
+          score = worst;
+        }
+        if (score > bestVal) bestVal = score;
+        if (m.fr === move.fr && m.fc === move.fc && m.tr === move.tr && m.tc === move.tc && (m.promo || null) === (move.promo || null)) {
+          playedVal = score;
+        }
+      }
+      if (!Number.isFinite(playedVal)) return null;
+      const loss = bestVal - playedVal;
+      const movedPiece = before.board[move.fr][move.fc];
+      const wasSac = movedPiece && movedPiece[1] !== "P" && movedPiece[1] !== "K" && !move.cap && isAttacked(after.board, move.tr, move.tc, opp(mover));
+      if (loss <= 15 && wasSac && bestVal >= 80) {
+        return { r: move.tr, c: move.tc, cls: "brilliant", symbol: "!!", label: "Brilliant" };
+      }
+      if (loss <= 15 && inCheck(after.board, after.turn)) {
+        return { r: move.tr, c: move.tc, cls: "great", symbol: "!", label: "Great" };
+      }
+      if (loss <= 25) {
+        return { r: move.tr, c: move.tc, cls: "best", symbol: "★", label: "Best" };
+      }
+      if (loss >= 220) {
+        return { r: move.tr, c: move.tc, cls: "blunder", symbol: "??", label: "Blunder" };
+      }
+      if (loss >= 95) {
+        return { r: move.tr, c: move.tc, cls: "inaccuracy", symbol: "?!", label: "Inaccuracy" };
+      }
+      return null;
     }
 
     function getGameOver() {
@@ -1034,6 +1203,20 @@
       const ck = !resignedInfo && inCheck(state.board, state.turn);
       const ckKing = ck ? findKing(state.board, state.turn) : null;
       const lm = state.lastMove;
+      const mateWinner = over && over.kind !== "draw"
+        ? (resignedInfo ? resignedInfo.winner : opp(state.turn))
+        : null;
+      const winKing = mateWinner ? findKing(state.board, mateWinner) : null;
+      const loseKing = mateWinner ? findKing(state.board, opp(mateWinner)) : null;
+      const wKingDraw = over && over.kind === "draw" ? findKing(state.board, "w") : null;
+      const bKingDraw = over && over.kind === "draw" ? findKing(state.board, "b") : null;
+
+      function appendBadge(div, rd, cd, cls, contentHtml) {
+        const b = document.createElement("span");
+        b.className = "sq-badge " + cls + (rd === 0 ? " edge-top" : "") + (cd === 7 ? " edge-right" : "");
+        b.innerHTML = contentHtml;
+        div.appendChild(b);
+      }
 
       for (let rd = 0; rd < 8; rd++) {
         for (let cd = 0; cd < 8; cd++) {
@@ -1045,7 +1228,9 @@
           if (selected && selected.r === r && selected.c === c) div.classList.add("selected");
           if (hintMove && hintMove.fr === r && hintMove.fc === c) div.classList.add("hint-from");
           if (hintMove && hintMove.tr === r && hintMove.tc === c) div.classList.add("hint-to");
-          if (ckKing && ckKing.r === r && ckKing.c === c) div.classList.add("in-check");
+          if (ckKing && ckKing.r === r && ckKing.c === c) {
+            div.classList.add(mateWinner && !resignedInfo ? "in-mate" : "in-check");
+          }
 
           if (cd === 0) {
             const rk = document.createElement("span");
@@ -1075,6 +1260,17 @@
             div.appendChild(marker);
           }
 
+          // King end-state corner badges take priority over move badge on the same square
+          if (winKing && winKing.r === r && winKing.c === c) {
+            appendBadge(div, rd, cd, "mate-win", CROWN_SVG);
+          } else if (loseKing && loseKing.r === r && loseKing.c === c) {
+            appendBadge(div, rd, cd, "mate-lose", "#");
+          } else if ((wKingDraw && wKingDraw.r === r && wKingDraw.c === c) || (bKingDraw && bKingDraw.r === r && bKingDraw.c === c)) {
+            appendBadge(div, rd, cd, "draw-half", "½");
+          } else if (lastBadge && lastBadge.r === r && lastBadge.c === c) {
+            appendBadge(div, rd, cd, lastBadge.cls, lastBadge.symbol);
+          }
+
           div.addEventListener("click", () => onSquareClick(r, c));
           boardEl.appendChild(div);
         }
@@ -1082,6 +1278,13 @@
 
       turnDotEl.className = "turn-dot " + (state.turn === "w" ? "white" : "black");
       movePillEl.textContent = `Move ${Math.floor(state.ply / 2) + 1}`;
+      if (lastBadge && !over) {
+        qualityPillEl.className = "quality-pill " + lastBadge.cls;
+        qualityPillEl.textContent = `${lastBadge.symbol} ${lastBadge.label}`;
+      } else {
+        qualityPillEl.className = "quality-pill";
+        qualityPillEl.textContent = "";
+      }
       statusEl.className = "status-text" + (over ? " " + over.kind : ck ? " check" : "");
       statusEl.textContent = over
         ? over.status
@@ -1109,10 +1312,20 @@
 
       if (over && shownResultKey !== over.key) {
         shownResultKey = over.key;
-        resultBadge.className = "result-badge " + over.kind;
-        resultTitle.textContent = over.title;
-        resultSub.textContent = over.sub;
-        resultModal.classList.add("open");
+        const showPopup = () => {
+          resultTimer = null;
+          if (shownResultKey !== over.key) return;
+          resultBadge.className = "result-badge " + over.kind;
+          resultTitle.textContent = over.title;
+          resultSub.textContent = over.sub;
+          resultModal.classList.add("open");
+        };
+        if (resignedInfo) {
+          showPopup();
+        } else {
+          // Give players a moment to admire the Checkmate Crown / # / ½ badges on the board
+          resultTimer = setTimeout(showPopup, 1100);
+        }
       }
     }
 
@@ -1126,6 +1339,7 @@
       pendingPromo = null;
       resignedInfo = null;
       shownResultKey = null;
+      lastBadge = null;
       promoModal.classList.remove("open");
       resignModal.classList.remove("open");
       newModal.classList.remove("open");
@@ -1134,8 +1348,10 @@
     }
 
     function commitMove(m) {
-      history.push(cloneState(state));
+      const before = cloneState(state);
+      history.push(before);
       state = applyRaw(state, m);
+      lastBadge = classifyMove(before, m, state);
       selected = null;
       legalTargets = [];
       hintMove = null;
@@ -1150,8 +1366,10 @@
           const mv = pickBestMove(state, depth);
           aiBusy = false;
           if (mv && !resignedInfo) {
-            history.push(cloneState(state));
+            const aiBefore = cloneState(state);
+            history.push(aiBefore);
             state = applyRaw(state, mv);
+            lastBadge = classifyMove(aiBefore, mv, state);
             playTick(mv.cap ? 190 : 310, 0.06);
           }
           render();
@@ -1222,6 +1440,7 @@
       selected = null;
       legalTargets = [];
       hintMove = null;
+      lastBadge = null;
       playTick(280, 0.04);
       render();
     });
@@ -1240,8 +1459,32 @@
       render();
     });
 
-    document.getElementById("btn-flip").addEventListener("click", () => {
+    const optionsModal = document.getElementById("options-modal");
+    const optSoundPill = document.getElementById("opt-sound-pill");
+    const optFlipPill = document.getElementById("opt-flip-pill");
+
+    function syncOptionPills() {
+      optSoundPill.textContent = soundOn ? "ON" : "OFF";
+      optSoundPill.classList.toggle("off", !soundOn);
+      optFlipPill.textContent = flipped ? "ON" : "OFF";
+      optFlipPill.classList.toggle("off", !flipped);
+    }
+
+    document.getElementById("btn-options").addEventListener("click", () => {
+      syncOptionPills();
+      optionsModal.classList.add("open");
+    });
+    document.getElementById("opt-close").addEventListener("click", () => optionsModal.classList.remove("open"));
+    document.getElementById("opt-sound").addEventListener("click", () => {
+      soundOn = !soundOn;
+      localStorage.setItem("rc_ios_sound", soundOn ? "on" : "off");
+      renderSoundBtn();
+      syncOptionPills();
+      if (soundOn) playTick(480, 0.04);
+    });
+    document.getElementById("opt-flip").addEventListener("click", () => {
       flipped = !flipped;
+      syncOptionPills();
       playTick(440, 0.03);
       render();
     });
@@ -1255,6 +1498,21 @@
 
     document.getElementById("result-view").addEventListener("click", () => resultModal.classList.remove("open"));
     document.getElementById("result-new").addEventListener("click", resetGame);
+
+    // Check version.json on launch and route iOS updates straight to the #ios slot
+    const CURRENT_IOS_VERSION = 2;
+    fetch("../version.json?t=" + Date.now(), { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (data && Number(data.iosVersionCode) > CURRENT_IOS_VERSION) {
+          const link = document.getElementById("ios-update-link");
+          if (data.iosSlotUrl && String(data.iosSlotUrl).startsWith("https://")) {
+            link.href = data.iosSlotUrl;
+          }
+          document.getElementById("update-modal").classList.add("open");
+        }
+      })
+      .catch(() => {});
 
     const iosTip = document.getElementById("ios-tip");
     const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;

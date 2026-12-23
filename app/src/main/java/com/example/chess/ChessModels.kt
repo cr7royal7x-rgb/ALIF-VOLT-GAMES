@@ -151,3 +151,11 @@ data class PuzzleDefinition(
     val xpReward: Int,
     val difficultyBn: String
 )
+
+enum class MoveQuality(val symbol: String, val label: String) {
+    BRILLIANT("!!", "Brilliant"),
+    GREAT("!", "Great"),
+    BEST("★", "Best"),
+    INACCURACY("?!", "Inaccuracy"),
+    BLUNDER("??", "Blunder")
+}

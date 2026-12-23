@@ -12,6 +12,7 @@ data class AppUpdateInfo(
     val versionName: String,
     val apkUrl: String,
     val websiteUrl: String,
+    val androidSlotUrl: String,
     val notes: String,
     val isForced: Boolean
 )
@@ -21,6 +22,8 @@ object AppUpdateChecker {
         "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/version.json"
     const val DEFAULT_WEBSITE_URL =
         "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/"
+    const val DEFAULT_ANDROID_SLOT_URL =
+        "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/#games"
 
     /**
      * Silently checks the hosted version.json on GitHub Pages.
@@ -49,20 +52,23 @@ object AppUpdateChecker {
             val apkUrl = json.optString("apkUrl", "").trim()
             val websiteUrl = json.optString("websiteUrl", DEFAULT_WEBSITE_URL).trim()
                 .ifEmpty { DEFAULT_WEBSITE_URL }
+            val rawAndroidSlot = json.optString("androidSlotUrl", DEFAULT_ANDROID_SLOT_URL).trim()
+            val androidSlotUrl = rawAndroidSlot.ifEmpty { DEFAULT_ANDROID_SLOT_URL }
             val notes = json.optString(
                 "notes",
-                "A newer version of Royal Chess is available. Please update to continue playing."
+                "নতুন আপডেট এসেছে! খেলতে চালিয়ে যেতে নিচের Update বাটনে চাপুন।"
             )
 
             val needsUpdate = remoteCode > BuildConfig.VERSION_CODE
             val forced = forceFlag || BuildConfig.VERSION_CODE < minSupported
 
-            if (needsUpdate && (apkUrl.startsWith("https://") || websiteUrl.startsWith("https://"))) {
+            if (needsUpdate && (androidSlotUrl.startsWith("https://") || apkUrl.startsWith("https://"))) {
                 AppUpdateInfo(
                     versionCode = remoteCode,
                     versionName = remoteName,
                     apkUrl = apkUrl,
                     websiteUrl = websiteUrl,
+                    androidSlotUrl = androidSlotUrl,
                     notes = notes,
                     isForced = forced
                 )

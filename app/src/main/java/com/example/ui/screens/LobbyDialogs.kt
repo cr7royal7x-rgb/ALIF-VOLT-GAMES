@@ -180,26 +180,52 @@ private fun ProfilePopupDialog(
                 }
             }
 
-            // Editable Name
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = nameInput,
-                    onValueChange = { nameInput = it.take(20) },
-                    label = { Text("Your Name") },
-                    singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = ChessGreen,
-                        unfocusedBorderColor = ObsidianBorder,
-                        focusedTextColor = IvoryText,
-                        unfocusedTextColor = IvoryText
-                    ),
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                GoldPrimaryButton(
-                    text = "Save",
-                    onClick = { viewModel.updatePlayerName(nameInput) }
-                )
+            // Editable Name (costs coins on every name change; popup closes automatically on Save)
+            val trimmedInput = nameInput.trim()
+            val isChangingName = trimmedInput.isNotEmpty() && trimmedInput != state.playerName
+            val canAffordRename = state.coins >= GameCatalog.NAME_CHANGE_COST
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = nameInput,
+                        onValueChange = { nameInput = it.take(20) },
+                        label = { Text("Your Name") },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = ChessGreen,
+                            unfocusedBorderColor = ObsidianBorder,
+                            focusedTextColor = IvoryText,
+                            unfocusedTextColor = IvoryText
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    GoldPrimaryButton(
+                        text = "Save",
+                        onClick = { viewModel.updatePlayerName(nameInput) },
+                        testTag = "save_player_name_button"
+                    )
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.MonetizationOn,
+                        contentDescription = null,
+                        tint = if (isChangingName && !canAffordRename) CrimsonRuby else RoyalGoldBright,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = if (isChangingName && !canAffordRename) {
+                            "Need ${GameCatalog.NAME_CHANGE_COST} coins to change name"
+                        } else {
+                            "Name change cost: ${GameCatalog.NAME_CHANGE_COST} coins"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isChangingName && !canAffordRename) CrimsonRuby else ParchmentMuted
+                    )
+                }
             }
 
             // Match Stats Grid

@@ -13,6 +13,7 @@ import com.example.chess.ChessMove
 import com.example.chess.GameMode
 import com.example.chess.GameStatus
 import com.example.chess.HintResult
+import com.example.chess.MoveQuality
 import com.example.chess.PieceColor
 import com.example.chess.PieceType
 import com.example.chess.PuzzleBank
@@ -95,6 +96,7 @@ data class InGameUiState(
     val hintInfo: HintResult? = null,
     val isHintThinking: Boolean = false,
     val lastMoveWasDrag: Boolean = false,
+    val lastMoveBadge: Pair<Square, MoveQuality>? = null,
     val pendingPromotion: Pair<Square, Square>? = null,
     val whiteTimeSeconds: Int = 600,
     val blackTimeSeconds: Int = 600,
@@ -697,20 +699,28 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
             return
         }
 
-        val nextBoard = ChessEngine.applyMove(game.boardState, move)
+        val beforeBoard = game.boardState
+        val nextBoard = ChessEngine.applyMove(beforeBoard, move)
         playMoveSound(move, nextBoard.status)
+
+        val immediateBadge: Pair<Square, MoveQuality>? =
+            if (nextBoard.status is GameStatus.Checkmate) move.to to MoveQuality.BRILLIANT else null
 
         _inGameState.update {
             it?.copy(
                 boardState = nextBoard,
-                history = it.history + game.boardState,
+                history = it.history + beforeBoard,
                 selectedSquare = null,
                 legalTargets = emptyList(),
                 hintMove = null,
                 hintInfo = null,
                 isHintThinking = false,
-                lastMoveWasDrag = wasDrag
+                lastMoveWasDrag = wasDrag,
+                lastMoveBadge = immediateBadge
             )
+        }
+        if (nextBoard.status !is GameStatus.Checkmate) {
+            scheduleMoveClassification(beforeBoard, move, nextBoard)
         }
 
         if (game.config.mode == GameMode.ONLINE && game.config.onlineMatchId != null) {
@@ -782,6 +792,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                 hintInfo = null,
                 isHintThinking = false,
                 lastMoveWasDrag = wasDrag,
+                lastMoveBadge = move.to to MoveQuality.BEST,
                 puzzleStepIndex = nextStep,
                 puzzleFeedback = "Great move!"
             )
@@ -843,18 +854,25 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                 _inGameState.update { it?.copy(isAiThinking = false) }
                 return@launch
             }
-            val nextBoard = ChessEngine.applyMove(latest.boardState, chosen)
+            val beforeAi = latest.boardState
+            val nextBoard = ChessEngine.applyMove(beforeAi, chosen)
             playMoveSound(chosen, nextBoard.status)
+            val immediateBadge: Pair<Square, MoveQuality>? =
+                if (nextBoard.status is GameStatus.Checkmate) chosen.to to MoveQuality.BRILLIANT else null
             _inGameState.update {
                 it?.copy(
                     boardState = nextBoard,
-                    history = it.history + latest.boardState,
+                    history = it.history + beforeAi,
                     isAiThinking = false,
                     hintMove = null,
                     hintInfo = null,
                     isHintThinking = false,
-                    lastMoveWasDrag = false
+                    lastMoveWasDrag = false,
+                    lastMoveBadge = immediateBadge
                 )
+            }
+            if (nextBoard.status !is GameStatus.Checkmate) {
+                scheduleMoveClassification(beforeAi, chosen, nextBoard)
             }
             if (chosen.isCapture && Random.nextFloat() < 0.35f) {
                 showOpponentEmoji(listOf("😎", "🔥", "🤔", "👏").random())
@@ -925,6 +943,11 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
         if (isWin) sound.playVictory() else sound.playDefeat()
 
         viewModelScope.launch {
+            if (status is GameStatus.Checkmate || isDraw) {
+                delay(1150L)
+            }
+            val latest = _inGameState.value ?: return@launch
+            if (latest.resultRecorded) return@launch
             val outcome = repository.recordMatchResult(
                 isWin = isWin,
                 isDraw = isDraw,
@@ -933,6 +956,19 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                 xpEarned = xp
             )
             _inGameState.update { it?.copy(resultOutcome = outcome, resultRecorded = true) }
+        }
+    }
+
+    private fun scheduleMoveClassification(before: BoardState, move: ChessMove, after: BoardState) {
+        val targetKey = after.positionKey()
+        viewModelScope.launch {
+            val badge = withContext(Dispatchers.Default) {
+                ChessAi.classifyMove(before, move, after)
+            } ?: return@launch
+            val latest = _inGameState.value ?: return@launch
+            if (latest.boardState.positionKey() == targetKey) {
+                _inGameState.update { it?.copy(lastMoveBadge = move.to to badge) }
+            }
         }
     }
 
@@ -1070,6 +1106,7 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                     hintMove = null,
                     hintInfo = null,
                     isHintThinking = false,
+                    lastMoveBadge = null,
                     puzzleStepIndex = (it.puzzleStepIndex - stepsBack).coerceAtLeast(0),
                     puzzleFeedback = null
                 )
@@ -1128,8 +1165,22 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
 
     fun updatePlayerName(name: String) {
         viewModelScope.launch {
-            repository.updateName(name)
-            emitToast("Name saved!")
+            when (val result = repository.updateName(name)) {
+                is PlayerRepository.NameChangeResult.Success -> {
+                    sound.playCoin()
+                    closeDialog()
+                    emitToast("Name saved! (-${result.coinsSpent} coins)")
+                }
+                PlayerRepository.NameChangeResult.Unchanged -> {
+                    closeDialog()
+                }
+                PlayerRepository.NameChangeResult.Empty -> {
+                    emitToast("Please enter a valid name.")
+                }
+                is PlayerRepository.NameChangeResult.NotEnoughCoins -> {
+                    emitToast("Need ${result.requiredCoins} coins to change name.")
+                }
+            }
         }
     }
 

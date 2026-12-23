@@ -146,10 +146,10 @@ object GameCatalog {
         PieceSetItem(
             id = "ps_classic",
             nameBn = "Staunton Classic",
-            whiteFill = Color(0xFFFBF7EE),
-            whiteStroke = Color(0xFF24201C),
-            blackFill = Color(0xFF2C2B29),
-            blackStroke = Color(0xFF121110),
+            whiteFill = Color(0xFFFFFFFF),
+            whiteStroke = Color(0xFF1F1E1C),
+            blackFill = Color(0xFF2B2A28),
+            blackStroke = Color(0xFF11100E),
             accent = Color(0xFFD4AF37),
             priceCoins = 0,
             isDefault = true
@@ -209,6 +209,7 @@ object GameCatalog {
     const val HINT_PACK_QTY = 3
     const val UNDO_PACK_PRICE = 90
     const val UNDO_PACK_QTY = 3
+    const val NAME_CHANGE_COST = 50
 
     val chatEmojis: List<String> = listOf("👏", "🔥", "😄", "🤔", "😎", "😮", "👑", "🤝")
 

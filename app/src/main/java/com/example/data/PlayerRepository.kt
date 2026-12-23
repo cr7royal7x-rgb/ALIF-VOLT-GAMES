@@ -103,11 +103,27 @@ class PlayerRepository(
         }
     }
 
-    suspend fun updateName(newName: String) {
+    sealed class NameChangeResult {
+        data class Success(val newName: String, val coinsSpent: Int) : NameChangeResult()
+        data object Unchanged : NameChangeResult()
+        data object Empty : NameChangeResult()
+        data class NotEnoughCoins(val requiredCoins: Int) : NameChangeResult()
+    }
+
+    suspend fun updateName(newName: String): NameChangeResult {
         val clean = newName.trim().take(20)
-        if (clean.isEmpty()) return
+        if (clean.isEmpty()) return NameChangeResult.Empty
         val current = getOrCreate()
-        profileDao.upsertProfile(current.copy(playerName = clean))
+        if (clean == current.playerName) return NameChangeResult.Unchanged
+        val cost = GameCatalog.NAME_CHANGE_COST
+        if (current.coins < cost) return NameChangeResult.NotEnoughCoins(cost)
+        profileDao.upsertProfile(
+            current.copy(
+                playerName = clean,
+                coins = current.coins - cost
+            )
+        )
+        return NameChangeResult.Success(newName = clean, coinsSpent = cost)
     }
 
     suspend fun equipAvatar(id: String) {
