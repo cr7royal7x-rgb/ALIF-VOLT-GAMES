@@ -34,13 +34,15 @@ object AppUpdateChecker {
     suspend fun checkForUpdate(): AppUpdateInfo? = withContext(Dispatchers.IO) {
         var conn: HttpURLConnection? = null
         try {
-            val url = URL(VERSION_URL)
+            val freshUrl = "$VERSION_URL?t=${System.currentTimeMillis()}"
+            val url = URL(freshUrl)
             conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 5000
                 readTimeout = 5000
                 useCaches = false
-                setRequestProperty("Cache-Control", "no-cache")
+                setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
+                setRequestProperty("Pragma", "no-cache")
             }
             if (conn.responseCode != HttpURLConnection.HTTP_OK) return@withContext null
             val body = conn.inputStream.bufferedReader().use { it.readText() }

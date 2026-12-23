@@ -173,10 +173,17 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
                 sound.enabled = state.soundEnabled
             }
         }
-        viewModelScope.launch {
-            _availableUpdate.value = AppUpdateChecker.checkForUpdate()
-        }
+        checkForUpdate()
         startAppLaunchLoading()
+    }
+
+    fun checkForUpdate() {
+        viewModelScope.launch {
+            val latest = AppUpdateChecker.checkForUpdate()
+            if (latest != null) {
+                _availableUpdate.value = latest
+            }
+        }
     }
 
     fun dismissUpdateDialog() {
