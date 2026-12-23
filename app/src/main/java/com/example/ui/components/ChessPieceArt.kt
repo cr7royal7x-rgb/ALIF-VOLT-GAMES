@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -53,18 +54,26 @@ fun DrawScope.drawChessPiece(
     cellSize: Float
 ) {
     val isWhite = color == PieceColor.WHITE
-    val fill = if (isWhite) pieceSet.whiteFill else pieceSet.blackFill
+    val baseFill = if (isWhite) pieceSet.whiteFill else pieceSet.blackFill
+    val fillTop = if (isWhite) Color(0xFFFFFFFF) else Color(0xFF747474)
+    val fillMid = baseFill
+    val fillBottom = if (isWhite) Color(0xFFD6D4CE) else Color(0xFF333333)
     val stroke = if (isWhite) pieceSet.whiteStroke else pieceSet.blackStroke
-    val detailStroke = if (isWhite) stroke.copy(alpha = 0.72f) else Color(0xFFDDD8D0).copy(alpha = 0.58f)
-    val rimLight = if (isWhite) Color(0xFFFFFFFF) else Color(0xFF9A9691)
-    val rightShade = if (isWhite) Color(0x4DD2CFC8) else Color(0x451D1B1A)
-    val shadowColor = Color(0x38000000)
+    val detailStroke = if (isWhite) Color(0xFF1A1A1A) else Color(0xFF121212)
+    val rimLight = if (isWhite) Color(0xFFFFFFFF) else Color(0xFF8E8E8E)
+    val rightShade = if (isWhite) Color(0x2EC6C4BE) else Color(0x360E0E0E)
+    val shadowColor = Color(0x2A000000)
 
     val s = cellSize
     val ox = topLeft.x
     val oy = topLeft.y
-    val outlineW = (s * 0.042f).coerceAtLeast(1.3f)
-    val detailW = (s * 0.030f).coerceAtLeast(1.0f)
+    val fillBrush = Brush.linearGradient(
+        colors = listOf(fillTop, fillMid, fillBottom),
+        start = Offset(ox + s * 0.22f, oy + s * 0.14f),
+        end = Offset(ox + s * 0.80f, oy + s * 0.88f)
+    )
+    val outlineW = (s * 0.048f).coerceAtLeast(1.5f)
+    val detailW = (s * 0.036f).coerceAtLeast(1.15f)
     val outline = Stroke(width = outlineW, cap = StrokeCap.Round, join = StrokeJoin.Round)
     val detail = Stroke(width = detailW, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
@@ -73,8 +82,8 @@ fun DrawScope.drawChessPiece(
 
     // Draw subtle grounded contact shadow under the base
     withTransform({
-        translate(left = 0f, top = s * 0.020f)
-        scale(scaleX = 1.12f, scaleY = 1.12f, pivot = Offset(ox + s * 0.50f, oy + s * 0.87f))
+        translate(left = 0f, top = s * 0.015f)
+        scale(scaleX = 1.11f, scaleY = 1.11f, pivot = Offset(ox + s * 0.50f, oy + s * 0.87f))
     }) {
         drawOval(
             color = Color(0x2E000000),
@@ -108,9 +117,9 @@ fun DrawScope.drawChessPiece(
             }
 
             // Fill
-            drawPath(body, color = fill)
-            drawRoundRect(color = fill, topLeft = Offset(collarLeft, collarTop), size = collarSize, cornerRadius = collarRadius)
-            drawCircle(color = fill, radius = headRadius, center = headCenter)
+            drawPath(body, brush = fillBrush)
+            drawRoundRect(brush = fillBrush, topLeft = Offset(collarLeft, collarTop), size = collarSize, cornerRadius = collarRadius)
+            drawCircle(brush = fillBrush, radius = headRadius, center = headCenter)
 
             // Soft right-side shading for 3D clarity
             val shade = Path().apply {
@@ -177,7 +186,7 @@ fun DrawScope.drawChessPiece(
                 drawPath(rook, color = shadowColor)
             }
 
-            drawPath(rook, color = fill)
+            drawPath(rook, brush = fillBrush)
 
             // Right-edge subtle shadow facet
             val shade = Path().apply {
@@ -234,7 +243,7 @@ fun DrawScope.drawChessPiece(
                 drawPath(knight, color = shadowColor)
             }
 
-            drawPath(knight, color = fill)
+            drawPath(knight, brush = fillBrush)
 
             // Crisp mane highlight strip on back edge
             val mane = Path().apply {
@@ -256,10 +265,10 @@ fun DrawScope.drawChessPiece(
             }
             drawPath(maneLine, color = detailStroke, style = detail)
 
-            // Eye & Nostril
-            val featureColor = if (isWhite) stroke else Color(0xFFE6E8EC)
-            drawCircle(color = featureColor, radius = s * 0.028f, center = Offset(px(0.385f), py(0.315f)))
-            drawCircle(color = featureColor, radius = s * 0.022f, center = Offset(px(0.235f), py(0.495f)))
+            // Eye & Nostril (crisp dark charcoal/black on both sets matching the screenshot)
+            val featureColor = Color(0xFF141414)
+            drawCircle(color = featureColor, radius = s * 0.030f, center = Offset(px(0.385f), py(0.315f)))
+            drawCircle(color = featureColor, radius = s * 0.024f, center = Offset(px(0.235f), py(0.495f)))
 
             // Mouth / jawline crease
             drawLine(
@@ -306,9 +315,9 @@ fun DrawScope.drawChessPiece(
                 drawPath(base, color = shadowColor)
             }
 
-            drawCircle(color = fill, radius = finialRadius, center = finialCenter)
-            drawPath(head, color = fill)
-            drawPath(base, color = fill)
+            drawCircle(brush = fillBrush, radius = finialRadius, center = finialCenter)
+            drawPath(head, brush = fillBrush)
+            drawPath(base, brush = fillBrush)
 
             // Right-side shading on mitre
             val shade = Path().apply {
@@ -325,10 +334,10 @@ fun DrawScope.drawChessPiece(
             drawPath(head, color = stroke, style = outline)
             drawPath(base, color = stroke, style = outline)
 
-            // Signature crisp cross inside mitre
-            val crossColor = if (isWhite) stroke else Color(0xFFE6E8EC)
-            drawLine(crossColor, Offset(px(0.50f), py(0.385f)), Offset(px(0.50f), py(0.54f)), strokeWidth = detailW * 1.1f, cap = StrokeCap.Round)
-            drawLine(crossColor, Offset(px(0.425f), py(0.46f)), Offset(px(0.575f), py(0.46f)), strokeWidth = detailW * 1.1f, cap = StrokeCap.Round)
+            // Signature crisp cross inside mitre (bold dark cross matching the screenshot)
+            val crossColor = Color(0xFF141414)
+            drawLine(crossColor, Offset(px(0.50f), py(0.38f)), Offset(px(0.50f), py(0.545f)), strokeWidth = detailW * 1.25f, cap = StrokeCap.Round)
+            drawLine(crossColor, Offset(px(0.42f), py(0.46f)), Offset(px(0.58f), py(0.46f)), strokeWidth = detailW * 1.25f, cap = StrokeCap.Round)
 
             // Neck band
             drawLine(detailStroke, Offset(px(0.39f), py(0.62f)), Offset(px(0.61f), py(0.62f)), strokeWidth = detailW, cap = StrokeCap.Round)
@@ -366,8 +375,8 @@ fun DrawScope.drawChessPiece(
                 tips.forEach { drawCircle(color = shadowColor, radius = tipR, center = it) }
             }
 
-            drawPath(crown, color = fill)
-            tips.forEach { drawCircle(color = fill, radius = tipR, center = it) }
+            drawPath(crown, brush = fillBrush)
+            tips.forEach { drawCircle(brush = fillBrush, radius = tipR, center = it) }
 
             // Right facet shading
             val shade = Path().apply {
@@ -424,16 +433,14 @@ fun DrawScope.drawChessPiece(
                 drawPath(king, color = shadowColor)
             }
 
-            // Solid bold cross (stroke outline + inner fill)
-            drawPath(crossVert, color = stroke, style = Stroke(width = outlineW * 1.85f, cap = StrokeCap.Round))
-            drawPath(crossHoriz, color = stroke, style = Stroke(width = outlineW * 1.85f, cap = StrokeCap.Round))
-            drawPath(crossVert, color = fill, style = Stroke(width = outlineW * 0.85f, cap = StrokeCap.Round))
-            drawPath(crossHoriz, color = fill, style = Stroke(width = outlineW * 0.85f, cap = StrokeCap.Round))
+            // Solid bold cross (crisp dark cross on both white and black sets matching screenshot)
+            drawPath(crossVert, color = stroke, style = Stroke(width = outlineW * 1.65f, cap = StrokeCap.Round))
+            drawPath(crossHoriz, color = stroke, style = Stroke(width = outlineW * 1.65f, cap = StrokeCap.Round))
 
-            drawCircle(color = fill, radius = domeRadius, center = domeCenter)
+            drawCircle(brush = fillBrush, radius = domeRadius, center = domeCenter)
             drawCircle(color = stroke, radius = domeRadius, center = domeCenter, style = outline)
 
-            drawPath(king, color = fill)
+            drawPath(king, brush = fillBrush)
 
             // Right lobe subtle shading
             val shade = Path().apply {

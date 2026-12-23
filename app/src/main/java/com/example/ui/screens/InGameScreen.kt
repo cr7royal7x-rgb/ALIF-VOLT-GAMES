@@ -732,9 +732,9 @@ private fun ChessBoardCanvas(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(4.dp))
+                .clip(RoundedCornerShape(3.dp))
                 .background(ObsidianBg)
-                .border(1.5.dp, boardTheme.borderColor, RoundedCornerShape(4.dp))
+                .border(2.5.dp, boardTheme.borderColor, RoundedCornerShape(3.dp))
         ) {
             Canvas(
                 modifier = Modifier
@@ -1161,43 +1161,21 @@ private fun Glossy3DBadgeCircle(
     testTag: String,
     content: @Composable () -> Unit
 ) {
+    // Medium-bold crisp 2D tournament badge matching the bold piece outlines
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(size)
-            .shadow(elevation = 6.dp, shape = CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
+            .shadow(elevation = 4.dp, shape = CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
             .clip(CircleShape)
+            .background(palette.base)
             .border(
-                width = 0.8.dp,
-                color = Color.White.copy(alpha = 0.28f),
+                width = 2.dp,
+                color = Color(0xFF181818),
                 shape = CircleShape
             )
             .testTag(testTag)
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val r = this.size.minDimension / 2f
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(palette.highlight, palette.base, palette.deep),
-                    center = Offset(this.size.width * 0.34f, this.size.height * 0.26f),
-                    radius = r * 1.48f
-                ),
-                radius = r
-            )
-        }
-        // Subtle top gloss sheen for 3D pill depth
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = size * 0.08f)
-                .size(width = size * 0.54f, height = size * 0.20f)
-                .clip(CircleShape)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.32f), Color.Transparent)
-                    )
-                )
-        )
         content()
     }
 }
@@ -1210,7 +1188,7 @@ private fun BoardCornerBadgesOverlay(
 ) {
     val state = game.boardState
     val cellDp = boardSize / 8f
-    val badgeSize = (cellDp * 0.54f).coerceIn(24.dp, 34.dp)
+    val badgeSize = (cellDp * 0.56f).coerceIn(26.dp, 36.dp)
 
     fun badgeTopLeft(sq: Square): Pair<androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp> {
         val rDisp = if (flipped) 7 - sq.row else sq.row

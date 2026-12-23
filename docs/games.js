@@ -35,7 +35,7 @@ window.GAMES_CATALOG = [
     status: "live",
     featured: true,
     icon: "assets/royal-chess-icon.png",
-    version: "3.4",
+    version: "3.5",
     size: "21.0 MB",
     androidMin: "Android 7.0+",
     sourceTag: "GITHUB RELEASE",

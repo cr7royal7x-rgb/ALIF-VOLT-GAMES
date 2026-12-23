@@ -106,10 +106,10 @@ object GameCatalog {
         BoardThemeItem(
             id = "bd_walnut",
             nameBn = "Grandmaster Walnut",
-            lightSquare = Color(0xFFEDE2CC),
-            darkSquare = Color(0xFF6B4C35),
-            borderColor = Color(0xFF3A281C),
-            highlightLastMove = Color(0x6CE4BC56),
+            lightSquare = Color(0xFFF0D9B5),
+            darkSquare = Color(0xFFB58863),
+            borderColor = Color(0xFF121212),
+            highlightLastMove = Color(0x70E5C45A),
             priceCoins = 0,
             isDefault = true
         ),
@@ -146,10 +146,10 @@ object GameCatalog {
         PieceSetItem(
             id = "ps_classic",
             nameBn = "Staunton Classic",
-            whiteFill = Color(0xFFFFFFFF),
-            whiteStroke = Color(0xFF3E3C3A),
-            blackFill = Color(0xFF575452),
-            blackStroke = Color(0xFF262423),
+            whiteFill = Color(0xFFF5F4F0),
+            whiteStroke = Color(0xFF181818),
+            blackFill = Color(0xFF5C5C5C),
+            blackStroke = Color(0xFF141414),
             accent = Color(0xFFD4AF37),
             priceCoins = 0,
             isDefault = true

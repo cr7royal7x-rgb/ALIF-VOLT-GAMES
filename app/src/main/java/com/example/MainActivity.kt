@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
@@ -31,10 +32,17 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -67,9 +75,13 @@ import com.example.ui.theme.RoyalChessTheme
 import com.example.ui.theme.RoyalGold
 import com.example.ui.theme.RoyalGoldBright
 import com.example.ui.theme.RoyalGoldDark
+import com.example.update.ApkDownloadState
 import com.example.update.AppUpdateInfo
+import com.example.update.InAppApkUpdater
 import com.example.viewmodel.AppScreen
 import com.example.viewmodel.RoyalChessViewModel
+import kotlinx.coroutines.launch
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -177,10 +189,10 @@ private fun RoyalChessApp(
 
         val update = availableUpdate
         if (update != null && update.isForced) {
-            // Non-dismissible Update popup: opens Android Download APK slot (#games) directly
+            // Non-dismissible Update popup: downloads & installs APK directly inside the app!
             ForceUpdateBlockingDialog(
                 update = update,
-                onUpdateClick = { openExternalUrl(update.androidSlotUrl) }
+                onFallbackBrowserClick = { openExternalUrl(update.androidSlotUrl) }
             )
         } else if (screen is AppScreen.Lobby && update != null) {
             AlertDialog(
@@ -232,8 +244,65 @@ private fun RoyalChessApp(
 @Composable
 private fun ForceUpdateBlockingDialog(
     update: AppUpdateInfo,
-    onUpdateClick: () -> Unit
+    onFallbackBrowserClick: () -> Unit
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var downloadState by remember { mutableStateOf<ApkDownloadState>(ApkDownloadState.Idle) }
+
+    // Auto-resume installation as soon as the user enables "Install unknown apps" and returns
+    DisposableEffect(lifecycleOwner, downloadState) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val pending = downloadState as? ApkDownloadState.NeedsInstallPermission
+                if (pending != null && InAppApkUpdater.canInstallUnknownApps(context)) {
+                    InAppApkUpdater.launchApkInstaller(context, pending.file)
+                    downloadState = ApkDownloadState.ReadyToInstall(pending.file)
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    fun startDirectUpdate() {
+        if (downloadState is ApkDownloadState.Downloading) return
+        val existing = when (val s = downloadState) {
+            is ApkDownloadState.ReadyToInstall -> s.file
+            is ApkDownloadState.NeedsInstallPermission -> s.file
+            else -> null
+        }
+        if (existing != null && existing.exists()) {
+            if (!InAppApkUpdater.canInstallUnknownApps(context)) {
+                downloadState = ApkDownloadState.NeedsInstallPermission(existing)
+                InAppApkUpdater.openInstallPermissionSettings(context)
+            } else {
+                InAppApkUpdater.launchApkInstaller(context, existing)
+            }
+            return
+        }
+
+        val apkLink = update.apkUrl.ifBlank { InAppApkUpdater.DEFAULT_APK_URL }
+        downloadState = ApkDownloadState.Downloading(percent = 0, downloadedMb = 0f, totalMb = 0f)
+        scope.launch {
+            val result = InAppApkUpdater.downloadApk(context, apkLink) { pct, dlMb, totalMb ->
+                downloadState = ApkDownloadState.Downloading(pct, dlMb, totalMb)
+            }
+            result.onSuccess { apkFile ->
+                if (!InAppApkUpdater.canInstallUnknownApps(context)) {
+                    downloadState = ApkDownloadState.NeedsInstallPermission(apkFile)
+                    InAppApkUpdater.openInstallPermissionSettings(context)
+                } else {
+                    downloadState = ApkDownloadState.ReadyToInstall(apkFile)
+                    InAppApkUpdater.launchApkInstaller(context, apkFile)
+                }
+            }.onFailure { err ->
+                downloadState = ApkDownloadState.Error(err.message ?: "ডাউনলোড হয়নি")
+            }
+        }
+    }
+
     Dialog(
         onDismissRequest = { /* Mandatory update cannot be dismissed */ },
         properties = DialogProperties(
@@ -294,19 +363,110 @@ private fun ForceUpdateBlockingDialog(
                         color = RoyalGoldBright
                     )
                 }
-                Text(
-                    text = "গেমের নতুন ভার্সন প্রকাশ হয়েছে। খেলতে চালিয়ে যেতে নিচের Update বাটনে চাপুন — সরাসরি Android ডাউনলোড APK স্লটে নিয়ে যাবে।",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ParchmentMuted,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(6.dp))
-                GoldPrimaryButton(
-                    text = "Update",
-                    onClick = onUpdateClick,
-                    modifier = Modifier.fillMaxWidth(),
-                    testTag = "force_update_website_button"
-                )
+
+                when (val s = downloadState) {
+                    is ApkDownloadState.Idle -> {
+                        Text(
+                            text = "নিচের Update বাটনে চাপলেই গেমের ভেতর থেকেই সরাসরি নতুন ভার্সন ডাউনলোড ও ইনস্টল হবে।",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = ParchmentMuted,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        GoldPrimaryButton(
+                            text = "Update",
+                            onClick = ::startDirectUpdate,
+                            modifier = Modifier.fillMaxWidth(),
+                            testTag = "force_update_website_button"
+                        )
+                    }
+                    is ApkDownloadState.Downloading -> {
+                        val sizeText = if (s.totalMb > 0f) {
+                            String.format(Locale.US, "%d%% · %.1f / %.1f MB", s.percent, s.downloadedMb, s.totalMb)
+                        } else {
+                            String.format(Locale.US, "ডাউনলোড হচ্ছে... %.1f MB", s.downloadedMb)
+                        }
+                        Text(
+                            text = "আপডেট ডাউনলোড হচ্ছে, একটু অপেক্ষা করুন...",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = RoyalGoldBright,
+                            textAlign = TextAlign.Center
+                        )
+                        LinearProgressIndicator(
+                            progress = { if (s.totalMb > 0f) s.percent / 100f else 0f },
+                            color = RoyalGoldBright,
+                            trackColor = Color(0xFF2B2F3A),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp)
+                                .clip(RoundedCornerShape(50))
+                        )
+                        Text(
+                            text = sizeText,
+                            fontFamily = JetBrainsMono,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            color = IvoryText
+                        )
+                    }
+                    is ApkDownloadState.NeedsInstallPermission -> {
+                        Text(
+                            text = "ডাউনলোড শেষ! ইনস্টল করতে সেটিংস থেকে \"Allow from this source\" অন করে ফিরে আসুন।",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = RoyalGoldBright,
+                            textAlign = TextAlign.Center
+                        )
+                        GoldPrimaryButton(
+                            text = "Allow & Install",
+                            onClick = ::startDirectUpdate,
+                            modifier = Modifier.fillMaxWidth(),
+                            testTag = "force_update_allow_button"
+                        )
+                    }
+                    is ApkDownloadState.ReadyToInstall -> {
+                        Text(
+                            text = "ডাউনলোড সম্পূর্ণ! ইনস্টল স্ক্রিন না এলে নিচের বাটনে চাপুন।",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = ParchmentMuted,
+                            textAlign = TextAlign.Center
+                        )
+                        GoldPrimaryButton(
+                            text = "Install Now",
+                            onClick = ::startDirectUpdate,
+                            modifier = Modifier.fillMaxWidth(),
+                            testTag = "force_update_install_button"
+                        )
+                    }
+                    is ApkDownloadState.Error -> {
+                        Text(
+                            text = "সরাসরি ডাউনলোডে সমস্যা হয়েছে। আবার চেষ্টা করুন অথবা ব্রাউজার দিয়ে নামান।",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color(0xFFFF8E99),
+                            textAlign = TextAlign.Center
+                        )
+                        GoldPrimaryButton(
+                            text = "Retry Update",
+                            onClick = {
+                                downloadState = ApkDownloadState.Idle
+                                startDirectUpdate()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            testTag = "force_update_retry_button"
+                        )
+                    }
+                }
+
+                TextButton(
+                    onClick = onFallbackBrowserClick,
+                    modifier = Modifier.testTag("force_update_browser_fallback")
+                ) {
+                    Text(
+                        text = "Browser দিয়ে ডাউনলোড",
+                        color = ParchmentMuted.copy(alpha = 0.78f),
+                        fontSize = 12.sp
+                    )
+                }
+
                 Text(
                     text = "আপডেট করলেও আপনার কয়েন, নাম ও সব সেভ করা প্রোগ্রেস নিরাপদ থাকবে।",
                     style = MaterialTheme.typography.bodySmall,
