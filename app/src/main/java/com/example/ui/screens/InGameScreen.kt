@@ -142,8 +142,12 @@ fun InGameScreen(
     val haptics = LocalHapticFeedback.current
     val boardTheme = GameCatalog.boardById(playerState.selectedBoardId)
     val pieceSet = GameCatalog.pieceSetById(playerState.selectedPieceSetId)
-    val flipped = game.config.playerColor == PieceColor.BLACK &&
+    val autoFlipped = game.config.playerColor == PieceColor.BLACK &&
         (game.config.mode == GameMode.COMPUTER || game.config.mode == GameMode.ONLINE)
+    var manualFlip by remember(game.config.mode, game.config.playerColor, game.config.onlineMatchId) {
+        mutableStateOf(false)
+    }
+    val flipped = if (manualFlip) !autoFlipped else autoFlipped
     val isMatchActive = game.boardState.status is GameStatus.Active || game.boardState.status is GameStatus.Check
 
     BackHandler {
@@ -297,7 +301,7 @@ fun InGameScreen(
                     }
                 }
 
-                // Flush Matte Bottom Action Bar: Options | Hint | Undo | Replay | Resign | Leave
+                // Clean Bottom Action Bar: Undo | Hint | Resign | New | Options | Leave
                 InGameActionBar(
                     canHint = isMatchActive && !game.isAiThinking && !game.isHintThinking,
                     hintThinking = game.isHintThinking,
@@ -321,7 +325,13 @@ fun InGameScreen(
     }
 
     if (game.showSettingsDialog) {
-        InGameSettingsDialog(playerState = playerState, game = game, viewModel = viewModel)
+        InGameSettingsDialog(
+            playerState = playerState,
+            game = game,
+            boardFlipped = flipped,
+            onToggleFlip = { manualFlip = !manualFlip },
+            viewModel = viewModel
+        )
     }
 
     if (game.pendingPromotion != null) {
@@ -583,7 +593,7 @@ private fun StatusBannerRow(
                     modifier = Modifier.size(12.dp)
                 )
                 Spacer(Modifier.width(6.dp))
-                Text("GM...", fontFamily = JetBrainsMono, color = ChessGreenBright, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("Best...", fontFamily = JetBrainsMono, color = ChessGreenBright, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
         } else if (info != null) {
             Row(
@@ -1149,7 +1159,15 @@ private fun InGameActionBar(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        GameActionIcon(Icons.Rounded.Settings, "Options", ParchmentMuted, true, onSettings, "game_settings_button", Modifier.weight(1f))
+        GameActionIcon(
+            icon = Icons.AutoMirrored.Rounded.Undo,
+            label = "Undo",
+            tint = RoyalGoldBright,
+            enabled = canUndo,
+            onClick = onUndo,
+            testTag = "game_undo_button",
+            modifier = Modifier.weight(1f)
+        )
         GameActionIcon(
             icon = Icons.Rounded.Lightbulb,
             label = if (hintThinking) "Wait..." else "Hint",
@@ -1159,10 +1177,42 @@ private fun InGameActionBar(
             testTag = "in_game_hint_button",
             modifier = Modifier.weight(1f)
         )
-        GameActionIcon(Icons.AutoMirrored.Rounded.Undo, "Undo", IvoryText, canUndo, onUndo, "game_undo_button", Modifier.weight(1f))
-        GameActionIcon(Icons.Rounded.Refresh, "Replay", IvoryText, true, onPlayAgain, "game_play_again_button", Modifier.weight(1f))
-        GameActionIcon(Icons.Rounded.Flag, "Resign", CrimsonRuby, canResign, onResign, "game_resign_button", Modifier.weight(1f))
-        GameActionIcon(Icons.AutoMirrored.Rounded.ExitToApp, "Leave", ParchmentMuted, true, onLeave, "game_leave_button", Modifier.weight(1f))
+        GameActionIcon(
+            icon = Icons.Rounded.Flag,
+            label = "Resign",
+            tint = CrimsonRuby,
+            enabled = canResign,
+            onClick = onResign,
+            testTag = "game_resign_button",
+            modifier = Modifier.weight(1f)
+        )
+        GameActionIcon(
+            icon = Icons.Rounded.Refresh,
+            label = "New",
+            tint = IvoryText,
+            enabled = true,
+            onClick = onPlayAgain,
+            testTag = "game_play_again_button",
+            modifier = Modifier.weight(1f)
+        )
+        GameActionIcon(
+            icon = Icons.Rounded.Settings,
+            label = "Options",
+            tint = ParchmentMuted,
+            enabled = true,
+            onClick = onSettings,
+            testTag = "game_settings_button",
+            modifier = Modifier.weight(1f)
+        )
+        GameActionIcon(
+            icon = Icons.AutoMirrored.Rounded.ExitToApp,
+            label = "Leave",
+            tint = ParchmentMuted,
+            enabled = true,
+            onClick = onLeave,
+            testTag = "game_leave_button",
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
@@ -1206,6 +1256,8 @@ private fun GameActionIcon(
 private fun InGameSettingsDialog(
     playerState: PlayerState,
     game: InGameUiState,
+    boardFlipped: Boolean,
+    onToggleFlip: () -> Unit,
     viewModel: RoyalChessViewModel
 ) {
     Dialog(
@@ -1275,6 +1327,22 @@ private fun InGameSettingsDialog(
                     Switch(
                         checked = game.showCoords,
                         onCheckedChange = { viewModel.toggleInGameCoords() },
+                        colors = SwitchDefaults.colors(checkedTrackColor = ChessGreen)
+                    )
+                }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(ObsidianSurface)
+                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                ) {
+                    Text("Flip Board", style = MaterialTheme.typography.titleSmall, color = IvoryText, modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = boardFlipped,
+                        onCheckedChange = { onToggleFlip() },
                         colors = SwitchDefaults.colors(checkedTrackColor = ChessGreen)
                     )
                 }

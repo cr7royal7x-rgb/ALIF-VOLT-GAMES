@@ -510,16 +510,6 @@ private fun InventoryDialog(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    StatChip("GM Hints", "UNLIMITED", ChessGreenBright, Modifier.weight(1f))
-                    StatChip("Undo Moves", "UNLIMITED", RoyalGoldBright, Modifier.weight(1f))
-                }
-            }
-
-            item {
                 Text("Your Avatars", style = MaterialTheme.typography.titleSmall, color = IvoryText)
                 Spacer(Modifier.height(6.dp))
                 Row(

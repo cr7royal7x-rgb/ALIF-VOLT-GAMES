@@ -24,8 +24,8 @@ window.GAMES_CATALOG = [
       bn: "লাইভ অনলাইন মাল্টিপ্লেয়ার, স্মার্ট AI, লোকাল ২-প্লেয়ার ম্যাচ এবং ২০টি দৈনিক পাজল সহ প্রিমিয়াম দাবা।"
     },
     description: {
-      en: "Experience luxury Grandmaster chess built for zero clutter and sharp focus. Play live online matches with friends using 6-character room codes or open tables, challenge smart AI bots, pass-and-play locally on one phone, solve 20 daily auto-rotating checkmate puzzles with unlimited free GM hints & undo moves, and unlock custom boards, piece sets, avatars, and royal frames.",
-      bn: "লাক্সারি গ্র্যান্ডমাস্টার ডিজাইনে অনলাইন ও অফলাইনে দাবা খেলো। রুম কোড দিয়ে বন্ধুদের সাথে লাইভ অনলাইন ম্যাচ খেলো, স্মার্ট AI-এর সাথে লড়ো, একই ফোনে ২-প্লেয়ার ম্যাচ খেলো, আনলিমিটেড ফ্রি GM হিন্ট ও আনডু সহ প্রতিদিন নতুন ২০টি চেকমেট পাজল সমাধান করো, আর কয়েন জিতে কাস্টম বোর্ড, গুটি ও রয়্যাল ফ্রেম আনলক করো।"
+      en: "Experience luxury Grandmaster chess built for zero clutter and sharp focus. Play live online matches with friends using 6-character room codes or open tables, challenge smart AI bots, pass-and-play locally on one phone, solve 20 daily auto-rotating checkmate puzzles with Undo, Hint & Resign controls, and unlock custom boards, piece sets, avatars, and royal frames.",
+      bn: "লাক্সারি গ্র্যান্ডমাস্টার ডিজাইনে অনলাইন ও অফলাইনে দাবা খেলো। রুম কোড দিয়ে বন্ধুদের সাথে লাইভ অনলাইন ম্যাচ খেলো, স্মার্ট AI-এর সাথে লড়ো, একই ফোনে ২-প্লেয়ার ম্যাচ খেলো, প্রতিদিন নতুন ২০টি চেকমেট পাজল সমাধান করো, আর কয়েন জিতে কাস্টম বোর্ড, গুটি ও রয়্যাল ফ্রেম আনলক করো।"
     },
     category: "board",
     categoryLabel: {
@@ -52,7 +52,7 @@ window.GAMES_CATALOG = [
       en: [
         "Live Online Arena with Google Sign-In, private Room Codes & open tables",
         "Luxury Obsidian & Walnut Grandmaster design with classic Knight-Crown crest",
-        "Unlimited Free Undo moves and Unlimited Free GM Hint arrows offline",
+        "In-match Undo, Hint & Resign controls with crisp legal move indicators",
         "20 daily auto-rotating checkmate puzzles with tactical move feedback",
         "Smart Computer AI with Easy, Medium, and Hard difficulty levels",
         "Built-in auto force-update alerts keeping every player on the latest version"
@@ -60,7 +60,7 @@ window.GAMES_CATALOG = [
       bn: [
         "লাইভ অনলাইন অ্যারেনা — গুগল সাইন-ইন, রুম কোড ও ওপেন টেবিল ম্যাচ",
         "লাক্সারি অবসিডিয়ান ও ওয়ালনাট গ্র্যান্ডমাস্টার ডিজাইন এবং ক্লাসিক গোল্ড লোগো",
-        "অফলাইন ম্যাচে আনলিমিটেড ফ্রি আনডু ও আনলিমিটেড ফ্রি GM হিন্ট",
+        "সহজ Undo, Hint ও Resign কন্ট্রোল এবং ক্লিয়ার লিগ্যাল মুভ ডট",
         "প্রতিদিন অটোমেটিক নতুন ২০টি চেকমেট পাজল",
         "Easy, Medium ও Hard লেভেলের স্মার্ট কম্পিউটার AI",
         "অটো Force-Update অ্যালার্ট — সবসময় লেটেস্ট ভার্সনে খেলার নিশ্চয়তা"

@@ -69,7 +69,7 @@
         "Because these APK files come directly from our official website instead of the Play Store. You only enable it once for your browser.",
       faq3Q: "Does Royal Chess work completely offline?",
       faq3A:
-        "Yes. Computer AI, 2-Player local matches, all 20 daily checkmate puzzles, unlimited undo & GM hints, coins, and the shop all work without internet. Live Online Arena uses Google Sign-In.",
+        "Yes. Computer AI, 2-Player local matches, all 20 daily checkmate puzzles, Undo & Hint controls, coins, and the shop all work without internet. Live Online Arena uses Google Sign-In.",
       faq4Q: "How do I update when a new version launches?",
       faq4A:
         "Return to AlifVolt Games anytime and tap Download APK — every button always links to the latest GitHub Release.",
@@ -86,7 +86,7 @@
         "Apple devices cannot install Android .apk files directly. Play our dedicated Royal Chess iOS Web App on any iPhone or iPad and add it to your Home Screen like a native app!",
       iosBadge: "iOS Instant App · Free",
       iosCardDesc:
-        "Works on every iOS version directly in Safari — Smart AI, 2-Player Local, Unlimited Free Undo & Hints, and crisp wooden sound effects.",
+        "Works on every iOS version directly in Safari — Smart AI, 2-Player Local, Undo, Hint & Resign controls, and crisp wooden sound effects.",
       iosChip1: "All iOS Versions",
       iosChip2: "0 MB Download",
       iosChip3: "Add to Home Screen",
@@ -168,7 +168,7 @@
         "কারণ এই APK ফাইলগুলো Play Store-এর বদলে সরাসরি আমাদের অফিশিয়াল ওয়েবসাইট থেকে ডাউনলোড করা হয়।",
       faq3Q: "Royal Chess কি ইন্টারনেট ছাড়া চলে?",
       faq3A:
-        "হ্যাঁ। Computer AI, ২-প্লেয়ার লোকাল ম্যাচ, প্রতিদিন নতুন ২০টি পাজল, আনলিমিটেড Undo ও GM Hint, কয়েন ও শপ সব অফলাইনে চলে। লাইভ অনলাইন খেলতে Google Sign-In লাগে।",
+        "হ্যাঁ। Computer AI, ২-প্লেয়ার লোকাল ম্যাচ, প্রতিদিন নতুন ২০টি পাজল, Undo ও Hint কন্ট্রোল, কয়েন ও শপ সব অফলাইনে চলে। লাইভ অনলাইন খেলতে Google Sign-In লাগে।",
       faq4Q: "নতুন ভার্সন এলে কীভাবে আপডেট করবো?",
       faq4A:
         "আবার AlifVolt Games ওয়েবসাইটে এসে Download APK বাটনে ট্যাপ করলেই সর্বশেষ ভার্সন পেয়ে যাবে।",
@@ -185,7 +185,7 @@
         "iPhone-এ Android-এর .apk ফাইল ইনস্টল হয় না। তাই iOS ইউজারদের জন্য আলাদা Royal Chess Instant App রাখা হয়েছে — যেকোনো iPhone/iPad ভার্সনে Safari দিয়ে হোমস্ক্রিনে যোগ করে আসল অ্যাপের মতো খেলো!",
       iosBadge: "iOS Instant App · ফ্রি",
       iosCardDesc:
-        "Safari ব্রাউজারে সরাসরি যেকোনো iOS ভার্সনে চলে — স্মার্ট AI, ২-প্লেয়ার লোকাল, আনলিমিটেড ফ্রি Undo ও Hint এবং আসল কাঠের সাউন্ড।",
+        "Safari ব্রাউজারে সরাসরি যেকোনো iOS ভার্সনে চলে — স্মার্ট AI, ২-প্লেয়ার লোকাল, Undo, Hint ও Resign কন্ট্রোল এবং আসল কাঠের সাউন্ড।",
       iosChip1: "সব iOS ভার্সন",
       iosChip2: "০ MB ডাউনলোড",
       iosChip3: "Add to Home Screen",

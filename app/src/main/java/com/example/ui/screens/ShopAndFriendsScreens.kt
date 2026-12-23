@@ -224,8 +224,8 @@ fun ShopTabContent(
                 ShopCategory.BOOSTS -> {
                     item {
                         ShopRowCard(
-                            title = "Undo Moves Are Free!",
-                            subtitle = "Unlimited take-backs in every match & puzzle",
+                            title = "Move Undo",
+                            subtitle = "Take back moves in AI, 2P & puzzle matches",
                             priceCoins = 0,
                             owned = true,
                             equipped = true,
@@ -239,15 +239,15 @@ fun ShopTabContent(
                                         .clip(RoundedCornerShape(10.dp))
                                         .background(Color(0x28D4AF37))
                                 ) {
-                                    Icon(Icons.Rounded.Replay, "Unlimited Undo", tint = RoyalGoldBright)
+                                    Icon(Icons.Rounded.Replay, "Undo", tint = RoyalGoldBright)
                                 }
                             }
                         )
                     }
                     item {
                         ShopRowCard(
-                            title = "GM Hints Are Free!",
-                            subtitle = "Tap the lightbulb inside any match anytime",
+                            title = "Move Hints",
+                            subtitle = "Tap Hint inside any match for best move arrows",
                             priceCoins = 0,
                             owned = true,
                             equipped = true,

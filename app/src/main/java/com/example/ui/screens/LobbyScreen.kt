@@ -307,7 +307,7 @@ private fun LobbyHomeContent(
                         color = IvoryText
                     )
                     Text(
-                        text = "AlifVolt Games · Unlimited Hints & Undo",
+                        text = "AlifVolt Games",
                         style = MaterialTheme.typography.bodySmall,
                         color = ParchmentMuted
                     )
