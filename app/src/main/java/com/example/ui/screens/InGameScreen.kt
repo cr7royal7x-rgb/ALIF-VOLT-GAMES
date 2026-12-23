@@ -678,10 +678,16 @@ private fun ChessBoardCanvas(
     val latestOnBeginDrag by rememberUpdatedState(onBeginDrag)
     val latestOnDropMove by rememberUpdatedState(onDropMove)
 
+    val endWinnerColor: PieceColor? = when (val st = state.status) {
+        is GameStatus.Checkmate -> st.winner
+        is GameStatus.Resigned -> st.winner
+        is GameStatus.Timeout -> st.winner
+        else -> null
+    }
+    val winnerKingSqBoard = endWinnerColor?.let { ChessEngine.findKing(state.board, it) }
+    val loserKingSqBoard = endWinnerColor?.let { ChessEngine.findKing(state.board, it.opposite()) }
     val checkKingSq = (state.status as? GameStatus.Check)?.let {
         ChessEngine.findKing(state.board, it.color)
-    } ?: (state.status as? GameStatus.Checkmate)?.let {
-        ChessEngine.findKing(state.board, it.winner.opposite())
     }
 
     // Active drag state (exact Chess.com drag-to-move feel)
@@ -720,14 +726,16 @@ private fun ChessBoardCanvas(
     }
 
     BoxWithConstraints(
-        modifier = modifier
-            .clip(RoundedCornerShape(4.dp))
-            .background(ObsidianBg)
-            .border(1.5.dp, boardTheme.borderColor, RoundedCornerShape(4.dp))
-            .testTag("chess_board")
+        modifier = modifier.testTag("chess_board")
     ) {
         val boardPx = maxWidth
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(4.dp))
+                .background(ObsidianBg)
+                .border(1.5.dp, boardTheme.borderColor, RoundedCornerShape(4.dp))
+        ) {
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
@@ -872,29 +880,29 @@ private fun ChessBoardCanvas(
                             )
                         }
 
-                        // King in check crimson radial glow / checkmate dark-crimson spotlight
-                        if (checkKingSq == sq) {
-                            if (state.status is GameStatus.Checkmate) {
-                                drawRect(
-                                    brush = Brush.radialGradient(
-                                        colors = listOf(Color(0xFF9C1B26), Color(0xFF3E1418)),
-                                        center = Offset(topLeft.x + cell / 2f, topLeft.y + cell / 2f),
-                                        radius = cell * 0.78f
-                                    ),
-                                    topLeft = topLeft,
-                                    size = Size(cell, cell)
-                                )
-                            } else {
-                                drawRect(
-                                    brush = Brush.radialGradient(
-                                        colors = listOf(Color(0xE6E53945), Color(0x66D94B57), Color.Transparent),
-                                        center = Offset(topLeft.x + cell / 2f, topLeft.y + cell / 2f),
-                                        radius = cell * 0.65f
-                                    ),
-                                    topLeft = topLeft,
-                                    size = Size(cell, cell)
-                                )
-                            }
+                        // Winner / Loser / Check square backgrounds (exact match to user's screenshots)
+                        if (winnerKingSqBoard == sq) {
+                            drawRect(
+                                color = Color(0xFF74A64A),
+                                topLeft = topLeft,
+                                size = Size(cell, cell)
+                            )
+                        } else if (loserKingSqBoard == sq) {
+                            drawRect(
+                                color = Color(0xFFC86D5E),
+                                topLeft = topLeft,
+                                size = Size(cell, cell)
+                            )
+                        } else if (checkKingSq == sq) {
+                            drawRect(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(Color(0xE6E53945), Color(0x66D94B57), Color.Transparent),
+                                    center = Offset(topLeft.x + cell / 2f, topLeft.y + cell / 2f),
+                                    radius = cell * 0.65f
+                                ),
+                                topLeft = topLeft,
+                                size = Size(cell, cell)
+                            )
                         }
 
                         // Hovered target square crisp white frame border while dragging (exact Chess.com effect!)
@@ -1090,23 +1098,108 @@ private fun ChessBoardCanvas(
                     }
                 }
             }
-
-            // 8. Pro Corner Badges: Move Classification (!! / ! / ★ / ?! / ??) & End-State King Badges (Crown / # / ½)
-            BoardCornerBadgesOverlay(
-                game = game,
-                flipped = flipped,
-                boardSize = boardPx
-            )
         }
+
+        // 8. Unclipped Large Glossy 3D Corner Badges (Move Quality + Checkmate Fallen King / Winner Crown / Draw ½)
+        BoardCornerBadgesOverlay(
+            game = game,
+            flipped = flipped,
+            boardSize = boardPx
+        )
     }
 }
 
-private fun moveQualityColors(quality: MoveQuality): Pair<Color, Color> = when (quality) {
-    MoveQuality.BRILLIANT -> Color(0xFF1FBEA0) to Color.White
-    MoveQuality.GREAT -> Color(0xFF4D8FCC) to Color.White
-    MoveQuality.BEST -> Color(0xFF69B552) to Color.White
-    MoveQuality.INACCURACY -> Color(0xFFF0B43C) to Color(0xFF1F1604)
-    MoveQuality.BLUNDER -> Color(0xFFD93838) to Color.White
+private data class BadgePalette(
+    val highlight: Color,
+    val base: Color,
+    val deep: Color,
+    val fg: Color
+)
+
+private fun moveQualityPalette(quality: MoveQuality): BadgePalette = when (quality) {
+    MoveQuality.BRILLIANT -> BadgePalette(
+        highlight = Color(0xFF4BE2C7),
+        base = Color(0xFF1CB89B),
+        deep = Color(0xFF108570),
+        fg = Color.White
+    )
+    MoveQuality.GREAT -> BadgePalette(
+        highlight = Color(0xFF7CB7F2),
+        base = Color(0xFF498BCC),
+        deep = Color(0xFF2B6098),
+        fg = Color.White
+    )
+    MoveQuality.BEST -> BadgePalette(
+        highlight = Color(0xFF9AD061),
+        base = Color(0xFF73AE42),
+        deep = Color(0xFF4F7E29),
+        fg = Color.White
+    )
+    MoveQuality.INACCURACY -> BadgePalette(
+        highlight = Color(0xFFFFD86A),
+        base = Color(0xFFF3B830),
+        deep = Color(0xFFC48B12),
+        fg = Color.White
+    )
+    MoveQuality.BLUNDER -> BadgePalette(
+        highlight = Color(0xFFFF6452),
+        base = Color(0xFFE53129),
+        deep = Color(0xFFA81914),
+        fg = Color.White
+    )
+}
+
+private fun moveQualityColors(quality: MoveQuality): Pair<Color, Color> {
+    val p = moveQualityPalette(quality)
+    return p.base to p.fg
+}
+
+@Composable
+private fun Glossy3DBadgeCircle(
+    size: androidx.compose.ui.unit.Dp,
+    palette: BadgePalette,
+    testTag: String,
+    content: @Composable () -> Unit
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(size)
+            .shadow(elevation = 6.dp, shape = CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
+            .clip(CircleShape)
+            .border(
+                width = 0.8.dp,
+                color = Color.White.copy(alpha = 0.28f),
+                shape = CircleShape
+            )
+            .testTag(testTag)
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val r = this.size.minDimension / 2f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(palette.highlight, palette.base, palette.deep),
+                    center = Offset(this.size.width * 0.34f, this.size.height * 0.26f),
+                    radius = r * 1.48f
+                ),
+                radius = r
+            )
+        }
+        // Subtle top gloss sheen for 3D pill depth
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = size * 0.08f)
+                .size(width = size * 0.54f, height = size * 0.20f)
+                .clip(CircleShape)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.White.copy(alpha = 0.32f), Color.Transparent)
+                    )
+                )
+        )
+        content()
+    }
 }
 
 @Composable
@@ -1117,15 +1210,15 @@ private fun BoardCornerBadgesOverlay(
 ) {
     val state = game.boardState
     val cellDp = boardSize / 8f
-    val badgeSize = (cellDp * 0.42f).coerceIn(18.dp, 26.dp)
+    val badgeSize = (cellDp * 0.54f).coerceIn(24.dp, 34.dp)
 
     fun badgeTopLeft(sq: Square): Pair<androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp> {
         val rDisp = if (flipped) 7 - sq.row else sq.row
         val cDisp = if (flipped) 7 - sq.col else sq.col
-        val rawX = cellDp * (cDisp + 1) - badgeSize * 0.78f
-        val rawY = cellDp * rDisp - badgeSize * 0.22f
-        val x = rawX.coerceIn(2.dp, (boardSize - badgeSize - 2.dp).coerceAtLeast(2.dp))
-        val y = rawY.coerceIn(2.dp, (boardSize - badgeSize - 2.dp).coerceAtLeast(2.dp))
+        val rawX = cellDp * (cDisp + 1) - badgeSize * 0.68f
+        val rawY = cellDp * rDisp - badgeSize * 0.30f
+        val x = rawX.coerceIn(-4.dp, boardSize - badgeSize * 0.68f)
+        val y = rawY.coerceIn(-8.dp, boardSize - badgeSize * 0.82f)
         return x to y
     }
 
@@ -1151,35 +1244,31 @@ private fun BoardCornerBadgesOverlay(
     val moveBadge = game.lastMoveBadge
     if (moveBadge != null && moveBadge.first !in occupiedKingBadges) {
         val (sq, quality) = moveBadge
-        val (bg, fg) = moveQualityColors(quality)
+        val palette = moveQualityPalette(quality)
         val (bx, by) = badgeTopLeft(sq)
         var visible by remember(sq, quality, state.fullMoveNumber, state.turn) { mutableStateOf(false) }
         LaunchedEffect(sq, quality, state.fullMoveNumber, state.turn) { visible = true }
         AnimatedVisibility(
             visible = visible,
             enter = scaleIn(
-                initialScale = 0.25f,
-                animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium)
+                initialScale = 0.2f,
+                animationSpec = spring(dampingRatio = 0.52f, stiffness = Spring.StiffnessMedium)
             ) + fadeIn(tween(110)),
             exit = fadeOut(tween(80)),
             modifier = Modifier.offset(x = bx, y = by)
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(badgeSize)
-                    .shadow(3.dp, CircleShape)
-                    .clip(CircleShape)
-                    .background(bg)
-                    .border(1.4.dp, Color.White.copy(alpha = 0.92f), CircleShape)
-                    .testTag("board_move_badge")
+            Glossy3DBadgeCircle(
+                size = badgeSize,
+                palette = palette,
+                testTag = "board_move_badge"
             ) {
                 Text(
                     text = quality.symbol,
-                    color = fg,
-                    fontSize = (badgeSize.value * 0.46f).sp,
+                    color = palette.fg,
+                    fontSize = (badgeSize.value * 0.48f).sp,
                     fontWeight = FontWeight.Black,
                     lineHeight = (badgeSize.value * 0.48f).sp,
+                    letterSpacing = (-0.5).sp,
                     maxLines = 1
                 )
             }
@@ -1187,46 +1276,46 @@ private fun BoardCornerBadgesOverlay(
     }
 
     if (winnerKingSq != null) {
-        val (bx, by) = badgeTopLeft(winnerKingSq)
+        val rDisp = if (flipped) 7 - winnerKingSq.row else winnerKingSq.row
+        val cDisp = if (flipped) 7 - winnerKingSq.col else winnerKingSq.col
         var visible by remember(winnerKingSq, status) { mutableStateOf(false) }
         LaunchedEffect(winnerKingSq, status) { visible = true }
-        AnimatedVisibility(
-            visible = visible,
-            enter = scaleIn(
-                initialScale = 0.2f,
-                animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow)
-            ) + fadeIn(tween(140)),
-            modifier = Modifier.offset(x = bx, y = by)
+        // Exact match: soft green tint over winning King + big bold white 3-point crown centered on the square
+        Box(
+            modifier = Modifier
+                .offset(x = cellDp * cDisp, y = cellDp * rDisp)
+                .size(cellDp)
+                .background(Color(0x6E74A64A))
+                .testTag("winner_king_badge"),
+            contentAlignment = Alignment.Center
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(badgeSize)
-                    .shadow(4.dp, CircleShape)
-                    .clip(CircleShape)
-                    .background(Color(0xFF3EB582))
-                    .border(1.5.dp, Color.White, CircleShape)
-                    .testTag("winner_king_badge")
+            AnimatedVisibility(
+                visible = visible,
+                enter = scaleIn(
+                    initialScale = 0.25f,
+                    animationSpec = spring(dampingRatio = 0.50f, stiffness = Spring.StiffnessMediumLow)
+                ) + fadeIn(tween(140))
             ) {
-                Canvas(modifier = Modifier.size(badgeSize * 0.62f)) {
+                Canvas(
+                    modifier = Modifier
+                        .size(cellDp * 0.78f)
+                        .offset(y = cellDp * 0.04f)
+                ) {
                     val w = size.width
                     val h = size.height
                     val crown = Path().apply {
-                        moveTo(w * 0.10f, h * 0.78f)
-                        lineTo(w * 0.05f, h * 0.30f)
-                        lineTo(w * 0.32f, h * 0.52f)
-                        lineTo(w * 0.50f, h * 0.18f)
-                        lineTo(w * 0.68f, h * 0.52f)
-                        lineTo(w * 0.95f, h * 0.30f)
-                        lineTo(w * 0.90f, h * 0.78f)
+                        // Wide bold 3-point crown with gently curved bottom rim
+                        moveTo(w * 0.14f, h * 0.76f)
+                        lineTo(w * 0.06f, h * 0.26f)
+                        lineTo(w * 0.30f, h * 0.44f)
+                        lineTo(w * 0.50f, h * 0.08f)
+                        lineTo(w * 0.70f, h * 0.44f)
+                        lineTo(w * 0.94f, h * 0.26f)
+                        lineTo(w * 0.86f, h * 0.76f)
+                        quadraticTo(w * 0.50f, h * 0.88f, w * 0.14f, h * 0.76f)
                         close()
                     }
                     drawPath(crown, color = Color.White)
-                    drawRect(
-                        color = Color.White,
-                        topLeft = Offset(w * 0.12f, h * 0.82f),
-                        size = Size(w * 0.76f, h * 0.12f)
-                    )
                 }
             }
         }
@@ -1234,38 +1323,83 @@ private fun BoardCornerBadgesOverlay(
 
     if (loserKingSq != null) {
         val (bx, by) = badgeTopLeft(loserKingSq)
+        val loseBadgeSize = (cellDp * 0.62f).coerceIn(28.dp, 40.dp)
+        val rDisp = if (flipped) 7 - loserKingSq.row else loserKingSq.row
+        val cDisp = if (flipped) 7 - loserKingSq.col else loserKingSq.col
+        val lx = (cellDp * (cDisp + 1) - loseBadgeSize * 0.64f).coerceIn(-4.dp, boardSize - loseBadgeSize * 0.62f)
+        val ly = (cellDp * rDisp - loseBadgeSize * 0.32f).coerceIn(-8.dp, boardSize - loseBadgeSize * 0.78f)
         var visible by remember(loserKingSq, status) { mutableStateOf(false) }
         LaunchedEffect(loserKingSq, status) { visible = true }
         AnimatedVisibility(
             visible = visible,
             enter = scaleIn(
                 initialScale = 0.2f,
-                animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow)
+                animationSpec = spring(dampingRatio = 0.48f, stiffness = Spring.StiffnessMediumLow)
             ) + fadeIn(tween(140)),
-            modifier = Modifier.offset(x = bx, y = by)
+            modifier = Modifier.offset(x = lx, y = ly)
         ) {
+            // Exact match: solid bright red circle with sideways (-90°) fallen solid BLACK King (cross pointing left)
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(badgeSize)
-                    .shadow(4.dp, CircleShape)
+                    .size(loseBadgeSize)
+                    .shadow(elevation = 4.dp, shape = CircleShape)
                     .clip(CircleShape)
-                    .background(Color(0xFFD93838))
-                    .border(1.5.dp, Color.White, CircleShape)
+                    .background(Color(0xFFFA3E2A))
                     .testTag("loser_king_badge")
             ) {
-                Text(
-                    text = "#",
-                    color = Color.White,
-                    fontSize = (badgeSize.value * 0.56f).sp,
-                    fontWeight = FontWeight.Black,
-                    lineHeight = (badgeSize.value * 0.56f).sp
-                )
+                Canvas(modifier = Modifier.size(loseBadgeSize * 0.66f)) {
+                    val w = size.width
+                    val h = size.height
+                    withTransform({
+                        rotate(degrees = -90f, pivot = Offset(w / 2f, h / 2f))
+                    }) {
+                        // Crisp solid black cross
+                        drawLine(
+                            color = Color.Black,
+                            start = Offset(w * 0.50f, h * 0.06f),
+                            end = Offset(w * 0.50f, h * 0.31f),
+                            strokeWidth = w * 0.13f,
+                            cap = StrokeCap.Square
+                        )
+                        drawLine(
+                            color = Color.Black,
+                            start = Offset(w * 0.36f, h * 0.17f),
+                            end = Offset(w * 0.64f, h * 0.17f),
+                            strokeWidth = w * 0.13f,
+                            cap = StrokeCap.Square
+                        )
+                        // Crown center stem & side lobes
+                        val king = Path().apply {
+                            moveTo(w * 0.20f, h * 0.78f)
+                            lineTo(w * 0.80f, h * 0.78f)
+                            cubicTo(w * 0.96f, h * 0.58f, w * 0.92f, h * 0.30f, w * 0.66f, h * 0.31f)
+                            cubicTo(w * 0.57f, h * 0.32f, w * 0.52f, h * 0.37f, w * 0.50f, h * 0.43f)
+                            cubicTo(w * 0.48f, h * 0.37f, w * 0.43f, h * 0.32f, w * 0.34f, h * 0.31f)
+                            cubicTo(w * 0.08f, h * 0.30f, w * 0.04f, h * 0.58f, w * 0.20f, h * 0.78f)
+                            close()
+                        }
+                        drawPath(king, color = Color.Black)
+                        // Bold base bar
+                        drawRoundRect(
+                            color = Color.Black,
+                            topLeft = Offset(w * 0.16f, h * 0.82f),
+                            size = Size(w * 0.68f, h * 0.13f),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.05f, w * 0.05f)
+                        )
+                    }
+                }
             }
         }
     }
 
     if (isDraw) {
+        val drawPalette = BadgePalette(
+            highlight = Color(0xFF9AA5B8),
+            base = Color(0xFF6C7689),
+            deep = Color(0xFF474F5E),
+            fg = Color.White
+        )
         listOfNotNull(whiteKingSq, blackKingSq).forEachIndexed { idx, sq ->
             val (bx, by) = badgeTopLeft(sq)
             var visible by remember(sq, status) { mutableStateOf(false) }
@@ -1274,26 +1408,21 @@ private fun BoardCornerBadgesOverlay(
                 visible = visible,
                 enter = scaleIn(
                     initialScale = 0.2f,
-                    animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow)
+                    animationSpec = spring(dampingRatio = 0.52f, stiffness = Spring.StiffnessMediumLow)
                 ) + fadeIn(tween(140)),
                 modifier = Modifier.offset(x = bx, y = by)
             ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(badgeSize)
-                        .shadow(3.dp, CircleShape)
-                        .clip(CircleShape)
-                        .background(Color(0xFF6C7689))
-                        .border(1.4.dp, Color.White, CircleShape)
-                        .testTag("draw_king_badge_$idx")
+                Glossy3DBadgeCircle(
+                    size = badgeSize,
+                    palette = drawPalette,
+                    testTag = "draw_king_badge_$idx"
                 ) {
                     Text(
                         text = "½",
                         color = Color.White,
-                        fontSize = (badgeSize.value * 0.54f).sp,
+                        fontSize = (badgeSize.value * 0.52f).sp,
                         fontWeight = FontWeight.Black,
-                        lineHeight = (badgeSize.value * 0.54f).sp
+                        lineHeight = (badgeSize.value * 0.52f).sp
                     )
                 }
             }

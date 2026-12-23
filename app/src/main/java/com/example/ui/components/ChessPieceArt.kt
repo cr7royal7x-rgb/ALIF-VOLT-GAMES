@@ -55,15 +55,16 @@ fun DrawScope.drawChessPiece(
     val isWhite = color == PieceColor.WHITE
     val fill = if (isWhite) pieceSet.whiteFill else pieceSet.blackFill
     val stroke = if (isWhite) pieceSet.whiteStroke else pieceSet.blackStroke
-    val detailStroke = if (isWhite) stroke.copy(alpha = 0.85f) else Color(0xFFB4B7BC).copy(alpha = 0.52f)
-    val rimLight = if (isWhite) Color(0xFFECECE4) else Color(0xFF565A62)
-    val shadowColor = Color(0x36000000)
+    val detailStroke = if (isWhite) stroke.copy(alpha = 0.72f) else Color(0xFFDDD8D0).copy(alpha = 0.58f)
+    val rimLight = if (isWhite) Color(0xFFFFFFFF) else Color(0xFF9A9691)
+    val rightShade = if (isWhite) Color(0x4DD2CFC8) else Color(0x451D1B1A)
+    val shadowColor = Color(0x38000000)
 
     val s = cellSize
     val ox = topLeft.x
     val oy = topLeft.y
-    val outlineW = (s * 0.044f).coerceAtLeast(1.35f)
-    val detailW = (s * 0.032f).coerceAtLeast(1.05f)
+    val outlineW = (s * 0.042f).coerceAtLeast(1.3f)
+    val detailW = (s * 0.030f).coerceAtLeast(1.0f)
     val outline = Stroke(width = outlineW, cap = StrokeCap.Round, join = StrokeJoin.Round)
     val detail = Stroke(width = detailW, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
@@ -72,8 +73,8 @@ fun DrawScope.drawChessPiece(
 
     // Draw subtle grounded contact shadow under the base
     withTransform({
-        translate(left = 0f, top = s * 0.022f)
-        scale(scaleX = 1.09f, scaleY = 1.09f, pivot = Offset(ox + s * 0.50f, oy + s * 0.87f))
+        translate(left = 0f, top = s * 0.020f)
+        scale(scaleX = 1.12f, scaleY = 1.12f, pivot = Offset(ox + s * 0.50f, oy + s * 0.87f))
     }) {
         drawOval(
             color = Color(0x2E000000),
@@ -120,13 +121,13 @@ fun DrawScope.drawChessPiece(
                 cubicTo(px(0.62f), py(0.76f), px(0.57f), py(0.69f), px(0.53f), py(0.62f))
                 close()
             }
-            drawPath(shade, color = if (isWhite) Color(0x45C8C8BC) else Color(0x38000000))
+            drawPath(shade, color = rightShade)
 
-            // Specular highlight dot on pawn head
+            // Specular 3D highlight sheen on left side of pawn head
             drawCircle(
-                color = if (isWhite) Color.White else rimLight.copy(alpha = 0.72f),
-                radius = s * 0.042f,
-                center = Offset(px(0.445f), py(0.24f))
+                color = if (isWhite) Color.White else rimLight.copy(alpha = 0.78f),
+                radius = s * 0.048f,
+                center = Offset(px(0.44f), py(0.235f))
             )
 
             // Crisp outlines
@@ -189,7 +190,7 @@ fun DrawScope.drawChessPiece(
                 lineTo(px(0.59f), py(0.69f))
                 close()
             }
-            drawPath(shade, color = if (isWhite) Color(0x45C8C8BC) else Color(0x36000000))
+            drawPath(shade, color = rightShade)
 
             // Subtle left rim highlight
             drawLine(
@@ -243,7 +244,7 @@ fun DrawScope.drawChessPiece(
                 cubicTo(px(0.80f), py(0.53f), px(0.77f), py(0.31f), px(0.59f), py(0.21f))
                 close()
             }
-            drawPath(mane, color = if (isWhite) Color(0x45C8C8BC) else Color(0x44000000))
+            drawPath(mane, color = rightShade)
 
             // Outer silhouette outline
             drawPath(knight, color = stroke, style = outline)
@@ -317,7 +318,7 @@ fun DrawScope.drawChessPiece(
                 cubicTo(px(0.58f), py(0.52f), px(0.58f), py(0.38f), px(0.52f), py(0.27f))
                 close()
             }
-            drawPath(shade, color = if (isWhite) Color(0x45C8C8BC) else Color(0x36000000))
+            drawPath(shade, color = rightShade)
 
             // Outlines
             drawCircle(color = stroke, radius = finialRadius, center = finialCenter, style = outline)
@@ -377,7 +378,7 @@ fun DrawScope.drawChessPiece(
                 lineTo(px(0.60f), py(0.86f))
                 close()
             }
-            drawPath(shade, color = if (isWhite) Color(0x45C8C8BC) else Color(0x36000000))
+            drawPath(shade, color = rightShade)
 
             // Outlines
             drawPath(crown, color = stroke, style = outline)
@@ -442,7 +443,7 @@ fun DrawScope.drawChessPiece(
                 lineTo(px(0.60f), py(0.86f))
                 close()
             }
-            drawPath(shade, color = if (isWhite) Color(0x45C8C8BC) else Color(0x36000000))
+            drawPath(shade, color = rightShade)
 
             // Outer silhouette outline
             drawPath(king, color = stroke, style = outline)

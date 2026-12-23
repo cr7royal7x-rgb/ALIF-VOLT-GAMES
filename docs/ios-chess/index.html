@@ -220,9 +220,15 @@
       font-variant-numeric: tabular-nums;
     }
     .adv-pill:empty { display: none; }
-    .board-wrap {
+    .board-shell {
+      position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
+      overflow: visible;
+    }
+    .board-wrap {
+      width: 100%;
+      height: 100%;
       border-radius: 10px;
       overflow: hidden;
       border: 3px solid var(--wood-frame);
@@ -232,6 +238,13 @@
       grid-template-rows: repeat(8, 1fr);
       position: relative;
       touch-action: manipulation;
+    }
+    .badge-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      overflow: visible;
     }
     .sq {
       position: relative;
@@ -247,7 +260,20 @@
     .sq.hint-from { box-shadow: inset 0 0 0 999px rgba(62, 181, 130, 0.44); }
     .sq.hint-to { box-shadow: inset 0 0 0 4px rgba(62, 181, 130, 0.95); }
     .sq.in-check { background: radial-gradient(circle, #e53945 12%, #a8202c 70%, var(--dark-sq) 100%); }
-    .sq.in-mate { background: radial-gradient(circle, #9c1b26 10%, #3e1418 90%); }
+    .sq.in-mate { background: #c86d5e; }
+    .sq.in-win { background: #74a64a; }
+    .sq.in-win .piece { opacity: 0.42; }
+    .win-crown-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 6;
+      animation: badgePop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.32) both;
+    }
+    .win-crown-overlay svg { width: 78%; height: 78%; color: #ffffff; transform: translateY(4%); }
     .dot {
       position: absolute;
       width: 28%;
@@ -285,34 +311,39 @@
     }
     .sq-badge {
       position: absolute;
-      top: -5px;
-      right: -5px;
-      width: 21px;
-      height: 21px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      border: 1.6px solid rgba(255,255,255,0.95);
+      border: 1px solid rgba(255,255,255,0.28);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 10.5px;
+      font-size: 13.5px;
       font-weight: 900;
+      letter-spacing: -0.5px;
       line-height: 1;
-      z-index: 8;
+      z-index: 12;
       pointer-events: none;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.48);
-      animation: badgePop 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.34);
+      animation: badgePop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.32) both;
     }
-    .sq-badge.edge-top { top: 2px; }
-    .sq-badge.edge-right { right: 2px; }
-    .sq-badge.brilliant { background: #1fbea0; color: #fff; }
-    .sq-badge.great { background: #4d8fcc; color: #fff; }
-    .sq-badge.best { background: #69b552; color: #fff; }
-    .sq-badge.inaccuracy { background: #f0b43c; color: #1f1604; }
-    .sq-badge.blunder { background: #d93838; color: #fff; }
-    .sq-badge.mate-win { background: #3eb582; color: #fff; }
-    .sq-badge.mate-lose { background: #d93838; color: #fff; font-size: 12px; }
-    .sq-badge.draw-half { background: #6c7689; color: #fff; font-size: 11px; }
-    .sq-badge svg { width: 12px; height: 12px; display: block; }
+    .sq-badge.brilliant { background: radial-gradient(circle at 32% 28%, #4be2c7, #1cb89b 58%, #108570); color: #fff; }
+    .sq-badge.great { background: radial-gradient(circle at 32% 28%, #7cb7f2, #498bcc 58%, #2b6098); color: #fff; }
+    .sq-badge.best { background: radial-gradient(circle at 32% 28%, #9ad061, #73ae42 58%, #4f7e29); color: #fff; }
+    .sq-badge.inaccuracy { background: radial-gradient(circle at 32% 28%, #ffd86a, #f3b830 58%, #c48b12); color: #fff; }
+    .sq-badge.blunder { background: radial-gradient(circle at 32% 28%, #ff6452, #e53129 58%, #a81914); color: #fff; }
+    .sq-badge.mate-win { background: #74a64a; color: #fff; }
+    .sq-badge.mate-lose {
+      width: 34px;
+      height: 34px;
+      background: #fa3e2a;
+      color: #000;
+      border: none;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.42);
+    }
+    .sq-badge.mate-lose svg { width: 23px; height: 23px; }
+    .sq-badge.draw-half { background: radial-gradient(circle at 32% 28%, #9aa5b8, #6c7689 58%, #474f5e); color: #fff; font-size: 14px; }
+    .sq-badge svg { width: 17px; height: 17px; display: block; }
     .quality-pill {
       font-size: 10.5px;
       font-weight: 800;
@@ -552,7 +583,10 @@
       <span id="adv-top" class="adv-pill"></span>
     </div>
 
-    <div id="board" class="board-wrap" aria-label="Royal Chess Board"></div>
+    <div class="board-shell">
+      <div id="board" class="board-wrap" aria-label="Royal Chess Board"></div>
+      <div id="badge-layer" class="badge-layer"></div>
+    </div>
 
     <div class="captured-strip">
       <div id="cap-bottom" class="cap-row"></div>
@@ -713,9 +747,9 @@
     function pieceSvg(code) {
       const isW = code[0] === "w";
       const type = code[1];
-      const fill = isW ? "#ffffff" : "#2b2a28";
-      const stroke = isW ? "#1f1e1c" : "#11100e";
-      const detail = isW ? "#1f1e1c" : "#b8b2a6";
+      const fill = isW ? "#ffffff" : "#575452";
+      const stroke = isW ? "#3e3c3a" : "#262423";
+      const detail = isW ? "#3e3c3a" : "#dcd7cf";
       return `<svg viewBox="0 0 45 45" aria-hidden="true">${PIECE_PATHS[type](fill, stroke, detail)}</svg>`;
     }
 
@@ -1042,6 +1076,7 @@
     let lastBadge = null; // { r, c, cls, symbol, label }
 
     const boardEl = document.getElementById("board");
+    const badgeLayerEl = document.getElementById("badge-layer");
     const statusEl = document.getElementById("status-text");
     const turnDotEl = document.getElementById("turn-dot");
     const qualityPillEl = document.getElementById("quality-pill");
@@ -1062,7 +1097,8 @@
     const resultTitle = document.getElementById("result-title");
     const resultSub = document.getElementById("result-sub");
 
-    const CROWN_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18L2 7l6 5 4-7 4 7 6-5-1 11H3zm0 2h18v2H3v-2z"/></svg>`;
+    const CROWN_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 18.2L1.5 6.3 7.2 10.6 12 2.2 16.8 10.6 22.5 6.3 20.6 18.2Q12 21.1 3.4 18.2Z"/></svg>`;
+    const FALLEN_KING_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform:rotate(-90deg)"><path d="M10.4 1.5h3.2v2.8h2.9v3h-2.9v1.5c.8-.2 1.7-.3 2.5-.3 3.7 0 5.6 2.8 3.9 6.6-.4 1-.9 1.9-1.5 2.6H5.5c-.6-.7-1.1-1.6-1.5-2.6-1.7-3.8.2-6.6 3.9-6.6.8 0 1.7.1 2.5.3V7.3H7.5v-3h2.9V1.5zM4.6 19.2h14.8v2.6H4.6z"/></svg>`;
 
     function cancelAi() {
       if (aiTimer !== null) {
@@ -1199,6 +1235,7 @@
 
     function render() {
       boardEl.innerHTML = "";
+      badgeLayerEl.innerHTML = "";
       const over = getGameOver();
       const ck = !resignedInfo && inCheck(state.board, state.turn);
       const ckKing = ck ? findKing(state.board, state.turn) : null;
@@ -1211,11 +1248,13 @@
       const wKingDraw = over && over.kind === "draw" ? findKing(state.board, "w") : null;
       const bKingDraw = over && over.kind === "draw" ? findKing(state.board, "b") : null;
 
-      function appendBadge(div, rd, cd, cls, contentHtml) {
+      function appendFloatingBadge(rd, cd, cls, contentHtml) {
         const b = document.createElement("span");
-        b.className = "sq-badge " + cls + (rd === 0 ? " edge-top" : "") + (cd === 7 ? " edge-right" : "");
+        b.className = "sq-badge " + cls;
+        b.style.left = `calc(${(cd + 1) * 12.5}% - 19px)`;
+        b.style.top = `calc(${rd * 12.5}% - 9px)`;
         b.innerHTML = contentHtml;
-        div.appendChild(b);
+        badgeLayerEl.appendChild(b);
       }
 
       for (let rd = 0; rd < 8; rd++) {
@@ -1228,8 +1267,12 @@
           if (selected && selected.r === r && selected.c === c) div.classList.add("selected");
           if (hintMove && hintMove.fr === r && hintMove.fc === c) div.classList.add("hint-from");
           if (hintMove && hintMove.tr === r && hintMove.tc === c) div.classList.add("hint-to");
-          if (ckKing && ckKing.r === r && ckKing.c === c) {
-            div.classList.add(mateWinner && !resignedInfo ? "in-mate" : "in-check");
+          if (winKing && winKing.r === r && winKing.c === c) {
+            div.classList.add("in-win");
+          } else if (loseKing && loseKing.r === r && loseKing.c === c) {
+            div.classList.add("in-mate");
+          } else if (ckKing && ckKing.r === r && ckKing.c === c) {
+            div.classList.add("in-check");
           }
 
           if (cd === 0) {
@@ -1260,15 +1303,23 @@
             div.appendChild(marker);
           }
 
-          // King end-state corner badges take priority over move badge on the same square
+          // Exact screenshot match: large centered white crown on green winning King, solid red circle + sideways black fallen King on loser
           if (winKing && winKing.r === r && winKing.c === c) {
-            appendBadge(div, rd, cd, "mate-win", CROWN_SVG);
+            const cr = document.createElement("div");
+            cr.className = "win-crown-overlay";
+            cr.innerHTML = CROWN_SVG;
+            div.appendChild(cr);
           } else if (loseKing && loseKing.r === r && loseKing.c === c) {
-            appendBadge(div, rd, cd, "mate-lose", "#");
+            const b = document.createElement("span");
+            b.className = "sq-badge mate-lose";
+            b.style.left = `calc(${(cd + 1) * 12.5}% - 22px)`;
+            b.style.top = `calc(${rd * 12.5}% - 12px)`;
+            b.innerHTML = FALLEN_KING_SVG;
+            badgeLayerEl.appendChild(b);
           } else if ((wKingDraw && wKingDraw.r === r && wKingDraw.c === c) || (bKingDraw && bKingDraw.r === r && bKingDraw.c === c)) {
-            appendBadge(div, rd, cd, "draw-half", "½");
+            appendFloatingBadge(rd, cd, "draw-half", "½");
           } else if (lastBadge && lastBadge.r === r && lastBadge.c === c) {
-            appendBadge(div, rd, cd, lastBadge.cls, lastBadge.symbol);
+            appendFloatingBadge(rd, cd, lastBadge.cls, lastBadge.symbol);
           }
 
           div.addEventListener("click", () => onSquareClick(r, c));
@@ -1500,7 +1551,7 @@
     document.getElementById("result-new").addEventListener("click", resetGame);
 
     // Check version.json on launch and route iOS updates straight to the #ios slot
-    const CURRENT_IOS_VERSION = 2;
+    const CURRENT_IOS_VERSION = 4;
     fetch("../version.json?t=" + Date.now(), { cache: "no-store" })
       .then(r => (r.ok ? r.json() : null))
       .then(data => {

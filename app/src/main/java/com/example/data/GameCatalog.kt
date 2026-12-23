@@ -147,9 +147,9 @@ object GameCatalog {
             id = "ps_classic",
             nameBn = "Staunton Classic",
             whiteFill = Color(0xFFFFFFFF),
-            whiteStroke = Color(0xFF1F1E1C),
-            blackFill = Color(0xFF2B2A28),
-            blackStroke = Color(0xFF11100E),
+            whiteStroke = Color(0xFF3E3C3A),
+            blackFill = Color(0xFF575452),
+            blackStroke = Color(0xFF262423),
             accent = Color(0xFFD4AF37),
             priceCoins = 0,
             isDefault = true

@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.royalchess.kvrxqm"
     minSdk = 24
     targetSdk = 37
-    versionCode = 5
-    versionName = "3.2"
+    versionCode = 7
+    versionName = "3.4"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
