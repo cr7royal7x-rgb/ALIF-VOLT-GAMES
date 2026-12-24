@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self';" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Royal Ludo — iOS &amp; Instant Play | AlifVolt Games</title>
+  <meta name="description" content="Play Royal Ludo instantly on iPhone, iPad, or any browser. Smart AI, 2P &amp; 4P Local Pass &amp; Play, 3D animated dice, star safe squares &amp; sound foley." />
+  <meta name="theme-color" content="#0B0C10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Royal Ludo" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="../assets/royal-ludo-icon.jpg" />
+  <link rel="icon" type="image/jpeg" href="../assets/royal-ludo-icon.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --surface: #141720;
+      --surface-2: #1c202c;
+      --border: rgba(212, 175, 55, 0.28);
+      --gold: #d4af37;
+      --gold-bright: #f2d574;
+      --gold-ink: #120e04;
+      --ivory: #f6f2e9;
+      --muted: #9da4b4;
+      --emerald: #3eb582;
+      --danger: #e2515f;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #241b0d 0%, var(--bg) 52%);
+      color: var(--ivory);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    }
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+    }
+    .brand-name {
+      font-family: "Cinzel", Georgia, serif;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .top-actions { display: flex; gap: 6px; align-items: center; }
+    .pill-btn {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ivory);
+      text-decoration: none;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.1);
+      cursor: pointer;
+    }
+    .mode-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .mode-btn {
+      min-height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn.active {
+      color: var(--gold-bright);
+      border-color: var(--gold);
+      background: rgba(212,175,55,0.18);
+    }
+    .pods {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .pod {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      padding: 6px 7px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      transition: all 0.2s ease;
+      min-width: 0;
+    }
+    .pod.right { flex-direction: row-reverse; text-align: right; }
+    .pod-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+    .pod.right .pod-meta { flex-direction: row-reverse; }
+    .pod.active { box-shadow: 0 0 18px rgba(242,213,116,0.28); background: rgba(255,255,255,0.06); }
+    .pod.empty { opacity: 0.16; pointer-events: none; }
+    .pod-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      flex-shrink: 0;
+    }
+    .pod-text { min-width: 0; flex: 1; }
+    .pod-name { font-size: 11px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pod-sub { font-size: 9.5px; color: var(--muted); font-weight: 700; margin-top: 1px; }
+    .pod-sub.roll-now { color: var(--emerald); font-weight: 800; letter-spacing: 0.04em; }
+    .pod-dice {
+      width: 46px;
+      height: 46px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(255,255,255,0.14);
+      background: linear-gradient(145deg, #1f2430, #161a22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    }
+    .pod-dice.active {
+      background: linear-gradient(145deg, #faf6ee, #ddd5c5);
+      border-width: 2px;
+    }
+    .pod-dice.ready {
+      background: linear-gradient(145deg, #fff8e1, #f3d272);
+      box-shadow: 0 0 14px rgba(242,213,116,0.55);
+      transform: scale(1.04);
+    }
+    .pod-dice.rolling { animation: shake 0.16s linear infinite; }
+    .pod-dice canvas { width: 32px; height: 32px; display: block; }
+    .pod-dice .idle-glyph { font-size: 18px; opacity: 0.28; }
+    .board-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      padding: 4px;
+      background: linear-gradient(135deg, #f2d574, #8c6715, #f2d574);
+      box-shadow: 0 18px 42px rgba(0,0,0,0.55);
+      touch-action: manipulation;
+    }
+    canvas#board {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 10px;
+      background: #faf6ee;
+      cursor: pointer;
+    }
+    .status-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      text-align: center;
+    }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #fff; flex-shrink: 0; }
+    @keyframes shake {
+      0% { transform: rotate(-12deg) scale(1.05); }
+      50% { transform: rotate(12deg) scale(1.08); }
+      100% { transform: rotate(-12deg) scale(1.05); }
+    }
+    .ios-tip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(212,175,55,0.12);
+      border: 1px solid rgba(212,175,55,0.3);
+      font-size: 12px;
+      color: var(--ivory);
+    }
+    .ios-tip.hidden { display: none; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(7,8,12,0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(180deg, #1d1810, #11131a);
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+    }
+    .modal-card h2 {
+      font-family: "Cinzel", Georgia, serif;
+      margin: 0 0 8px;
+      color: var(--gold-bright);
+      font-size: 22px;
+    }
+    .modal-card p { color: var(--muted); font-size: 13px; margin: 0 0 16px; line-height: 1.45; }
+    .btn-gold {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #f3d574, #c59b27);
+      color: var(--gold-ink);
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      width: 100%;
+      min-height: 42px;
+      margin-top: 8px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--ivory);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rank-list { display: grid; gap: 6px; margin-bottom: 14px; text-align: left; }
+    .rank-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .dot-sm { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .apk-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .apk-note a { color: var(--gold-bright); text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="../index.html#ios">
+        <img src="../assets/royal-ludo-icon.jpg" alt="Royal Ludo Icon" />
+        <div>
+          <div class="brand-name">ROYAL LUDO</div>
+          <div class="brand-sub">AlifVolt Instant Edition</div>
+        </div>
+      </a>
+      <div class="top-actions">
+        <button id="btn-sound" class="pill-btn" type="button" aria-label="Toggle sound">🔊</button>
+        <button id="btn-new" class="pill-btn" type="button">New</button>
+        <a class="pill-btn" href="../index.html#ios">Back</a>
+      </div>
+    </header>
+
+    <div class="mode-row">
+      <button class="mode-btn active" data-mode="ai4" type="button">VS AI (4P)</button>
+      <button class="mode-btn" data-mode="ai2" type="button">VS AI (2P)</button>
+      <button class="mode-btn" data-mode="local4" type="button">Pass &amp; Play</button>
+    </div>
+
+    <div class="pods">
+      <div class="pod" id="pod-RED">
+        <div class="pod-meta"><div class="pod-dot" style="background:#e03a3e"></div><div class="pod-text"><div class="pod-name" id="name-RED">You</div><div class="pod-sub" id="home-RED">0/4 Home</div></div></div>
+        <button class="pod-dice" id="dice-btn-RED" data-color="RED" type="button" aria-label="Roll Red Dice"><canvas id="dice-canvas-RED" width="96" height="96"></canvas><span class="idle-glyph">🎲</span></button>
+      </div>
+      <div class="pod right" id="pod-GREEN">
+        <div class="pod-meta"><div class="pod-dot" style="background:#1ea85b"></div><div class="pod-text"><div class="pod-name" id="name-GREEN">Volt AI</div><div class="pod-sub" id="home-GREEN">0/4 Home</div></div></div>
+        <button class="pod-dice" id="dice-btn-GREEN" data-color="GREEN" type="button" aria-label="Roll Green Dice"><canvas id="dice-canvas-GREEN" width="96" height="96"></canvas><span class="idle-glyph">🎲</span></button>
+      </div>
+    </div>
+
+    <div class="board-wrap">
+      <canvas id="board" width="900" height="900"></canvas>
+    </div>
+
+    <div class="pods">
+      <div class="pod" id="pod-BLUE">
+        <div class="pod-meta"><div class="pod-dot" style="background:#2374e1"></div><div class="pod-text"><div class="pod-name" id="name-BLUE">Royal Ace</div><div class="pod-sub" id="home-BLUE">0/4 Home</div></div></div>
+        <button class="pod-dice" id="dice-btn-BLUE" data-color="BLUE" type="button" aria-label="Roll Blue Dice"><canvas id="dice-canvas-BLUE" width="96" height="96"></canvas><span class="idle-glyph">🎲</span></button>
+      </div>
+      <div class="pod right" id="pod-YELLOW">
+        <div class="pod-meta"><div class="pod-dot" style="background:#f2b705"></div><div class="pod-text"><div class="pod-name" id="name-YELLOW">Crown Bot</div><div class="pod-sub" id="home-YELLOW">0/4 Home</div></div></div>
+        <button class="pod-dice" id="dice-btn-YELLOW" data-color="YELLOW" type="button" aria-label="Roll Yellow Dice"><canvas id="dice-canvas-YELLOW" width="96" height="96"></canvas><span class="idle-glyph">🎲</span></button>
+      </div>
+    </div>
+
+    <div class="status-pill">
+      <span class="status-dot" id="turn-dot" style="background:#e03a3e"></span>
+      <span id="turn-status">Tap your golden die to roll!</span>
+    </div>
+
+    <div class="apk-note">
+      Want Live Online 2–4P Multiplayer? <a href="https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk">Download Android APK (v4.0)</a>
+    </div>
+
+    <div class="ios-tip" id="ios-tip">
+      <span>📲 On iPhone: tap <strong>Share → Add to Home Screen</strong> to install like a native app!</span>
+      <button id="tip-close" class="pill-btn" type="button" style="min-height:30px;padding:0 10px;">OK</button>
+    </div>
+  </div>
+
+  <div class="modal" id="result-modal">
+    <div class="modal-card">
+      <div style="font-size:42px;margin-bottom:6px;">🏆</div>
+      <h2 id="winner-title">Ruby Red Wins!</h2>
+      <p id="winner-sub">All 4 tokens reached the golden center goal!</p>
+      <div class="rank-list" id="rank-list"></div>
+      <button class="btn-gold" id="result-play-again" type="button">Play Again</button>
+    </div>
+  </div>
+
+  <div class="modal" id="update-modal">
+    <div class="modal-card">
+      <div style="font-size:38px;margin-bottom:6px;">✨</div>
+      <h2>Update Available</h2>
+      <p>A newer version of Royal Ludo is ready! Tap below to open the latest iOS Instant App.</p>
+      <a id="ios-update-link" href="../index.html#ios" class="btn-gold" style="display:flex;align-items:center;justify-content:center;text-decoration:none;">Open Update</a>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const COLORS = {
+      RED:    { name: "Ruby Red",   main: "#e03a3e", dark: "#961b20", light: "#ff7a7e", tint: "#fad7d7", start: 0 },
+      GREEN:  { name: "Emerald",    main: "#1ea85b", dark: "#0f6b38", light: "#6ce59e", tint: "#d3f3df", start: 13 },
+      YELLOW: { name: "Royal Gold", main: "#f2b705", dark: "#a87700", light: "#ffe272", tint: "#fff2c4", start: 26 },
+      BLUE:   { name: "Sapphire",   main: "#2374e1", dark: "#124694", light: "#79b4ff", tint: "#d2e4fd", start: 39 }
+    };
+
+    const OUTER = [
+      [6,1],[6,2],[6,3],[6,4],[6,5],
+      [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+      [0,7],[0,8],
+      [1,8],[2,8],[3,8],[4,8],[5,8],
+      [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+      [7,14],[8,14],
+      [8,13],[8,12],[8,11],[8,10],[8,9],
+      [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+      [14,7],[14,6],
+      [13,6],[12,6],[11,6],[10,6],[9,6],
+      [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
+      [7,0],[6,0]
+    ];
+    const SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+    const STARS = new Set([8, 21, 34, 47]);
+    const STRETCH = {
+      RED:    [[7,1],[7,2],[7,3],[7,4],[7,5]],
+      GREEN:  [[1,7],[2,7],[3,7],[4,7],[5,7]],
+      YELLOW: [[7,13],[7,12],[7,11],[7,10],[7,9]],
+      BLUE:   [[13,7],[12,7],[11,7],[10,7],[9,7]]
+    };
+    const YARDS = {
+      RED:    [[1.9,1.9],[4.1,1.9],[1.9,4.1],[4.1,4.1]],
+      GREEN:  [[10.9,1.9],[13.1,1.9],[10.9,4.1],[13.1,4.1]],
+      YELLOW: [[10.9,10.9],[13.1,10.9],[10.9,13.1],[13.1,13.1]],
+      BLUE:   [[1.9,10.9],[4.1,10.9],[1.9,13.1],[4.1,13.1]]
+    };
+    const GOALS = {
+      RED:    [[6.35,7.1],[6.35,7.9],[6.72,7.5],[6.08,7.5]],
+      GREEN:  [[7.1,6.35],[7.9,6.35],[7.5,6.72],[7.5,6.08]],
+      YELLOW: [[8.65,7.1],[8.65,7.9],[8.28,7.5],[8.92,7.5]],
+      BLUE:   [[7.1,8.65],[7.9,8.65],[7.5,8.28],[7.5,8.92]]
+    };
+
+    const boardCanvas = document.getElementById("board");
+    const ctx = boardCanvas.getContext("2d");
+    const turnDot = document.getElementById("turn-dot");
+    const turnStatus = document.getElementById("turn-status");
+    const ALL_COLORS = ["RED","GREEN","YELLOW","BLUE"];
+
+    let audioCtx = null;
+    let soundOn = localStorage.getItem("rl_ios_sound") !== "off";
+    function ensureAudio() {
+      if (!soundOn) return null;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function tone(freq, dur, vol = 0.14, delay = 0, type = "sine") {
+      const a = ensureAudio();
+      if (!a) return;
+      const o = a.createOscillator();
+      const g = a.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      const t = a.currentTime + delay;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(a.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+    function sfxDice() {
+      for (let i = 0; i < 5; i++) tone(380 + i * 75 + Math.random() * 80, 0.045, 0.09, i * 0.052, "triangle");
+    }
+    function sfxHop() { tone(520, 0.06, 0.12, 0, "sine"); }
+    function sfxSix() { tone(659, 0.16, 0.14, 0); tone(880, 0.18, 0.14, 0.07); tone(1174, 0.25, 0.14, 0.14); }
+    function sfxCapture() { tone(200, 0.14, 0.22, 0, "sawtooth"); tone(140, 0.18, 0.18, 0.06, "triangle"); }
+    function sfxHome() { tone(523, 0.15, 0.14, 0); tone(659, 0.16, 0.14, 0.07); tone(784, 0.18, 0.14, 0.14); tone(1046, 0.28, 0.16, 0.22); }
+
+    let mode = "ai4";
+    let players = [];
+    let pos = {};
+    let turnIdx = 0;
+    let dice = 0;
+    let displayDie = 6;
+    let phase = "roll";
+    let busy = false;
+    let sixes = 0;
+    let movable = [];
+    let rankings = [];
+    let pulseT = 0;
+    let animId = null;
+
+    function setupMode(m) {
+      mode = m;
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+      if (m === "ai2") {
+        players = [
+          { color: "RED", name: "You", isBot: false },
+          { color: "YELLOW", name: "Crown Bot", isBot: true }
+        ];
+      } else if (m === "local4") {
+        players = [
+          { color: "RED", name: "Player 1", isBot: false },
+          { color: "GREEN", name: "Player 2", isBot: false },
+          { color: "YELLOW", name: "Player 3", isBot: false },
+          { color: "BLUE", name: "Player 4", isBot: false }
+        ];
+      } else {
+        players = [
+          { color: "RED", name: "You", isBot: false },
+          { color: "GREEN", name: "Volt AI", isBot: true },
+          { color: "YELLOW", name: "Crown Bot", isBot: true },
+          { color: "BLUE", name: "Royal Ace", isBot: true }
+        ];
+      }
+      pos = { RED: [-1,-1,-1,-1], GREEN: [-1,-1,-1,-1], YELLOW: [-1,-1,-1,-1], BLUE: [-1,-1,-1,-1] };
+      turnIdx = 0;
+      dice = 0;
+      displayDie = 6;
+      phase = "roll";
+      busy = false;
+      sixes = 0;
+      movable = [];
+      rankings = [];
+      document.getElementById("result-modal").classList.remove("open");
+      updateHud("Tap the golden die to roll!");
+      drawDice(displayDie);
+    }
+
+    function outerIdx(color, step) {
+      if (step < 0 || step > 50) return null;
+      return (COLORS[color].start + step) % 52;
+    }
+
+    function tokenXY(color, tid, step) {
+      if (step <= -1) return YARDS[color][tid];
+      if (step <= 50) {
+        const [r, c] = OUTER[outerIdx(color, step)];
+        return [c + 0.5, r + 0.5];
+      }
+      if (step <= 55) {
+        const [r, c] = STRETCH[color][step - 51];
+        return [c + 0.5, r + 0.5];
+      }
+      return GOALS[color][tid];
+    }
+
+    function legalTokens(color, d) {
+      return pos[color].map((st, idx) => {
+        if (st === -1 && d === 6) return idx;
+        if (st >= 0 && st < 56 && st + d <= 56) return idx;
+        return -1;
+      }).filter(x => x >= 0);
+    }
+
+    function updateHud(msg) {
+      const active = players[turnIdx];
+      ALL_COLORS.forEach(c => {
+        const pod = document.getElementById("pod-" + c);
+        const btn = document.getElementById("dice-btn-" + c);
+        const cvs = document.getElementById("dice-canvas-" + c);
+        const glyph = btn.querySelector(".idle-glyph");
+        const slot = players.find(p => p.color === c);
+        if (!slot) { pod.classList.add("empty"); pod.classList.remove("active"); return; }
+        pod.classList.remove("empty");
+        const isAct = active && active.color === c && phase !== "over";
+        const canRoll = isAct && phase === "roll" && !busy && !active.isBot;
+        pod.classList.toggle("active", isAct);
+        pod.style.borderColor = isAct ? COLORS[c].light : "rgba(255,255,255,0.08)";
+        btn.classList.toggle("active", isAct);
+        btn.classList.toggle("ready", canRoll);
+        btn.style.borderColor = isAct ? COLORS[c].main : "rgba(255,255,255,0.14)";
+        cvs.style.display = isAct ? "block" : "none";
+        glyph.style.display = isAct ? "none" : "block";
+        document.getElementById("name-" + c).textContent = slot.name;
+        const subEl = document.getElementById("home-" + c);
+        const h = pos[c].filter(x => x === 56).length;
+        subEl.textContent = canRoll ? "ROLL NOW" : `${h}/4 Home`;
+        subEl.classList.toggle("roll-now", canRoll);
+      });
+      if (active) turnDot.style.background = COLORS[active.color].main;
+      if (msg) turnStatus.textContent = msg;
+    }
+
+    function drawStar(x, y, r, color) {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.45;
+        const a = -Math.PI / 2 + i * Math.PI / 5;
+        const px = x + Math.cos(a) * rad;
+        const py = y + Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function drawBoard() {
+      const W = boardCanvas.width;
+      const cell = W / 15;
+      ctx.fillStyle = "#faf6ee";
+      ctx.fillRect(0, 0, W, W);
+
+      // Yards
+      function yard(c, x, y) {
+        const col = COLORS[c];
+        const g = ctx.createLinearGradient(x, y, x + 6 * cell, y + 6 * cell);
+        g.addColorStop(0, col.main); g.addColorStop(1, col.dark);
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, 6 * cell, 6 * cell);
+        ctx.strokeStyle = "#28221a"; ctx.lineWidth = 2; ctx.strokeRect(x, y, 6 * cell, 6 * cell);
+        const pad = 0.78 * cell;
+        const sz = 6 * cell - pad * 2;
+        ctx.fillStyle = "#faf6ee";
+        ctx.beginPath();
+        ctx.roundRect(x + pad, y + pad, sz, sz, cell * 0.55);
+        ctx.fill();
+        ctx.strokeStyle = col.dark; ctx.lineWidth = 2; ctx.stroke();
+        [[1.9,1.9],[4.1,1.9],[1.9,4.1],[4.1,4.1]].forEach(([sx, sy]) => {
+          ctx.beginPath(); ctx.arc(x + sx * cell, y + sy * cell, cell * 0.6, 0, Math.PI * 2);
+          ctx.fillStyle = col.tint; ctx.fill();
+          ctx.strokeStyle = col.main; ctx.lineWidth = 2.4; ctx.stroke();
+        });
+      }
+      yard("RED", 0, 0);
+      yard("GREEN", 9 * cell, 0);
+      yard("YELLOW", 9 * cell, 9 * cell);
+      yard("BLUE", 0, 9 * cell);
+
+      // Outer cells
+      OUTER.forEach(([r, c], idx) => {
+        const x = c * cell, y = r * cell;
+        ctx.fillStyle = idx === 0 ? COLORS.RED.main : idx === 13 ? COLORS.GREEN.main : idx === 26 ? COLORS.YELLOW.main : idx === 39 ? COLORS.BLUE.main : STARS.has(idx) ? "#ede4d2" : "#faf6ee";
+        ctx.fillRect(x, y, cell, cell);
+        ctx.strokeStyle = "#3a3228"; ctx.lineWidth = 1.4; ctx.strokeRect(x, y, cell, cell);
+        if (STARS.has(idx)) drawStar((c + 0.5) * cell, (r + 0.5) * cell, cell * 0.34, "#8c734b");
+        else if (SAFE.has(idx)) drawStar((c + 0.5) * cell, (r + 0.5) * cell, cell * 0.3, "rgba(255,255,255,0.9)");
+      });
+
+      // Home stretches
+      Object.keys(STRETCH).forEach(k => {
+        STRETCH[k].forEach(([r, c]) => {
+          ctx.fillStyle = COLORS[k].main;
+          ctx.fillRect(c * cell, r * cell, cell, cell);
+          ctx.strokeStyle = "#3a3228"; ctx.lineWidth = 1.4; ctx.strokeRect(c * cell, r * cell, cell, cell);
+        });
+      });
+
+      // Center home triangles
+      const cx = 7.5 * cell, cy = 7.5 * cell, l = 6 * cell, r = 9 * cell, t = 6 * cell, b = 9 * cell;
+      function tri(x1,y1,x2,y2,color) {
+        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.lineTo(cx,cy); ctx.closePath();
+        ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = "#2e271e"; ctx.lineWidth = 1.8; ctx.stroke();
+      }
+      tri(l,t,l,b,COLORS.RED.main);
+      tri(l,t,r,t,COLORS.GREEN.main);
+      tri(r,t,r,b,COLORS.YELLOW.main);
+      tri(l,b,r,b,COLORS.BLUE.main);
+      ctx.beginPath(); ctx.arc(cx, cy, cell * 0.44, 0, Math.PI * 2);
+      ctx.fillStyle = "#fdf3d0"; ctx.fill(); ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 3; ctx.stroke();
+      drawStar(cx, cy, cell * 0.28, "#b38319");
+
+      // Draw tokens grouped by coordinate
+      const all = [];
+      const activeColor = players[turnIdx]?.color;
+      players.forEach(p => {
+        pos[p.color].forEach((st, tid) => {
+          const [tx, ty] = tokenXY(p.color, tid, st);
+          all.push({ color: p.color, tid, st, tx, ty, mov: phase === "move" && p.color === activeColor && movable.includes(tid) });
+        });
+      });
+      const groups = {};
+      all.forEach(tok => {
+        const key = `${Math.round(tok.tx * 10)}_${Math.round(tok.ty * 10)}`;
+        (groups[key] = groups[key] || []).push(tok);
+      });
+      const pulse = 0.5 + 0.5 * Math.sin(pulseT * 6.5);
+      Object.values(groups).forEach(g => {
+        const spread = g.length > 1 ? cell * 0.16 : 0;
+        g.forEach((tok, i) => {
+          const ox = g.length > 1 ? Math.cos(i * 2 * Math.PI / g.length) * spread : 0;
+          const oy = g.length > 1 ? Math.sin(i * 2 * Math.PI / g.length) * spread : 0;
+          const x = tok.tx * cell + ox, y = tok.ty * cell + oy;
+          const rad = tok.st === 56 ? cell * 0.25 : g.length > 1 ? cell * 0.30 : cell * 0.37;
+          const col = COLORS[tok.color];
+
+          if (tok.mov) {
+            ctx.beginPath(); ctx.arc(x, y, rad * (1.28 + 0.24 * pulse), 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(255,255,255,${0.5 + 0.5 * pulse})`; ctx.lineWidth = 5; ctx.stroke();
+          }
+          // Shadow
+          ctx.beginPath(); ctx.arc(x, y + rad * 0.18, rad * 1.02, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(0,0,0,0.34)"; ctx.fill();
+          // Outline
+          ctx.beginPath(); ctx.arc(x, y, rad * 1.04, 0, Math.PI * 2);
+          ctx.fillStyle = "#181410"; ctx.fill();
+          // Glossy fill
+          const rg = ctx.createRadialGradient(x - rad * 0.28, y - rad * 0.28, rad * 0.1, x, y, rad * 1.15);
+          rg.addColorStop(0, col.light); rg.addColorStop(0.55, col.main); rg.addColorStop(1, col.dark);
+          ctx.beginPath(); ctx.arc(x, y, rad * 0.94, 0, Math.PI * 2);
+          ctx.fillStyle = rg; ctx.fill();
+          // Ring
+          ctx.beginPath(); ctx.arc(x, y, rad * 0.45, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255,255,255,0.88)"; ctx.lineWidth = rad * 0.16; ctx.stroke();
+        });
+      });
+    }
+
+    function drawDice(val) {
+      const activeColor = players[turnIdx]?.color || "RED";
+      const cvs = document.getElementById("dice-canvas-" + activeColor);
+      if (!cvs) return;
+      const dctx = cvs.getContext("2d");
+      const w = cvs.width, h = cvs.height;
+      dctx.clearRect(0, 0, w, h);
+      const l = w * 0.22, m = w * 0.5, r = w * 0.78, t = h * 0.22, c = h * 0.5, b = h * 0.78;
+      const pts = {
+        1: [[m,c]],
+        2: [[l,t],[r,b]],
+        3: [[l,t],[m,c],[r,b]],
+        4: [[l,t],[r,t],[l,b],[r,b]],
+        5: [[l,t],[r,t],[m,c],[l,b],[r,b]],
+        6: [[l,t],[r,t],[l,c],[r,c],[l,b],[r,b]]
+      }[val] || [[m,c]];
+      dctx.fillStyle = val === 6 ? "#c62828" : "#181614";
+      pts.forEach(([px, py]) => {
+        dctx.beginPath(); dctx.arc(px, py, w * 0.11, 0, Math.PI * 2); dctx.fill();
+      });
+    }
+
+    function nextTurn() {
+      for (let off = 1; off <= players.length; off++) {
+        const i = (turnIdx + off) % players.length;
+        if (pos[players[i].color].some(s => s < 56)) { turnIdx = i; return; }
+      }
+    }
+
+    function sleep(ms) { return new Promise(res => setTimeout(res, ms)); }
+
+    async function doRoll() {
+      if (phase !== "roll" || busy) return;
+      busy = true;
+      const active = players[turnIdx];
+      const activeBtn = document.getElementById("dice-btn-" + active.color);
+      activeBtn.classList.add("rolling");
+      activeBtn.classList.remove("ready");
+      sfxDice();
+      for (let i = 0; i < 8; i++) {
+        displayDie = 1 + Math.floor(Math.random() * 6);
+        drawDice(displayDie);
+        await sleep(48);
+      }
+      dice = 1 + Math.floor(Math.random() * 6);
+      displayDie = dice;
+      drawDice(dice);
+      activeBtn.classList.remove("rolling");
+      if (dice === 6) sfxSix();
+      sixes = dice === 6 ? sixes + 1 : 0;
+      if (sixes >= 3) {
+        sixes = 0;
+        nextTurn();
+        busy = false;
+        updateHud(`${active.name} rolled three 6s! Turn skipped.`);
+        maybeBot();
+        return;
+      }
+
+      const legal = legalTokens(active.color, dice);
+      if (!legal.length) {
+        sixes = 0;
+        nextTurn();
+        busy = false;
+        updateHud(`${active.name} rolled ${dice} — no legal moves`);
+        maybeBot();
+        return;
+      }
+
+      phase = "move";
+      movable = active.isBot ? [] : legal;
+      busy = false;
+      updateHud(active.isBot ? `${active.name} rolled ${dice}` : legal.length === 1 ? "Moving token..." : `Tap a glowing ${COLORS[active.color].name} token (${dice})`);
+
+      if (active.isBot) {
+        await sleep(420);
+        const pick = chooseBot(active.color, dice, legal);
+        executeMove(pick);
+      } else if (legal.length === 1) {
+        await sleep(240);
+        executeMove(legal[0]);
+      }
+    }
+
+    function chooseBot(color, d, legal) {
+      let best = legal[0], bestS = -1e9;
+      legal.forEach(tid => {
+        const cur = pos[color][tid];
+        const nxt = cur === -1 ? 0 : cur + d;
+        let s = nxt * 0.5 + Math.random() * 6;
+        if (nxt === 56) s += 120;
+        if (cur === -1) s += 68;
+        if (nxt >= 51 && cur <= 50) s += 50;
+        if (nxt <= 50) {
+          const oi = outerIdx(color, nxt);
+          if (SAFE.has(oi)) s += 36;
+          else players.forEach(p => {
+            if (p.color !== color) pos[p.color].forEach(os => {
+              if (os >= 0 && os <= 50 && outerIdx(p.color, os) === oi) s += 95;
+            });
+          });
+        }
+        if (s > bestS) { bestS = s; best = tid; }
+      });
+      return best;
+    }
+
+    async function executeMove(tid) {
+      if (busy || phase !== "move") return;
+      busy = true;
+      movable = [];
+      const active = players[turnIdx];
+      const color = active.color;
+      const from = pos[color][tid];
+      const to = from === -1 ? 0 : from + dice;
+
+      if (from === -1) {
+        pos[color][tid] = 0;
+        sfxHop();
+        await sleep(140);
+      } else {
+        for (let st = from + 1; st <= to; st++) {
+          pos[color][tid] = st;
+          sfxHop();
+          await sleep(105);
+        }
+      }
+
+      let captured = 0;
+      if (to >= 0 && to <= 50) {
+        const oi = outerIdx(color, to);
+        if (!SAFE.has(oi)) {
+          players.forEach(p => {
+            if (p.color === color) return;
+            pos[p.color].forEach((os, oid) => {
+              if (os >= 0 && os <= 50 && outerIdx(p.color, os) === oi) {
+                pos[p.color][oid] = -1;
+                captured++;
+              }
+            });
+          });
+        }
+      }
+
+      if (captured > 0) sfxCapture();
+      else if (to === 56) sfxHome();
+
+      const finished = pos[color].every(s => s === 56);
+      if (finished && !rankings.includes(color)) rankings.push(color);
+      const remaining = players.filter(p => pos[p.color].some(s => s < 56));
+      if (remaining.length <= 1) {
+        rankings.push(...players.map(p => p.color).filter(c => !rankings.includes(c)));
+        phase = "over";
+        busy = false;
+        showResult();
+        return;
+      }
+
+      const bonus = !finished && (dice === 6 || captured > 0 || to === 56);
+      if (!bonus) {
+        sixes = 0;
+        nextTurn();
+      } else if (dice !== 6) {
+        sixes = 0;
+      }
+      phase = "roll";
+      busy = false;
+      const msg = captured > 0 ? `${active.name} captured a pawn! Bonus roll!` : to === 56 ? `${active.name} reached Home! Bonus roll!` : bonus ? `${active.name} rolled 6! Roll again!` : "Tap the golden die to roll!";
+      updateHud(msg);
+      maybeBot();
+    }
+
+    function maybeBot() {
+      if (phase === "over") return;
+      const active = players[turnIdx];
+      if (active && active.isBot) {
+        setTimeout(() => { if (phase === "roll" && !busy && players[turnIdx].isBot) doRoll(); }, 520);
+      }
+    }
+
+    function showResult() {
+      updateHud("Match complete!");
+      const winColor = rankings[0];
+      const winSlot = players.find(p => p.color === winColor);
+      document.getElementById("winner-title").textContent = `${winSlot ? winSlot.name : winColor} Wins!`;
+      const list = document.getElementById("rank-list");
+      list.replaceChildren();
+      rankings.forEach((c, idx) => {
+        const s = players.find(p => p.color === c);
+        const row = document.createElement("div");
+        row.className = "rank-item";
+        const rankSpan = document.createElement("span");
+        rankSpan.textContent = `#${idx + 1}`;
+        const dot = document.createElement("span");
+        dot.className = "dot-sm";
+        dot.style.background = COLORS[c].main;
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = s ? s.name : COLORS[c].name;
+        row.append(rankSpan, dot, nameSpan);
+        list.appendChild(row);
+      });
+      document.getElementById("result-modal").classList.add("open");
+      sfxHome();
+    }
+
+    boardCanvas.addEventListener("click", ev => {
+      if (phase !== "move" || busy || !movable.length) return;
+      const rect = boardCanvas.getBoundingClientRect();
+      const x = (ev.clientX - rect.left) / rect.width * 15;
+      const y = (ev.clientY - rect.top) / rect.height * 15;
+      const color = players[turnIdx].color;
+      let bestId = -1, bestD = 1.2;
+      movable.forEach(tid => {
+        const [tx, ty] = tokenXY(color, tid, pos[color][tid]);
+        const d = Math.hypot(x - tx, y - ty);
+        if (d < bestD) { bestD = d; bestId = tid; }
+      });
+      if (bestId >= 0) executeMove(bestId);
+    });
+
+    ALL_COLORS.forEach(c => {
+      document.getElementById("dice-btn-" + c).addEventListener("click", () => {
+        const active = players[turnIdx];
+        if (active && active.color === c && !active.isBot) doRoll();
+      });
+    });
+    document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => setupMode(b.dataset.mode)));
+    document.getElementById("btn-new").addEventListener("click", () => setupMode(mode));
+    document.getElementById("result-play-again").addEventListener("click", () => setupMode(mode));
+
+    const soundBtn = document.getElementById("btn-sound");
+    function renderSound() { soundBtn.textContent = soundOn ? "🔊" : "🔇"; }
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      localStorage.setItem("rl_ios_sound", soundOn ? "on" : "off");
+      renderSound();
+    });
+    renderSound();
+
+    const iosTip = document.getElementById("ios-tip");
+    if (window.navigator.standalone === true || localStorage.getItem("rl_ios_tip_hidden") === "1") iosTip.classList.add("hidden");
+    document.getElementById("tip-close").addEventListener("click", () => {
+      iosTip.classList.add("hidden");
+      localStorage.setItem("rl_ios_tip_hidden", "1");
+    });
+
+    // Check version.json on launch and route updates to #ios
+    const CURRENT_IOS_VERSION = 7;
+    fetch("../version.json?t=" + Date.now(), { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (data && Number(data.iosVersionCode) > CURRENT_IOS_VERSION) {
+          const link = document.getElementById("ios-update-link");
+          if (data.iosSlotUrl && String(data.iosSlotUrl).startsWith("https://")) link.href = data.iosSlotUrl;
+          document.getElementById("update-modal").classList.add("open");
+        }
+      }).catch(() => {});
+
+    function loop(ts) {
+      pulseT = ts * 0.001;
+      drawBoard();
+      animId = requestAnimationFrame(loop);
+    }
+    setupMode("ai4");
+    animId = requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

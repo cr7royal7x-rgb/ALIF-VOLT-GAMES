@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="open_royal_ludo"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_ludo"
+        android:shortcutShortLabel="@string/shortcut_ludo_short"
+        android:shortcutLongLabel="@string/shortcut_ludo_long">
+        <intent
+            android:action="com.aistudio.royalchess.kvrxqm.ACTION_OPEN_LUDO"
+            android:targetPackage="com.aistudio.royalchess.kvrxqm"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_royal_chess"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_chess"
+        android:shortcutShortLabel="@string/shortcut_chess_short"
+        android:shortcutLongLabel="@string/shortcut_chess_long">
+        <intent
+            android:action="com.aistudio.royalchess.kvrxqm.ACTION_OPEN_CHESS"
+            android:targetPackage="com.aistudio.royalchess.kvrxqm"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+</shortcuts>

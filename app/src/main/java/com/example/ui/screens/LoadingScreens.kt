@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -35,11 +36,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.PlayerState
 import com.example.ui.components.FramedAvatar
 import com.example.ui.components.RoyalBackground
@@ -52,6 +56,7 @@ import com.example.ui.theme.ObsidianBorder
 import com.example.ui.theme.ObsidianSurface
 import com.example.ui.theme.ObsidianSurfaceElevated
 import com.example.ui.theme.ParchmentMuted
+import com.example.ui.theme.RoyalGoldBright
 import com.example.viewmodel.MatchConfig
 
 @Composable
@@ -78,25 +83,47 @@ fun AppLaunchLoadingScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    RoyalCrestLogo(size = 112.dp)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.img_royal_ludo_icon_1798133168508),
+                            contentDescription = "Royal Ludo Logo",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(92.dp)
+                                .clip(RoundedCornerShape(24.dp))
+                                .border(1.6.dp, RoyalGoldBright.copy(alpha = 0.78f), RoundedCornerShape(24.dp))
+                        )
+                        Image(
+                            painter = painterResource(R.drawable.img_royal_chess_emblem_1798135269224),
+                            contentDescription = "Royal Chess Logo",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(92.dp)
+                                .clip(RoundedCornerShape(24.dp))
+                                .border(1.6.dp, Color(0xFF60A5FA).copy(alpha = 0.78f), RoundedCornerShape(24.dp))
+                        )
+                    }
                     Spacer(modifier = Modifier.height(24.dp))
                     Text(
-                        text = "ROYAL CHESS",
+                        text = "ROYAL ARENA",
                         style = MaterialTheme.typography.displayLarge.copy(
                             fontSize = 30.sp,
                             letterSpacing = 4.sp,
                             fontWeight = FontWeight.Bold
                         ),
-                        color = IvoryText,
+                        color = RoyalGoldBright,
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "GRANDMASTER EDITION  ·  ALIFVOLT",
+                        text = "ROYAL LUDO  ·  ROYAL CHESS  ·  ALIFVOLT",
                         fontFamily = JetBrainsMono,
                         fontSize = 11.sp,
-                        letterSpacing = 2.sp,
-                        color = ChessGreenBright.copy(alpha = 0.85f)
+                        letterSpacing = 1.6.sp,
+                        color = ChessGreenBright.copy(alpha = 0.9f)
                     )
                 }
 

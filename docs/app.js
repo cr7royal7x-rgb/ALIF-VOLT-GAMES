@@ -17,7 +17,7 @@
       metric1Label: "Live APK",
       metric2Label: "Free Forever",
       metric3Label: "Android & iOS",
-      spotlightTag: "Featured Release · v3.1",
+      spotlightTag: "Featured Release · v4.1",
       spotlightCta: "Download APK",
       spotlightIos: "Play on iOS",
       spotlightDetails: "Full Specs",
@@ -116,7 +116,7 @@
       metric1Label: "চালু APK",
       metric2Label: "সম্পূর্ণ ফ্রি",
       metric3Label: "Android ও iOS",
-      spotlightTag: "ফিচার্ড রিলিজ · v3.1",
+      spotlightTag: "ফিচার্ড রিলিজ · v4.1",
       spotlightCta: "APK ডাউনলোড",
       spotlightIos: "iPhone-এ খেলো",
       spotlightDetails: "বিস্তারিত",
@@ -231,6 +231,19 @@
       .replace(/'/g, "&#39;");
   }
 
+  function safeUrl(raw) {
+    const u = String(raw ?? "").trim();
+    if (!u) return "#";
+    if (/^(assets\/|ios-chess\/|ios-ludo\/)/.test(u)) return u;
+    try {
+      const parsed = new URL(u);
+      if (parsed.protocol === "https:") return parsed.href;
+    } catch (_e) {
+      return "#";
+    }
+    return "#";
+  }
+
   function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add("show");
@@ -310,7 +323,7 @@
 
     host.innerHTML = `
       <div class="spotlight-art">
-        <img class="spotlight-icon" src="${escapeHtml(game.icon)}" alt="${escapeHtml(game.title)} app icon" />
+        <img class="spotlight-icon" src="${escapeHtml(safeUrl(game.icon))}" alt="${escapeHtml(game.title)} app icon" />
       </div>
       <div>
         <span class="spotlight-tag">${escapeHtml(dict.spotlightTag)}</span>
@@ -322,11 +335,11 @@
           <span class="spec-chip">${escapeHtml(game.mode[state.lang])}</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:12px;">
-          <a class="btn btn-primary" href="${escapeHtml(game.apkUrl)}" download>
+          <a class="btn btn-primary" href="${escapeHtml(safeUrl(game.apkUrl))}" download>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
             ${escapeHtml(dict.spotlightCta)}
           </a>
-          ${game.iosUrl ? `<a class="btn btn-glass" href="${escapeHtml(game.iosUrl)}">${escapeHtml(dict.spotlightIos)}</a>` : ""}
+          ${game.iosUrl ? `<a class="btn btn-glass" href="${escapeHtml(safeUrl(game.iosUrl))}">${escapeHtml(dict.spotlightIos)}</a>` : ""}
           <button type="button" class="btn btn-glass" data-open-modal="${escapeHtml(game.id)}">${escapeHtml(dict.spotlightDetails)}</button>
         </div>
       </div>
@@ -421,8 +434,8 @@
         const btns = isLive
           ? `
             <div style="display:flex;gap:10px;">
-              <a class="btn btn-emerald" style="flex:1;min-height:44px;font-size:0.78rem;padding:0 12px;" href="${escapeHtml(g.apkUrl)}" download>${escapeHtml(dict.downloadBtn)}</a>
-              <button type="button" class="btn btn-glass" style="min-height:44px;font-size:0.78rem;padding:0 14px;" data-copy-url="${escapeHtml(g.apkUrl)}">${escapeHtml(dict.copyLinkBtn)}</button>
+              <a class="btn btn-emerald" style="flex:1;min-height:44px;font-size:0.78rem;padding:0 12px;" href="${escapeHtml(safeUrl(g.apkUrl))}" download>${escapeHtml(dict.downloadBtn)}</a>
+              <button type="button" class="btn btn-glass" style="min-height:44px;font-size:0.78rem;padding:0 14px;" data-copy-url="${escapeHtml(safeUrl(g.apkUrl))}">${escapeHtml(dict.copyLinkBtn)}</button>
             </div>
           `
           : `<button type="button" class="btn btn-disabled" style="min-height:44px;font-size:0.78rem;" disabled>${escapeHtml(dict.comingSoonBtn)}</button>`;
@@ -469,10 +482,10 @@
 
     const actions = isLive
       ? `
-        <a class="btn btn-primary" href="${escapeHtml(g.apkUrl)}" download>${escapeHtml(dict.downloadBtn)}</a>
-        ${g.iosUrl ? `<a class="btn btn-glass" href="${escapeHtml(g.iosUrl)}">${escapeHtml(dict.iosPlayBtn)}</a>` : ""}
-        <button type="button" class="btn btn-glass" data-copy-url="${escapeHtml(g.apkUrl)}">${escapeHtml(dict.copyLinkBtn)}</button>
-        <a class="btn btn-glass" href="${escapeHtml(g.releaseUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(dict.releasePageBtn)}</a>
+        <a class="btn btn-primary" href="${escapeHtml(safeUrl(g.apkUrl))}" download>${escapeHtml(dict.downloadBtn)}</a>
+        ${g.iosUrl ? `<a class="btn btn-glass" href="${escapeHtml(safeUrl(g.iosUrl))}">${escapeHtml(dict.iosPlayBtn)}</a>` : ""}
+        <button type="button" class="btn btn-glass" data-copy-url="${escapeHtml(safeUrl(g.apkUrl))}">${escapeHtml(dict.copyLinkBtn)}</button>
+        <a class="btn btn-glass" href="${escapeHtml(safeUrl(g.releaseUrl))}" target="_blank" rel="noopener noreferrer">${escapeHtml(dict.releasePageBtn)}</a>
       `
       : `<button type="button" class="btn btn-disabled" disabled>${escapeHtml(dict.comingSoonBtn)}</button>`;
 

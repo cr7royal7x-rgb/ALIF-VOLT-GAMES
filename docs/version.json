@@ -1,12 +1,14 @@
 {
-  "versionCode": 8,
-  "versionName": "3.5",
-  "minSupportedVersionCode": 8,
+  "versionCode": 10,
+  "versionName": "4.1",
+  "minSupportedVersionCode": 10,
   "forceUpdate": true,
-  "iosVersionCode": 5,
+  "iosVersionCode": 7,
+  "apkSha256": "",
+  "securityPolicy": "HTTPS-only + Official Signature Verification + SHA-256 Integrity Check",
   "websiteUrl": "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/",
   "androidSlotUrl": "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/#games",
   "iosSlotUrl": "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/#ios",
   "apkUrl": "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk",
-  "notes": "Royal Chess v3.5 adds direct in-app APK update downloader & installer, exact warm wood Neo board & charcoal/ivory 2D shaded pieces, and bold outlined 2D move badges."
+  "notes": "Royal Arena v4.1 unifies Royal Ludo and Royal Chess on one luxury home screen with separate 3D medallion logos, hardened HTTPS + Signature + SHA-256 force-update shield (fixing App not installed errors), launcher quick shortcuts, and synced iOS editions."
 }

@@ -56,9 +56,13 @@ enum class LobbyTab { HOME, SHOP, FRIENDS }
 
 sealed class AppScreen {
     data object AppLaunchLoading : AppScreen()
+    data object ArenaHome : AppScreen()
     data object Lobby : AppScreen()
     data class MatchLoading(val config: MatchConfig) : AppScreen()
     data class InGame(val config: MatchConfig) : AppScreen()
+    data object LudoHub : AppScreen()
+    data object LudoLoading : AppScreen()
+    data object LudoGame : AppScreen()
 }
 
 data class MatchConfig(
@@ -198,15 +202,17 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
             for (p in 1..100) {
                 _loadingPercent.value = p
                 _loadingSubtitle.value = when {
-                    p < 30 -> "Loading Royal Chess engine..."
-                    p < 65 -> "Preparing boards and piece sets..."
+                    p < 30 -> "Loading Royal Ludo & Royal Chess..."
+                    p < 65 -> "Verifying Security Shield & HTTPS..."
                     p < 92 -> "Syncing your profile and coins..."
-                    else -> "Ready! Welcome..."
+                    else -> "Ready! Welcome to Royal Arena"
                 }
                 delay(if (p in 40..75) 14L else 18L)
             }
             delay(180L)
-            _screen.value = AppScreen.Lobby
+            if (_screen.value == AppScreen.AppLaunchLoading) {
+                _screen.value = AppScreen.ArenaHome
+            }
         }
     }
 
@@ -220,6 +226,37 @@ class RoyalChessViewModel(application: Application) : AndroidViewModel(applicati
 
     fun closeDialog() {
         _lobbyDialog.value = LobbyDialog.None
+    }
+
+    fun openArenaHome() {
+        _lobbyDialog.value = LobbyDialog.None
+        _screen.value = AppScreen.ArenaHome
+    }
+
+    fun showMessage(message: String) {
+        _toast.tryEmit(message)
+    }
+
+    fun openChessLobby() {
+        _lobbyDialog.value = LobbyDialog.None
+        _screen.value = AppScreen.Lobby
+    }
+
+    fun openLudoHub() {
+        _lobbyDialog.value = LobbyDialog.None
+        _screen.value = AppScreen.LudoHub
+    }
+
+    fun openLudoLoading() {
+        _screen.value = AppScreen.LudoLoading
+    }
+
+    fun openLudoGame() {
+        _screen.value = AppScreen.LudoGame
+    }
+
+    fun backToLobbyFromLudo() {
+        _screen.value = AppScreen.ArenaHome
     }
 
     // ---- Match Launching with 1% - 100% Loading Screen ----

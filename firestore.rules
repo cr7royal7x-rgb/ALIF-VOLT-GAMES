@@ -154,6 +154,162 @@ service cloud.firestore {
           && existing().status == 'waiting';
     }
 
+    // ---- Royal Ludo Zero-Trust Helpers ----
+    function isValidLudoColorList(colors, expectedSize) {
+      return colors is list
+          && colors.size() == expectedSize
+          && colors.hasOnly(['RED', 'GREEN', 'YELLOW', 'BLUE']);
+    }
+
+    function isValidLudoBoard(board) {
+      return board is string && board.size() >= 15 && board.size() <= 160;
+    }
+
+    function isValidLudoLastAction(text) {
+      return text is string && text.size() <= 90;
+    }
+
+    function isValidLudoCreate(matchId) {
+      return isValidRoomCode(matchId)
+          && incoming().keys().hasAll([
+            'hostUid', 'hostName', 'maxPlayers',
+            'playerUids', 'playerNames', 'playerAvatars', 'playerColors',
+            'boardState', 'currentTurnIndex', 'diceValue', 'phase',
+            'consecutiveSixes', 'moveCount', 'lastAction',
+            'status', 'winnerUid', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'hostUid', 'hostName', 'maxPlayers',
+            'playerUids', 'playerNames', 'playerAvatars', 'playerColors',
+            'boardState', 'currentTurnIndex', 'diceValue', 'phase',
+            'consecutiveSixes', 'moveCount', 'lastAction',
+            'status', 'winnerUid', 'createdAt', 'updatedAt'
+          ])
+          && incoming().hostUid == request.auth.uid
+          && isValidName(incoming().hostName)
+          && incoming().maxPlayers in [2, 4]
+          && incoming().playerUids is list
+          && incoming().playerUids.size() == 1
+          && incoming().playerUids[0] == request.auth.uid
+          && incoming().playerNames is list
+          && incoming().playerNames.size() == 1
+          && isValidName(incoming().playerNames[0])
+          && incoming().playerAvatars is list
+          && incoming().playerAvatars.size() == 1
+          && isValidAvatarId(incoming().playerAvatars[0])
+          && isValidLudoColorList(incoming().playerColors, 1)
+          && isValidLudoBoard(incoming().boardState)
+          && incoming().currentTurnIndex == 0
+          && incoming().diceValue == 0
+          && incoming().phase == 'roll'
+          && incoming().consecutiveSixes == 0
+          && incoming().moveCount == 0
+          && isValidLudoLastAction(incoming().lastAction)
+          && incoming().status == 'waiting'
+          && incoming().winnerUid == ''
+          && isPastOrNow(incoming().createdAt)
+          && isPastOrNow(incoming().updatedAt);
+    }
+
+    function isValidLudoJoin() {
+      let nextSize = existing().playerUids.size() + 1;
+      let expectedStatus = nextSize >= existing().maxPlayers ? 'active' : 'waiting';
+      return existing().status == 'waiting'
+          && !(request.auth.uid in existing().playerUids)
+          && existing().playerUids.size() < existing().maxPlayers
+          && changedKeys().hasOnly([
+            'playerUids', 'playerNames', 'playerAvatars', 'playerColors',
+            'status', 'lastAction', 'updatedAt'
+          ])
+          && incoming().playerUids is list
+          && incoming().playerUids.size() == nextSize
+          && incoming().playerUids.hasAll(existing().playerUids)
+          && incoming().playerUids[nextSize - 1] == request.auth.uid
+          && incoming().playerNames is list
+          && incoming().playerNames.size() == nextSize
+          && isValidName(incoming().playerNames[nextSize - 1])
+          && incoming().playerAvatars is list
+          && incoming().playerAvatars.size() == nextSize
+          && isValidAvatarId(incoming().playerAvatars[nextSize - 1])
+          && isValidLudoColorList(incoming().playerColors, nextSize)
+          && incoming().status in ['waiting', 'active']
+          && incoming().status == expectedStatus
+          && isValidLudoLastAction(incoming().lastAction)
+          && isPastOrNow(incoming().updatedAt);
+    }
+
+    function isValidLudoStart() {
+      return existing().status == 'waiting'
+          && existing().hostUid == request.auth.uid
+          && existing().playerUids.size() >= 2
+          && changedKeys().hasOnly(['status', 'lastAction', 'updatedAt'])
+          && incoming().status == 'active'
+          && isValidLudoLastAction(incoming().lastAction)
+          && isPastOrNow(incoming().updatedAt);
+    }
+
+    function isValidLudoAction() {
+      return existing().status == 'active'
+          && existing().currentTurnIndex >= 0
+          && existing().currentTurnIndex < existing().playerUids.size()
+          && existing().playerUids[existing().currentTurnIndex] == request.auth.uid
+          && changedKeys().hasOnly([
+            'boardState', 'currentTurnIndex', 'diceValue', 'phase',
+            'consecutiveSixes', 'moveCount', 'lastAction',
+            'status', 'winnerUid', 'updatedAt'
+          ])
+          && isValidLudoBoard(incoming().boardState)
+          && incoming().currentTurnIndex is int
+          && incoming().currentTurnIndex >= 0
+          && incoming().currentTurnIndex < existing().playerUids.size()
+          && incoming().diceValue is int
+          && incoming().diceValue >= 0
+          && incoming().diceValue <= 6
+          && incoming().phase in ['roll', 'move']
+          && incoming().consecutiveSixes is int
+          && incoming().consecutiveSixes >= 0
+          && incoming().consecutiveSixes <= 3
+          && incoming().moveCount is int
+          && incoming().moveCount == existing().moveCount + 1
+          && isValidLudoLastAction(incoming().lastAction)
+          && incoming().status in ['active', 'finished']
+          && ((incoming().status == 'finished' && incoming().winnerUid == request.auth.uid)
+              || (incoming().status == 'active' && incoming().winnerUid == ''))
+          && isPastOrNow(incoming().updatedAt);
+    }
+
+    function isValidLudoLeave() {
+      return request.auth.uid in existing().playerUids
+          && existing().status in ['waiting', 'active']
+          && changedKeys().hasOnly(['status', 'winnerUid', 'lastAction', 'updatedAt'])
+          && incoming().status == 'abandoned'
+          && incoming().winnerUid == ''
+          && isValidLudoLastAction(incoming().lastAction)
+          && isPastOrNow(incoming().updatedAt);
+    }
+
+    match /ludoMatches/{matchId} {
+      allow get: if isSignedIn() && (
+        request.auth.uid in existing().playerUids ||
+        existing().status == 'waiting'
+      );
+
+      allow list: if isSignedIn() && (
+        request.auth.uid in existing().playerUids ||
+        existing().status == 'waiting'
+      );
+
+      allow create: if isSignedIn() && isValidLudoCreate(matchId);
+
+      allow update: if isSignedIn()
+          && isActiveMatch()
+          && (isValidLudoJoin() || isValidLudoStart() || isValidLudoAction() || isValidLudoLeave());
+
+      allow delete: if isSignedIn()
+          && existing().hostUid == request.auth.uid
+          && existing().status == 'waiting';
+    }
+
     // Default deny for everything else
     match /{document=**} {
       allow read, write: if false;

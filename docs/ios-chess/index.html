@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self';" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Royal Chess — iOS &amp; Instant Play | AlifVolt Games</title>
   <meta name="description" content="Play Royal Chess instantly on any iPhone, iPad, or iOS version. Smart AI, 2-Player Local, Undo, Hint &amp; Resign." />
   <meta name="theme-color" content="#0B0C10" />
@@ -10,8 +13,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Royal Chess" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="../assets/royal-chess-square.png" />
-  <link rel="icon" type="image/png" href="../assets/royal-chess-icon.png" />
+  <link rel="apple-touch-icon" href="../assets/royal-chess-emblem.jpg" />
+  <link rel="icon" type="image/jpeg" href="../assets/royal-chess-emblem.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -551,7 +554,7 @@
   <div class="app">
     <header class="topbar">
       <a class="brand" href="../index.html">
-        <img src="../assets/royal-chess-icon.png" alt="Royal Chess logo" />
+        <img src="../assets/royal-chess-emblem.jpg" alt="Royal Chess logo" style="object-fit:cover;" />
         <div>
           <div class="brand-name">ROYAL CHESS</div>
           <div class="brand-sub">iOS Instant Edition</div>
@@ -1555,7 +1558,7 @@
     document.getElementById("result-new").addEventListener("click", resetGame);
 
     // Check version.json on launch and route iOS updates straight to the #ios slot
-    const CURRENT_IOS_VERSION = 5;
+    const CURRENT_IOS_VERSION = 7;
     fetch("../version.json?t=" + Date.now(), { cache: "no-store" })
       .then(r => (r.ok ? r.json() : null))
       .then(data => {

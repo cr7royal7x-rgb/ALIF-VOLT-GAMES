@@ -1,8 +1,12 @@
 <resources>
-    <string name="app_name">Royal Chess</string>
-    <string name="brand_english">ROYAL CHESS</string>
-    <string name="brand_tagline">Classic Strategy Chess</string>
+    <string name="app_name">Royal Arena</string>
+    <string name="brand_english">ROYAL ARENA</string>
+    <string name="brand_tagline">Ludo &amp; Chess · AlifVolt</string>
     <string name="nav_home">Home</string>
     <string name="nav_shop">Shop</string>
     <string name="nav_friends">Friends</string>
+    <string name="shortcut_ludo_short">Royal Ludo</string>
+    <string name="shortcut_ludo_long">Play Royal Ludo</string>
+    <string name="shortcut_chess_short">Royal Chess</string>
+    <string name="shortcut_chess_long">Play Royal Chess</string>
 </resources>

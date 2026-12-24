@@ -32,6 +32,11 @@ class SoundEffects {
     private val coinPcm by lazy { renderChime(listOf(987.77 to 0, 1318.51 to 55), 140, 0.32f) }
     private val victoryPcm by lazy { renderChime(listOf(523.25 to 0, 659.25 to 95, 783.99 to 190, 1046.5 to 285), 340, 0.38f) }
     private val defeatPcm by lazy { renderChime(listOf(392.0 to 0, 349.23 to 110, 293.66 to 220), 280, 0.34f) }
+    private val diceRollPcm by lazy { renderDiceRattle(volume = 0.72f) }
+    private val tokenHopPcm by lazy { renderTokenHop(volume = 0.58f) }
+    private val ludoSixPcm by lazy { renderChime(listOf(659.25 to 0, 880.0 to 65, 1174.66 to 130), 220, 0.36f) }
+    private val ludoCapturePcm by lazy { renderLudoCapture(volume = 0.85f) }
+    private val ludoHomePcm by lazy { renderChime(listOf(523.25 to 0, 659.25 to 70, 783.99 to 140, 1046.5 to 210, 1318.51 to 290), 320, 0.4f) }
 
     /** Pre-renders core wooden foley PCM buffers off the UI thread so the first move has zero stutter. */
     fun warmUp() {
@@ -41,6 +46,8 @@ class SoundEffects {
             selectPcm.size
             checkPcm.size
             errorPcm.size
+            diceRollPcm.size
+            tokenHopPcm.size
         }
     }
 
@@ -91,6 +98,31 @@ class SoundEffects {
     fun playCoin() {
         if (!enabled) return
         playPcm(coinPcm)
+    }
+
+    fun playDiceRoll() {
+        if (!enabled) return
+        playPcm(diceRollPcm)
+    }
+
+    fun playTokenHop() {
+        if (!enabled) return
+        playPcm(tokenHopPcm)
+    }
+
+    fun playLudoSix() {
+        if (!enabled) return
+        playPcm(ludoSixPcm)
+    }
+
+    fun playLudoCapture() {
+        if (!enabled) return
+        playPcm(ludoCapturePcm)
+    }
+
+    fun playLudoHome() {
+        if (!enabled) return
+        playPcm(ludoHomePcm)
     }
 
     private fun playPcm(pcm: ShortArray) {
@@ -210,6 +242,61 @@ class SoundEffects {
             val e2 = if (t2 > 0) exp(-t2 / 0.024) else 0.0
             val s = sin(2.0 * PI * 175.0 * t) * e1 + sin(2.0 * PI * 140.0 * maxOf(0.0, t2)) * e2
             out[i] = ((s * 0.45 * volume).coerceIn(-0.98, 0.98) * Short.MAX_VALUE).toInt().toShort()
+        }
+        return out
+    }
+
+    private fun renderDiceRattle(volume: Float): ShortArray {
+        val durationMs = 290
+        val count = (sampleRate * durationMs) / 1000
+        val out = ShortArray(count)
+        val rng = Random(777)
+        val knocks = listOf(0.0, 0.045, 0.088, 0.135, 0.188, 0.242)
+        for (i in 0 until count) {
+            val t = i.toDouble() / sampleRate
+            var mix = 0.0
+            for ((idx, k) in knocks.withIndex()) {
+                val dt = t - k
+                if (dt >= 0.0 && dt < 0.04) {
+                    val decay = exp(-dt / 0.0085)
+                    val amp = 1.0 - idx * 0.12
+                    val noise = rng.nextDouble(-1.0, 1.0) * 0.55
+                    val body = sin(2.0 * PI * (680.0 + idx * 75.0) * dt) * 0.45 +
+                        sin(2.0 * PI * 1420.0 * dt) * 0.25
+                    mix += (noise + body) * decay * amp
+                }
+            }
+            out[i] = ((mix * volume * 0.65).coerceIn(-0.98, 0.98) * Short.MAX_VALUE).toInt().toShort()
+        }
+        return out
+    }
+
+    private fun renderTokenHop(volume: Float): ShortArray {
+        val durationMs = 58
+        val count = (sampleRate * durationMs) / 1000
+        val out = ShortArray(count)
+        for (i in 0 until count) {
+            val t = i.toDouble() / sampleRate
+            val env = exp(-t / 0.014)
+            val freq = 420.0 + 340.0 * exp(-t / 0.012)
+            val sig = (sin(2.0 * PI * freq * t) * 0.72 + sin(2.0 * PI * freq * 2.0 * t) * 0.22) * env
+            out[i] = ((sig * volume).coerceIn(-0.98, 0.98) * Short.MAX_VALUE).toInt().toShort()
+        }
+        return out
+    }
+
+    private fun renderLudoCapture(volume: Float): ShortArray {
+        val durationMs = 240
+        val count = (sampleRate * durationMs) / 1000
+        val out = ShortArray(count)
+        val rng = Random(901)
+        for (i in 0 until count) {
+            val t = i.toDouble() / sampleRate
+            val punchEnv = exp(-t / 0.025)
+            val punch = rng.nextDouble(-1.0, 1.0) * exp(-t / 0.009) * 0.8 +
+                sin(2.0 * PI * 165.0 * t) * punchEnv * 0.75
+            val drop = sin(2.0 * PI * (580.0 - 1500.0 * t).coerceAtLeast(120.0) * t) * exp(-t / 0.11) * 0.48
+            out[i] = (((punch + drop) * volume * 0.65).coerceIn(-0.98, 0.98) * Short.MAX_VALUE).toInt().toShort()
         }
         return out
     }

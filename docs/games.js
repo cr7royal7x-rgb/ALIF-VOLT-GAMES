@@ -34,9 +34,9 @@ window.GAMES_CATALOG = [
     },
     status: "live",
     featured: true,
-    icon: "assets/royal-chess-icon.png",
-    version: "3.5",
-    size: "21.0 MB",
+    icon: "assets/royal-chess-emblem.jpg",
+    version: "4.1",
+    size: "22.4 MB",
     androidMin: "Android 7.0+",
     sourceTag: "GITHUB RELEASE",
     mode: {
@@ -50,23 +50,75 @@ window.GAMES_CATALOG = [
     releaseUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/tag/v1.0-latest",
     features: {
       en: [
+        "Now includes Royal Ludo inside the same app with shared coins & Google Sign-In",
         "Live Online Arena with Google Sign-In, private Room Codes & open tables",
-        "Luxury Obsidian & Walnut Grandmaster design with classic Knight-Crown crest",
-        "In-match Undo, Hint & Resign controls with crisp legal move indicators",
+        "Exact warm wood Neo board with shaded 2D pieces & bold move quality badges",
         "20 daily auto-rotating checkmate puzzles with tactical move feedback",
         "Smart Computer AI with Easy, Medium, and Hard difficulty levels",
-        "Built-in auto force-update alerts keeping every player on the latest version"
+        "Direct in-app APK updater for seamless one-tap version upgrades"
       ],
       bn: [
+        "একই অ্যাপে এখন Royal Ludo যুক্ত — একই কয়েন ও গুগল সাইন-ইন",
         "লাইভ অনলাইন অ্যারেনা — গুগল সাইন-ইন, রুম কোড ও ওপেন টেবিল ম্যাচ",
-        "লাক্সারি অবসিডিয়ান ও ওয়ালনাট গ্র্যান্ডমাস্টার ডিজাইন এবং ক্লাসিক গোল্ড লোগো",
-        "সহজ Undo, Hint ও Resign কন্ট্রোল এবং ক্লিয়ার লিগ্যাল মুভ ডট",
+        "প্রিমিয়াম উড Neo বোর্ড, 2D শেডেড গুটি এবং মোটা আউটলাইন মুভ ব্যাজ",
         "প্রতিদিন অটোমেটিক নতুন ২০টি চেকমেট পাজল",
         "Easy, Medium ও Hard লেভেলের স্মার্ট কম্পিউটার AI",
-        "অটো Force-Update অ্যালার্ট — সবসময় লেটেস্ট ভার্সনে খেলার নিশ্চয়তা"
+        "ডাইরেক্ট ইন-অ্যাপ APK আপডেটার — গেমের ভেতর থেকেই এক চাপে আপডেট"
       ]
     },
     accent: "gold"
+  },
+  {
+    id: "royal-ludo",
+    title: "Royal Ludo",
+    tagline: {
+      en: "Grandmaster luxury Ludo with Live Online 2–4P rooms, Google Sign-In, Smart AI, 3D animated dice & Pass & Play.",
+      bn: "লাইভ অনলাইন ২–৪ প্লেয়ার রুম, গুগল সাইন-ইন, স্মার্ট AI, 3D ডাইস ও Pass & Play সহ হাই-প্রফেশনাল রয়্যাল লুডু।"
+    },
+    description: {
+      en: "Experience Royal Ludo crafted with obsidian & gold luxury visuals, crisp 15x15 canvas board, glossy jewel pawns, hopping physics, triple-six rules, safe star squares, real-time Firestore online multiplayer rooms, smart AI opponents, and instant iOS Safari play.",
+      bn: "অবসিডিয়ান ও গোল্ড লাক্সারি ডিজাইনে খেলো প্রফেশনাল রয়্যাল লুডু। রিয়েল-টাইম অনলাইন সার্ভার রুম (২–৪ প্লেয়ার), গুগল সাইন-ইন, স্মার্ট AI বট, Pass & Play, ট্রিপল-সিক্স ও সেফ স্টার রুল এবং সরাসরি আইফোন/ওয়েব খেলার সুবিধা।"
+    },
+    category: "board",
+    categoryLabel: {
+      en: "Board & Strategy",
+      bn: "বোর্ড ও স্ট্র্যাটেজি"
+    },
+    status: "live",
+    featured: true,
+    icon: "assets/royal-ludo-icon.jpg",
+    version: "4.1",
+    size: "22.4 MB",
+    androidMin: "Android 7.0+",
+    sourceTag: "GITHUB RELEASE",
+    mode: {
+      en: "Live Online 2–4P · AI · Local",
+      bn: "লাইভ অনলাইন ২–৪P · AI · লোকাল"
+    },
+    updated: "Dec 2026",
+    order: 2,
+    apkUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk",
+    iosUrl: "ios-ludo/index.html",
+    releaseUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/tag/v1.0-latest",
+    features: {
+      en: [
+        "Real-time Online Server multiplayer for 2–4 players with 6-character room codes",
+        "Google Sign-In & open live tables synced instantly via Cloud Firestore",
+        "Official rules: roll 6 to unlock, triple-six penalty, safe stars & capture bonus",
+        "Glossy jewel-toned pawns, animated 3D dice rattle & hopping physics",
+        "Smart AI bots (Easy, Medium, Hard) & Local Pass & Play (2P, 3P, 4P)",
+        "Instant iPhone / iPad Safari Web App — no App Store download required"
+      ],
+      bn: [
+        "রিয়েল-টাইম অনলাইন সার্ভার — ৬-অক্ষরের রুম কোড দিয়ে ২–৪ প্লেয়ার ম্যাচ",
+        "গুগল সাইন-ইন ও লাইভ ওপেন টেবিল লিস্ট (Firestore সার্ভার)",
+        "অফিসিয়াল রুলস: ৬ পড়লে বের হওয়া, তিনটা ৬ বাতিল, সেফ স্টার ও কাটার বোনাস রোল",
+        "গ্লসি জুয়েল গুটি, 3D ডাইস অ্যানিমেশন ও লাফিয়ে চলার সাউন্ড ইফেক্ট",
+        "স্মার্ট AI বট (Easy, Medium, Hard) এবং ২/৩/৪ প্লেয়ার Pass & Play",
+        "আইফোন / আইপ্যাডে Safari দিয়ে সরাসরি ইনস্ট্যান্ট খেলার সুবিধা"
+      ]
+    },
+    accent: "emerald"
   },
   {
     id: "upcoming-puzzle",
@@ -96,7 +148,7 @@ window.GAMES_CATALOG = [
       bn: "পরিকল্পনায় আছে"
     },
     updated: "Coming Soon",
-    order: 2,
+    order: 3,
     accent: "sapphire"
   },
   {

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Royal Chess"
+rootProject.name = "Royal Arena"
 
 include(":app")

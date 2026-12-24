@@ -48,6 +48,38 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "LudoMatch": {
+      "title": "LudoMatch",
+      "description": "Real-time 2 to 4 player online Royal Ludo match synchronized via compact board state and strict turn-based Firestore rules.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string" },
+        "hostName": { "type": "string" },
+        "maxPlayers": { "type": "integer", "enum": [2, 4] },
+        "playerUids": { "type": "array", "items": { "type": "string" } },
+        "playerNames": { "type": "array", "items": { "type": "string" } },
+        "playerAvatars": { "type": "array", "items": { "type": "string" } },
+        "playerColors": { "type": "array", "items": { "type": "string", "enum": ["RED", "GREEN", "YELLOW", "BLUE"] } },
+        "boardState": { "type": "string" },
+        "currentTurnIndex": { "type": "integer" },
+        "diceValue": { "type": "integer" },
+        "phase": { "type": "string", "enum": ["roll", "move"] },
+        "consecutiveSixes": { "type": "integer" },
+        "moveCount": { "type": "integer" },
+        "lastAction": { "type": "string" },
+        "status": { "type": "string", "enum": ["waiting", "active", "finished", "abandoned"] },
+        "winnerUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "hostUid", "hostName", "maxPlayers",
+        "playerUids", "playerNames", "playerAvatars", "playerColors",
+        "boardState", "currentTurnIndex", "diceValue", "phase",
+        "consecutiveSixes", "moveCount", "lastAction",
+        "status", "winnerUid", "createdAt", "updatedAt"
+      ]
     }
   },
   "auth": {
@@ -57,6 +89,10 @@
     "/onlineMatches/{matchId}": {
       "schema": "OnlineMatch",
       "description": "Public waiting lobby rows and live two-player chess matches keyed by 6-char uppercase alphanumeric room code."
+    },
+    "/ludoMatches/{matchId}": {
+      "schema": "LudoMatch",
+      "description": "Public waiting lobby rows and live 2-4 player Royal Ludo matches keyed by 6-char uppercase alphanumeric room code."
     }
   }
 }

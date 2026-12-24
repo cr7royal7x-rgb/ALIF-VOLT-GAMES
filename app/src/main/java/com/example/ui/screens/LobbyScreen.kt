@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,10 +26,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.PeopleOutline
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.rounded.CardGiftcard
+import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Groups
@@ -55,13 +58,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.chess.PieceColor
 import com.example.chess.PieceType
 import com.example.data.GameCatalog
@@ -97,10 +104,13 @@ fun LobbyScreen(
     state: PlayerState,
     activeTab: LobbyTab,
     activeDialog: LobbyDialog,
-    viewModel: RoyalChessViewModel
+    viewModel: RoyalChessViewModel,
+    onBackToArena: (() -> Unit)? = null
 ) {
     if (activeTab != LobbyTab.HOME && activeDialog == LobbyDialog.None) {
         BackHandler { viewModel.selectLobbyTab(LobbyTab.HOME) }
+    } else if (onBackToArena != null && activeDialog == LobbyDialog.None) {
+        BackHandler { onBackToArena() }
     }
 
     val dailyPuzzles = remember { viewModel.getPuzzles() }
@@ -128,6 +138,7 @@ fun LobbyScreen(
             ) {
                 LobbyTopBar(
                     state = state,
+                    onBackClick = onBackToArena,
                     onProfileClick = { viewModel.openDialog(LobbyDialog.Profile) },
                     onShopClick = { viewModel.selectLobbyTab(LobbyTab.SHOP) },
                     onSettingsClick = { viewModel.openDialog(LobbyDialog.Settings) },
@@ -153,6 +164,7 @@ fun LobbyScreen(
                             onFriendsClick = { viewModel.selectLobbyTab(LobbyTab.FRIENDS) },
                             onTwoPlayerClick = { viewModel.startTwoPlayerMatch() },
                             onPuzzlesClick = { viewModel.openDialog(LobbyDialog.PuzzlePicker) },
+                            onLudoClick = { viewModel.openLudoHub() },
                             modifier = Modifier.widthIn(max = 600.dp)
                         )
 
@@ -183,6 +195,7 @@ fun LobbyScreen(
 @Composable
 private fun LobbyTopBar(
     state: PlayerState,
+    onBackClick: (() -> Unit)?,
     onProfileClick: () -> Unit,
     onShopClick: () -> Unit,
     onSettingsClick: () -> Unit,
@@ -195,6 +208,18 @@ private fun LobbyTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
+        if (onBackClick != null) {
+            IconButton(
+                onClick = onBackClick,
+                modifier = Modifier.testTag("chess_lobby_back_to_arena")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = "Back to Royal Arena",
+                    tint = RoyalGoldBright
+                )
+            }
+        }
         // Left: clean brand + profile trigger
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -279,6 +304,7 @@ private fun LobbyHomeContent(
     onFriendsClick: () -> Unit,
     onTwoPlayerClick: () -> Unit,
     onPuzzlesClick: () -> Unit,
+    onLudoClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val activeBoard = GameCatalog.boardById(state.selectedBoardId)
@@ -296,7 +322,15 @@ private fun LobbyHomeContent(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.padding(top = 2.dp)
             ) {
-                RoyalCrestLogo(size = 44.dp)
+                Image(
+                    painter = painterResource(R.drawable.img_royal_chess_emblem_1798135269224),
+                    contentDescription = "Royal Chess Logo",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(13.dp))
+                        .border(1.dp, RoyalGoldBright.copy(alpha = 0.6f), RoundedCornerShape(13.dp))
+                )
                 Column {
                     Text(
                         text = "ROYAL CHESS",
@@ -381,6 +415,69 @@ private fun LobbyHomeContent(
                     modifier = Modifier.fillMaxWidth(),
                     testTag = "mode_computer_button"
                 )
+            }
+        }
+
+        // Featured Royal Ludo Launch Card (Online Server · AI · Local 2-4P)
+        item {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("mode_royal_ludo_button")
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color(0xFF231B0E), Color(0xFF171B26), Color(0xFF112019))
+                        )
+                    )
+                    .border(
+                        width = 1.25.dp,
+                        brush = Brush.horizontalGradient(listOf(RoyalGoldBright.copy(alpha = 0.72f), ChessGreenBright.copy(alpha = 0.45f))),
+                        shape = RoundedCornerShape(18.dp)
+                    )
+                    .clickable(onClick = onLudoClick)
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.img_royal_ludo_icon_1798133168508),
+                    contentDescription = "Royal Ludo Logo",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .border(1.dp, RoyalGoldBright.copy(alpha = 0.65f), RoundedCornerShape(14.dp))
+                )
+                Spacer(Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "Royal Ludo",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                            color = IvoryText
+                        )
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(ChessGreenBright.copy(alpha = 0.22f))
+                                .padding(horizontal = 7.dp, vertical = 1.dp)
+                        ) {
+                            Text(
+                                text = "NEW",
+                                fontFamily = JetBrainsMono,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 9.sp,
+                                color = ChessGreenBright
+                            )
+                        }
+                    }
+                    Text(
+                        text = "Live Online 2-4P rooms, Smart AI & Pass & Play with shared coins.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ParchmentMuted
+                    )
+                }
+                Icon(Icons.Rounded.ChevronRight, "Open Royal Ludo", tint = RoyalGoldBright)
             }
         }
 
