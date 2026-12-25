@@ -412,6 +412,175 @@
     requestAnimationFrame(tick);
   }
 
+  /* ========================================================================
+     Fast Branded Preloader (Spinning Logo + Quick Progress -> Smooth Fade)
+     ======================================================================== */
+  function initPreloader() {
+    const loader = document.getElementById("preloader");
+    const bar = document.getElementById("preloader-bar");
+    if (!loader) return;
+
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      loader.classList.add("hide");
+      setTimeout(() => loader.remove(), 100);
+      return;
+    }
+
+    let progress = 12;
+    if (bar) bar.style.width = progress + "%";
+    const start = performance.now();
+    const duration = 950; // Crisp & fast ~1 second loading screen
+
+    function step(now) {
+      const elapsed = now - start;
+      const pct = Math.min(100, Math.round(12 + (elapsed / duration) * 88));
+      if (bar) bar.style.width = pct + "%";
+      if (elapsed < duration) {
+        requestAnimationFrame(step);
+      } else {
+        setTimeout(() => {
+          loader.classList.add("hide");
+          setTimeout(() => loader.remove(), 460);
+        }, 120);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ========================================================================
+     Animated Floating Glowing Balls / Orbs (Smoothly Change Color Per Tab!)
+     ======================================================================== */
+  function initFloatingOrbs() {
+    const canvas = document.getElementById("bg-orbs-canvas");
+    if (!canvas || !canvas.getContext) return;
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const ctx = canvas.getContext("2d");
+    const THEME_RGB = {
+      home: [255, 45, 85],    // Crimson Red
+      games: [168, 85, 247],  // Violet Purple
+      apks: [16, 185, 129],   // Emerald Green
+      ios: [6, 182, 212],     // Cyan / Sky Blue
+      faq: [245, 158, 11]     // Amber Gold
+    };
+
+    let curColor = [255, 45, 85];
+    let width = 0, height = 0, dpr = 1;
+    let pointer = { x: -999, y: -999 };
+    const isMobile = window.innerWidth < 720;
+    const count = isMobile ? 16 : 30;
+    const balls = [];
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "mouse") {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+      }
+    }, { passive: true });
+    document.addEventListener("mouseleave", () => { pointer.x = -999; pointer.y = -999; });
+
+    for (let i = 0; i < count; i++) {
+      const big = i < (isMobile ? 4 : 7);
+      balls.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: big ? 14 + Math.random() * 20 : 2.5 + Math.random() * 4.5,
+        vx: (Math.random() - 0.5) * (big ? 0.45 : 0.72),
+        vy: (Math.random() - 0.5) * (big ? 0.45 : 0.72),
+        alpha: big ? 0.14 + Math.random() * 0.14 : 0.35 + Math.random() * 0.45,
+        big,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function draw() {
+      const theme = document.body.getAttribute("data-theme") || "home";
+      const target = THEME_RGB[theme] || THEME_RGB.home;
+      curColor[0] += (target[0] - curColor[0]) * 0.05;
+      curColor[1] += (target[1] - curColor[1]) * 0.05;
+      curColor[2] += (target[2] - curColor[2]) * 0.05;
+      const r = Math.round(curColor[0]);
+      const g = Math.round(curColor[1]);
+      const b = Math.round(curColor[2]);
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Update positions & draw glowing floating balls
+      for (let i = 0; i < balls.length; i++) {
+        const p = balls[i];
+        p.phase += 0.015;
+        p.x += p.vx + Math.sin(p.phase) * 0.12;
+        p.y += p.vy + Math.cos(p.phase) * 0.12;
+
+        // Gentle mouse repulsion so orbs react to the cursor crosshair
+        const dxm = p.x - pointer.x;
+        const dym = p.y - pointer.y;
+        const dm = Math.hypot(dxm, dym);
+        if (dm > 1 && dm < 140) {
+          const push = (140 - dm) / 140 * 0.55;
+          p.x += (dxm / dm) * push;
+          p.y += (dym / dm) * push;
+        }
+
+        if (p.x < -50) p.x = width + 50;
+        if (p.x > width + 50) p.x = -50;
+        if (p.y < -50) p.y = height + 50;
+        if (p.y > height + 50) p.y = -50;
+
+        if (p.big) {
+          const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r * 2.1);
+          grad.addColorStop(0, `rgba(${r},${g},${b},${p.alpha * 1.45})`);
+          grad.addColorStop(0.55, `rgba(${r},${g},${b},${p.alpha * 0.45})`);
+          grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(${r},${g},${b},${p.alpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Soft connecting lines between close smaller orbs
+      const maxDist = isMobile ? 95 : 135;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < balls.length; i++) {
+        for (let j = i + 1; j < balls.length; j++) {
+          const a = balls[i];
+          const c = balls[j];
+          if (a.big && c.big) continue;
+          const dist = Math.hypot(a.x - c.x, a.y - c.y);
+          if (dist < maxDist) {
+            const op = (1 - dist / maxDist) * 0.18;
+            ctx.strokeStyle = `rgba(${r},${g},${b},${op})`;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(c.x, c.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  }
+
   function applyStaticI18n() {
     document.documentElement.lang = state.lang;
     document.title = t("doc_title");
@@ -1007,6 +1176,8 @@
   }
 
   function init() {
+    initPreloader();
+    initFloatingOrbs();
     initCursorOrb();
     applyStaticI18n();
     initEvents();

@@ -59,12 +59,29 @@
   </script>
 </head>
 <body data-theme="home">
-  <!-- Theme-shifting glowing ambient side lights -->
+  <!-- Fast Branded Loading Screen (Spinning AlifVolt Logo) -->
+  <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Loading AlifVolt Games">
+    <div class="preloader-stage">
+      <div class="preloader-ring" aria-hidden="true"></div>
+      <div class="preloader-ring-inner" aria-hidden="true"></div>
+      <img src="assets/alifvolt-icon-512.png" alt="AlifVolt Games Logo" class="preloader-logo" width="78" height="78">
+    </div>
+    <div class="preloader-brand">
+      <div class="preloader-title">ALIFVOLT</div>
+      <div class="preloader-sub">GAMES</div>
+    </div>
+    <div class="preloader-bar-wrap" aria-hidden="true">
+      <div class="preloader-bar-fill" id="preloader-bar"></div>
+    </div>
+  </div>
+
+  <!-- Theme-shifting glowing ambient side lights + animated floating orbs canvas -->
   <div class="ambient-lights" aria-hidden="true">
     <div class="ambient-grid"></div>
     <div class="ambient-orb left"></div>
     <div class="ambient-orb right"></div>
     <div class="ambient-orb bottom"></div>
+    <canvas id="bg-orbs-canvas"></canvas>
   </div>
 
   <!-- Smooth cursor-following glowing crosshair circle orb -->
