@@ -5,7 +5,6 @@
 
 window.ALIFVOLT_CONFIG = {
   brand: "AlifVolt Games",
-  email: "alifenterprise456@gmail.com",
   websiteUrl: "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/",
   versionUrl: "./version.json",
   apkUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk",

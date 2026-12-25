@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ALIFVOLT GAMES — Upgraded Router, Full EN/BN i18n, Switcher, Sort/Tags & Modals
+   ALIFVOLT GAMES — Multi-Color Tab Themes + Cursor Crosshair Orb + Full EN/BN
    Security: strict safeUrl() & escapeHtml() on all dynamic rendering
    ========================================================================== */
 
@@ -13,11 +13,13 @@
 
   const I18N = {
     en: {
-      doc_title: "AlifVolt Games — Play Chess and Ludo for Free",
+      doc_title: "AlifVolt Games — Official Android APK & iPhone Gaming Portal",
       skip_link: "Skip to content",
       nav_home: "Home",
       nav_games: "Games",
-      nav_install: "Install Guide",
+      nav_apks: "Android APK",
+      nav_ios: "iPhone / iOS",
+      nav_faq: "Install & FAQ",
       lang_switch_label: "বাংলা",
       hero_eyebrow: "Official Game Vault",
       hero_subtitle: "Free Royal Chess and Royal Ludo for Android and iPhone — play solo, online, or pass and play.",
@@ -47,32 +49,14 @@
       our_games_sub: "Download the verified Android APK or open the Instant Web App (PWA Ready) on iPhone.",
       why_heading: "Why AlifVolt?",
       why_items: [
-        {
-          icon: "shield",
-          t: "HTTPS Update Shield",
-          d: "Direct official APK releases with built-in signature and update verification."
-        },
-        {
-          icon: "phone",
-          t: "Instant Web App (PWA)",
-          d: "Launch Royal Chess and Royal Ludo on iPhone Safari with no App Store wait."
-        },
-        {
-          icon: "bolt",
-          t: "Lightweight & Ad-Free",
-          d: "Both Android games share one compact 22.4 MB APK with zero ads."
-        },
-        {
-          icon: "check",
-          t: "Honest Release Info",
-          d: "Real version numbers, file sizes, update dates, and transparent SHA-256 status."
-        }
+        { icon: "shield", t: "HTTPS Update Shield", d: "Direct official APK releases with built-in signature and update verification." },
+        { icon: "phone", t: "Instant Web App (PWA)", d: "Launch Royal Chess and Royal Ludo on iPhone Safari with no App Store wait." },
+        { icon: "bolt", t: "Lightweight & Ad-Free", d: "Both Android games share one compact 22.4 MB APK with zero ads." },
+        { icon: "check", t: "Honest Release Info", d: "Real version numbers, file sizes, update dates, and transparent SHA-256 status." }
       ],
       coming_soon_heading: "Coming Soon",
       coming_soon_badge: "Soon",
       install_steps_heading: "Install in 3 Steps",
-      install_steps_sub: "Quick setup for Android phones. On iPhone, tap “Play on iPhone” to launch the Instant Web App.",
-      install_read_full: "Full Install Guide",
       step1_title: "Download",
       step1_desc: "Tap “Download APK”.",
       step2_title: "Open",
@@ -84,13 +68,18 @@
       label_size: "Size",
       label_updated: "Last updated:",
       label_platform: "Platform",
-      label_status: "Status",
       questions_contact: "Questions? Contact us:",
       hash_pending: "SHA-256: Pending next release hash · Protected by HTTPS + in-app signature check",
       hash_verified_prefix: "SHA-256:",
       games_page_eyebrow: "Official Library",
       games_page_title: "Game Vault & Downloads",
       games_page_sub: "Search, sort, and filter every AlifVolt Games release for Android APK and iPhone Instant Web App.",
+      apks_eyebrow: "Android 7.0+ Direct Release",
+      apks_title: "Free Android APKs",
+      apks_sub: "Official Royal Arena APK includes both Royal Chess and Royal Ludo with separate 3D home logos and HTTPS signature verification.",
+      ios_eyebrow: "Instant Web App · PWA Ready",
+      ios_title: "Play on iPhone & iPad",
+      ios_sub: "No App Store wait. Launch Royal Chess or Royal Ludo directly in Safari and optionally add them to your Home Screen.",
       search_label: "Search games",
       search_placeholder: "Search games...",
       sort_label: "Sort games",
@@ -118,7 +107,7 @@
       detail_ios_step2: "Tap Safari’s Share button at the bottom of the screen.",
       detail_ios_step3: "Choose “Add to Home Screen” to launch it full-screen anytime.",
       install_page_eyebrow: "Setup & Help",
-      install_page_title: "How to Install & Play",
+      install_page_title: "How to Install & FAQ",
       install_page_sub: "Simple steps for Android APK installation and Instant Web App (PWA Ready) play on iPhone Safari.",
       faq_heading: "Frequently Asked Questions",
       install_need_help: "Need help installing?",
@@ -129,57 +118,30 @@
       privacy_title: "Privacy Policy",
       brand_modal_title: "AlifVolt Games Brand Logos",
       brand_modal_intro: "Download all three official logo versions for website headers, favicons, and dark backgrounds.",
-      brand_download_label: "Download",
-      teaser_notify_note: "No fake newsletter form — tapping “Notify Me” opens your email app addressed to alifenterprise456@gmail.com so we can reply when it launches.",
+      teaser_notify_note: "This upcoming title is currently in development. Check back on AlifVolt Games for release updates.",
       toast_copied: "Game link copied!",
       toast_copy_fail: "Could not copy link.",
       faqs: [
-        {
-          q: "What is AlifVolt Games?",
-          a: "AlifVolt Games builds Royal Chess and Royal Ludo for Android and iPhone. Both games are free to play online, against AI, or with friends."
-        },
-        {
-          q: "Why do Royal Chess and Royal Ludo share the same APK?",
-          a: "On Android, both games live together inside one verified Royal Arena APK (22.4 MB). Each game has its own logo on the home screen and its own quick shortcut."
-        },
-        {
-          q: "How do I avoid 'App not installed' when updating?",
-          a: "Always download updates directly from this official site or from the in-app updater. Never install modified copies from third-party websites."
-        },
-        {
-          q: "What does Instant Web App / PWA Ready mean for iPhone?",
-          a: "You can tap “Play on iPhone” to start immediately in Safari with no App Store install, then use Share → Add to Home Screen if you want a full-screen icon."
-        },
-        {
-          q: "How can I check version and security info?",
-          a: "Every card, game page, and the “Before You Download” bar shows the live version, size, update date, and SHA-256 verification status."
-        }
+        { q: "What is AlifVolt Games?", a: "AlifVolt Games builds Royal Chess and Royal Ludo for Android and iPhone. Both games are free to play online, against AI, or with friends." },
+        { q: "Why do Royal Chess and Royal Ludo share the same APK?", a: "On Android, both games live together inside one verified Royal Arena APK (22.4 MB). Each game has its own logo on the home screen and its own quick shortcut." },
+        { q: "How do I avoid 'App not installed' when updating?", a: "Always download updates directly from this official site or from the in-app updater. Never install modified copies from third-party websites." },
+        { q: "What does Instant Web App / PWA Ready mean for iPhone?", a: "You can tap “Play on iPhone” to start immediately in Safari with no App Store install, then use Share → Add to Home Screen if you want a full-screen icon." },
+        { q: "How can I check version and security info?", a: "Every card, game page, and the “Before You Download” bar shows the live version, size, update date, and SHA-256 verification status." }
       ],
       privacy_sections: [
-        {
-          h: "Data Collection",
-          p: "This website does not require an account, does not show ads, and does not sell personal information. Only your chosen language (English or Bengali) is stored locally in your browser."
-        },
-        {
-          h: "Game Accounts & Cloud Sync",
-          p: "Inside the Android app, signing in with Google is optional and used only to sync online matches, player profiles, and room codes securely over HTTPS."
-        },
-        {
-          h: "Download Verification",
-          p: "Official APKs are served over HTTPS from GitHub Releases and checked by the app’s built-in signature and update verification system."
-        },
-        {
-          h: "Contact",
-          p: "For privacy questions, launch alerts, or support, email alifenterprise456@gmail.com."
-        }
+        { h: "Data Collection", p: "This website does not require an account, does not show ads, and does not sell personal information. Only your chosen language (English or Bengali) is stored locally in your browser." },
+        { h: "Game Accounts & Cloud Sync", p: "Inside the Android app, signing in with Google is optional and used only to sync online matches, player profiles, and room codes securely over HTTPS." },
+        { h: "Download Verification", p: "Official APKs are served over HTTPS from GitHub Releases and checked by the app’s built-in signature and update verification system." }
       ]
     },
     bn: {
-      doc_title: "AlifVolt Games — ফ্রিতে দাবা ও লুডু খেলুন",
+      doc_title: "AlifVolt Games — অফিসিয়াল Android APK ও iPhone গেমিং পোর্টাল",
       skip_link: "মূল কনটেন্টে যান",
       nav_home: "হোম",
       nav_games: "গেমস",
-      nav_install: "ইনস্টল গাইড",
+      nav_apks: "অ্যান্ড্রয়েড APK",
+      nav_ios: "আইফোন / iOS",
+      nav_faq: "ইনস্টল ও FAQ",
       lang_switch_label: "English",
       hero_eyebrow: "অফিসিয়াল গেম ভল্ট",
       hero_subtitle: "অ্যান্ড্রয়েড ও আইফোনে ফ্রি Royal Chess ও Royal Ludo — একা, অনলাইনে অথবা এক ফোনে খেলুন।",
@@ -209,32 +171,14 @@
       our_games_sub: "ভেরিফায়েড অ্যান্ড্রয়েড APK ডাউনলোড করুন অথবা আইফোনে Instant Web App (PWA Ready) খুলুন।",
       why_heading: "কেন AlifVolt?",
       why_items: [
-        {
-          icon: "shield",
-          t: "HTTPS আপডেট শিল্ড",
-          d: "সিগনেচার ও আপডেট যাচাই সুবিধাসহ সরাসরি অফিসিয়াল APK রিলিজ।"
-        },
-        {
-          icon: "phone",
-          t: "Instant Web App (PWA)",
-          d: "App Store ছাড়াই আইফোন Safari-তে সরাসরি দাবা ও লুডু খেলুন।"
-        },
-        {
-          icon: "bolt",
-          t: "হালকা ও বিজ্ঞাপনমুক্ত",
-          d: "দুটো গেমই একসাথে মাত্র 22.4 MB APK-এর ভেতরে এবং সম্পূর্ণ ফ্রি।"
-        },
-        {
-          icon: "check",
-          t: "স্বচ্ছ রিলিজ তথ্য",
-          d: "আসল ভার্সন, সাইজ, আপডেট তারিখ ও SHA-256 স্ট্যাটাস সবসময় দৃশ্যমান।"
-        }
+        { icon: "shield", t: "HTTPS আপডেট শিল্ড", d: "সিগনেচার ও আপডেট যাচাই সুবিধাসহ সরাসরি অফিসিয়াল APK রিলিজ।" },
+        { icon: "phone", t: "Instant Web App (PWA)", d: "App Store ছাড়াই আইফোন Safari-তে সরাসরি দাবা ও লুডু খেলুন।" },
+        { icon: "bolt", t: "হালকা ও বিজ্ঞাপনমুক্ত", d: "দুটো গেমই একসাথে মাত্র 22.4 MB APK-এর ভেতরে এবং সম্পূর্ণ ফ্রি।" },
+        { icon: "check", t: "স্বচ্ছ রিলিজ তথ্য", d: "আসল ভার্সন, সাইজ, আপডেট তারিখ ও SHA-256 স্ট্যাটাস সবসময় দৃশ্যমান।" }
       ],
       coming_soon_heading: "শীঘ্রই আসছে",
       coming_soon_badge: "শীঘ্রই",
       install_steps_heading: "৩ ধাপে ইনস্টল করুন",
-      install_steps_sub: "অ্যান্ড্রয়েডে দ্রুত সেটআপ। আইফোনে “আইফোনে খেলুন” বাটনে চাপ দিয়ে Instant Web App চালু করুন।",
-      install_read_full: "পূর্ণ ইনস্টল গাইড",
       step1_title: "ডাউনলোড",
       step1_desc: "“ডাউনলোড APK” বাটনে ট্যাপ করুন।",
       step2_title: "ওপেন",
@@ -246,13 +190,18 @@
       label_size: "সাইজ",
       label_updated: "সর্বশেষ আপডেট:",
       label_platform: "প্ল্যাটফর্ম",
-      label_status: "অবস্থা",
       questions_contact: "প্রশ্ন আছে? যোগাযোগ করুন:",
       hash_pending: "SHA-256: পরবর্তী রিলিজ হ্যাশ যুক্ত হবে · HTTPS ও সিগনেচার যাচাই দ্বারা সুরক্ষিত",
       hash_verified_prefix: "SHA-256:",
       games_page_eyebrow: "অফিসিয়াল লাইব্রেরি",
       games_page_title: "গেম ভল্ট ও ডাউনলোড",
       games_page_sub: "সার্চ, সর্ট ও ফিল্টার করে অ্যান্ড্রয়েড APK এবং আইফোন Instant Web App খুঁজুন।",
+      apks_eyebrow: "Android 7.0+ ডাইরেক্ট রিলিজ",
+      apks_title: "ফ্রি অ্যান্ড্রয়েড APK",
+      apks_sub: "Royal Arena APK-এর ভেতরেই আলাদা 3D লোগো ও HTTPS সিগনেচার যাচাইসহ Royal Chess এবং Royal Ludo রয়েছে।",
+      ios_eyebrow: "Instant Web App · PWA Ready",
+      ios_title: "আইফোন ও আইপ্যাডে খেলুন",
+      ios_sub: "App Store লাগবে না। Safari-তে সরাসরি Royal Chess ও Royal Ludo চালু করুন এবং চাইলে হোম স্ক্রিনে যোগ করুন।",
       search_label: "গেম খুঁজুন",
       search_placeholder: "গেমের নাম লিখুন...",
       sort_label: "সাজান",
@@ -280,7 +229,7 @@
       detail_ios_step2: "Safari-র নিচে থাকা Share বাটনে ট্যাপ করুন।",
       detail_ios_step3: "“Add to Home Screen” বেছে নিলে ফুল-স্ক্রিনে অ্যাপের মতো খুলবে।",
       install_page_eyebrow: "সেটআপ ও সহায়তা",
-      install_page_title: "কীভাবে ইনস্টল ও খেলবেন",
+      install_page_title: "কীভাবে ইনস্টল ও FAQ",
       install_page_sub: "অ্যান্ড্রয়েড APK ইনস্টল এবং আইফোন Safari-তে Instant Web App (PWA Ready) খেলার সহজ নিয়ম।",
       faq_heading: "সাধারণ প্রশ্নোত্তর",
       install_need_help: "ইনস্টল করতে সাহায্য লাগবে?",
@@ -291,49 +240,20 @@
       privacy_title: "প্রাইভেসি পলিসি",
       brand_modal_title: "AlifVolt Games ব্র্যান্ড লোগো",
       brand_modal_intro: "ওয়েবসাইট, ফ্যাভিকন ও ডার্ক ব্যাকগ্রাউন্ডের জন্য তিনটি অফিসিয়াল লোগো সংস্করণ এখান থেকে ডাউনলোড করুন।",
-      brand_download_label: "ডাউনলোড",
-      teaser_notify_note: "কোনো ভুয়া নিউজলেটার ফর্ম নেই — “জানাবেন (Notify)” চাপলে আপনার ইমেইল অ্যাপ alifenterprise456@gmail.com ঠিকানায় খুলে যাবে।",
+      teaser_notify_note: "এই গেমটি এখনো তৈরি হচ্ছে। রিলিজ আপডেট জানতে নিয়মিত AlifVolt Games ওয়েবসাইটে চোখ রাখুন।",
       toast_copied: "গেমের লিংক কপি হয়েছে!",
       toast_copy_fail: "লিংক কপি করা যায়নি।",
       faqs: [
-        {
-          q: "AlifVolt Games কী?",
-          a: "AlifVolt Games অ্যান্ড্রয়েড ও আইফোনের জন্য Royal Chess এবং Royal Ludo তৈরি করে। দুটো গেমই অনলাইনে, AI-এর সাথে অথবা বন্ধুদের সাথে ফ্রি খেলা যায়।"
-        },
-        {
-          q: "Royal Chess আর Royal Ludo একই APK কেন?",
-          a: "অ্যান্ড্রয়েডে দুটো গেমই একটি ভেরিফায়েড Royal Arena APK (22.4 MB)-এর ভেতর আছে। হোম স্ক্রিনে দুটো গেমের আলাদা লোগো ও কুইক শর্টকাট রয়েছে।"
-        },
-        {
-          q: "আপডেট করার সময় 'App not installed' এড়াব কীভাবে?",
-          a: "সবসময় এই অফিসিয়াল ওয়েবসাইট বা অ্যাপের ভেতরের আপডেটার থেকেই নতুন ভার্সন ডাউনলোড করুন। অন্য সাইটের কপি ইনস্টল করবেন না।"
-        },
-        {
-          q: "আইফোনে Instant Web App / PWA Ready মানে কী?",
-          a: "App Store ছাড়াই “আইফোনে খেলুন” বাটনে চাপ দিলে Safari-তে সরাসরি চালু হবে, আর Share → Add to Home Screen করে আইকন যোগ করতে পারবেন।"
-        },
-        {
-          q: "সর্বশেষ ভার্সন ও নিরাপত্তা তথ্য কোথায় দেখব?",
-          a: "প্রতিটি কার্ড, গেমের পেজ এবং হোম পেজের “ডাউনলোডের আগে” অংশে ভার্সন, সাইজ, আপডেট তারিখ ও SHA-256 স্ট্যাটাস দেওয়া আছে।"
-        }
+        { q: "AlifVolt Games কী?", a: "AlifVolt Games অ্যান্ড্রয়েড ও আইফোনের জন্য Royal Chess এবং Royal Ludo তৈরি করে। দুটো গেমই অনলাইনে, AI-এর সাথে অথবা বন্ধুদের সাথে ফ্রি খেলা যায়।" },
+        { q: "Royal Chess আর Royal Ludo একই APK কেন?", a: "অ্যান্ড্রয়েডে দুটো গেমই একটি ভেরিফায়েড Royal Arena APK (22.4 MB)-এর ভেতর আছে। হোম স্ক্রিনে দুটো গেমের আলাদা লোগো ও কুইক শর্টকাট রয়েছে।" },
+        { q: "আপডেট করার সময় 'App not installed' এড়াব কীভাবে?", a: "সবসময় এই অফিসিয়াল ওয়েবসাইট বা অ্যাপের ভেতরের আপডেটার থেকেই নতুন ভার্সন ডাউনলোড করুন। অন্য সাইটের কপি ইনস্টল করবেন না।" },
+        { q: "আইফোনে Instant Web App / PWA Ready মানে কী?", a: "App Store ছাড়াই “আইফোনে খেলুন” বাটনে চাপ দিলে Safari-তে সরাসরি চালু হবে, আর Share → Add to Home Screen করে আইকন যোগ করতে পারবেন।" },
+        { q: "সর্বশেষ ভার্সন ও নিরাপত্তা তথ্য কোথায় দেখব?", a: "প্রতিটি কার্ড, গেমের পেজ এবং হোম পেজের “ডাউনলোডের আগে” অংশে ভার্সন, সাইজ, আপডেট তারিখ ও SHA-256 স্ট্যাটাস দেওয়া আছে।" }
       ],
       privacy_sections: [
-        {
-          h: "তথ্য সংগ্রহ",
-          p: "এই ওয়েবসাইটে কোনো অ্যাকাউন্ট লাগে না, কোনো বিজ্ঞাপন নেই এবং কোনো ব্যক্তিগত তথ্য বিক্রি করা হয় না। শুধু আপনার নির্বাচিত ভাষা (English বা বাংলা) ব্রাউজারে সেভ থাকে।"
-        },
-        {
-          h: "গেম অ্যাকাউন্ট ও সিঙ্ক",
-          p: "অ্যান্ড্রয়েড অ্যাপে Google Sign-In ঐচ্ছিক এবং এটি শুধু HTTPS-এর মাধ্যমে নিরাপদভাবে অনলাইন ম্যাচ ও প্রোফাইল সিঙ্ক করতে ব্যবহৃত হয়।"
-        },
-        {
-          h: "ডাউনলোড যাচাই",
-          p: "অফিসিয়াল APK ফাইলগুলো GitHub Releases থেকে HTTPS-এ আসে এবং অ্যাপের সিগনেচার যাচাই সিস্টেমের মাধ্যমে চেক করা হয়।"
-        },
-        {
-          h: "যোগাযোগ",
-          p: "প্রাইভেসি, নতুন গেমের খবর বা সহায়তার জন্য ইমেইল করুন: alifenterprise456@gmail.com।"
-        }
+        { h: "তথ্য সংগ্রহ", p: "এই ওয়েবসাইটে কোনো অ্যাকাউন্ট লাগে না, কোনো বিজ্ঞাপন নেই এবং কোনো ব্যক্তিগত তথ্য বিক্রি করা হয় না। শুধু আপনার নির্বাচিত ভাষা (English বা বাংলা) ব্রাউজারে সেভ থাকে।" },
+        { h: "গেম অ্যাকাউন্ট ও সিঙ্ক", p: "অ্যান্ড্রয়েড অ্যাপে Google Sign-In ঐচ্ছিক এবং এটি শুধু HTTPS-এর মাধ্যমে নিরাপদভাবে অনলাইন ম্যাচ ও প্রোফাইল সিঙ্ক করতে ব্যবহৃত হয়।" },
+        { h: "ডাউনলোড যাচাই", p: "অফিসিয়াল APK ফাইলগুলো GitHub Releases থেকে HTTPS-এ আসে এবং অ্যাপের সিগনেচার যাচাই সিস্টেমের মাধ্যমে চেক করা হয়।" }
       ]
     }
   };
@@ -390,15 +310,11 @@
   function safeUrl(raw) {
     if (!raw || typeof raw !== "string") return "#";
     const trimmed = raw.trim();
-    if (trimmed.startsWith("#") || trimmed.startsWith("./") || trimmed.startsWith("../")) {
-      return trimmed;
-    }
-    if (/^[a-zA-Z0-9/_.-]+\/?$/.test(trimmed)) {
-      return trimmed;
-    }
+    if (trimmed.startsWith("#") || trimmed.startsWith("./") || trimmed.startsWith("../")) return trimmed;
+    if (/^[a-zA-Z0-9/_.-]+\/?$/.test(trimmed)) return trimmed;
     try {
       const parsed = new URL(trimmed, window.location.href);
-      if (parsed.protocol === "https:" || parsed.protocol === "http:" || parsed.protocol === "mailto:") {
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
         return parsed.href;
       }
     } catch (_) {
@@ -440,6 +356,62 @@
     return map[kind] || "";
   }
 
+  /* ========================================================================
+     Smooth Glowing Crosshair Circle Orb (Follows Mouse & Shifts With Theme!)
+     ======================================================================== */
+  function initCursorOrb() {
+    const ring = document.getElementById("cursor-ring");
+    const dot = document.getElementById("cursor-dot");
+    const spot = document.getElementById("cursor-spotlight");
+    if (!ring || !dot || !spot) return;
+
+    const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (coarse || reduced) return;
+
+    let mx = -300, my = -300;
+    let rx = -300, ry = -300;
+    let sx = -500, sy = -500;
+    let active = false;
+
+    const interactiveSelector = "a, button, input, select, summary, .game-card, .trust-badge, .quick-chip, .why-card, .coming-card, .thumb-btn";
+
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      mx = e.clientX;
+      my = e.clientY;
+      if (!active) {
+        active = true;
+        rx = mx; ry = my;
+        sx = mx; sy = my;
+        document.body.classList.add("cursor-active");
+      }
+      const isHover = Boolean(e.target && e.target.closest && e.target.closest(interactiveSelector));
+      ring.classList.toggle("hovering", isHover);
+    }, { passive: true });
+
+    document.addEventListener("mouseleave", () => {
+      active = false;
+      document.body.classList.remove("cursor-active");
+    });
+
+    function tick() {
+      if (active) {
+        rx += (mx - rx) * 0.22;
+        ry += (my - ry) * 0.22;
+        sx += (mx - sx) * 0.11;
+        sy += (my - sy) * 0.11;
+
+        const rHalf = ring.offsetWidth / 2;
+        dot.style.transform = `translate3d(${mx - 3.5}px, ${my - 3.5}px, 0)`;
+        ring.style.transform = `translate3d(${rx - rHalf}px, ${ry - rHalf}px, 0)`;
+        spot.style.transform = `translate3d(${sx - 170}px, ${sy - 170}px, 0)`;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
   function applyStaticI18n() {
     document.documentElement.lang = state.lang;
     document.title = t("doc_title");
@@ -464,12 +436,12 @@
     if (row && androidBtn && iosBtn) {
       if (IS_IOS) {
         row.insertBefore(iosBtn, androidBtn);
-        iosBtn.className = "btn btn-outline-red btn-sm";
+        iosBtn.className = "btn btn-outline-accent btn-sm";
         androidBtn.className = "btn btn-ghost btn-sm";
       } else {
         row.insertBefore(androidBtn, iosBtn);
         androidBtn.className = "btn btn-secondary btn-sm";
-        iosBtn.className = "btn btn-ghost btn-sm";
+        iosBtn.className = "btn btn-outline-accent btn-sm";
       }
     }
 
@@ -490,9 +462,7 @@
 
     if (verEl) verEl.textContent = state.liveMeta.version;
     if (sizeEl) sizeEl.textContent = state.liveMeta.size;
-    if (updEl) {
-      updEl.textContent = state.lang === "bn" ? state.liveMeta.lastUpdatedBn : state.liveMeta.lastUpdatedEn;
-    }
+    if (updEl) updEl.textContent = state.lang === "bn" ? state.liveMeta.lastUpdatedBn : state.liveMeta.lastUpdatedEn;
     if (hashEl) {
       hashEl.replaceChildren();
       if (state.liveMeta.sha256) {
@@ -514,22 +484,20 @@
     if (!game) return;
 
     const tabs = GAMES.map(
-      (g) =>
-        `<button type="button" class="switcher-tab ${g.slug === game.slug ? "active" : ""}" data-switch-game="${escapeHtml(g.slug)}" aria-pressed="${g.slug === game.slug ? "true" : "false"}">${escapeHtml(g.title)}</button>`
+      (g) => `<button type="button" class="switcher-tab ${g.slug === game.slug ? "active" : ""}" data-switch-game="${escapeHtml(g.slug)}">${escapeHtml(g.title)}</button>`
     ).join("");
 
     const clipHtml = game.heroVideo
-      ? `<div class="featured-phone-clip" aria-label="${escapeHtml(game.title)} gameplay preview"><video src="${escapeHtml(safeUrl(game.heroVideo))}" poster="${escapeHtml(safeUrl(game.heroPoster))}" autoplay muted loop playsinline preload="metadata"></video></div>`
+      ? `<div class="featured-phone-clip"><video src="${escapeHtml(safeUrl(game.heroVideo))}" poster="${escapeHtml(safeUrl(game.heroPoster))}" autoplay muted loop playsinline preload="metadata"></video></div>`
       : "";
 
-    const tagText = game.heroVideo ? t("featured_tag_video") : t("featured_tag_board");
     const ctaHref = IS_IOS ? safeUrl(game.iosUrl) : "#game/" + encodeURIComponent(game.slug);
     const ctaLabel = IS_IOS ? t("btn_play_iphone") : t("btn_open_details");
 
     panel.innerHTML = `
       <div class="featured-switcher">
-        <div class="switcher-tabs" role="tablist" aria-label="Featured games">${tabs}</div>
-        <span class="featured-tag">${escapeHtml(tagText)}</span>
+        <div class="switcher-tabs" role="tablist">${tabs}</div>
+        <span class="featured-tag">${escapeHtml(game.heroVideo ? t("featured_tag_video") : t("featured_tag_board"))}</span>
       </div>
       <div class="featured-stage">
         <img src="${escapeHtml(safeUrl(game.cover))}" alt="${escapeHtml(game.title)} preview" width="900" height="560" decoding="async">
@@ -564,49 +532,36 @@
     const soonChips = COMING.map(
       (c) => `<button type="button" class="quick-chip" data-open-teaser="${escapeHtml(c.id)}"><span class="quick-chip-dot soon" aria-hidden="true"></span><span>${escapeHtml(c.title)}</span></button>`
     ).join("");
-
     strip.innerHTML = `<span class="quick-strip-label">${escapeHtml(t("quick_strip_label"))}</span>${liveChips}${soonChips}`;
-
-    strip.querySelectorAll("[data-open-teaser]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        openTeaserModal(btn.getAttribute("data-open-teaser"), e.currentTarget);
-      });
-    });
+    bindTeaserButtons(strip);
   }
 
   function renderWhyGrid() {
     const grid = document.getElementById("home-why-grid");
     if (!grid) return;
     const items = (I18N[state.lang] && I18N[state.lang].why_items) || I18N.en.why_items;
-    grid.innerHTML = items
-      .map(
-        (it) => `
-          <article class="why-card">
-            <div class="why-icon">${iconSvg(it.icon)}</div>
-            <h3>${escapeHtml(it.t)}</h3>
-            <p>${escapeHtml(it.d)}</p>
-          </article>
-        `
-      )
-      .join("");
+    grid.innerHTML = items.map((it) => `
+      <article class="why-card">
+        <div class="why-icon">${iconSvg(it.icon)}</div>
+        <h3>${escapeHtml(it.t)}</h3>
+        <p>${escapeHtml(it.d)}</p>
+      </article>
+    `).join("");
   }
 
-  function gameCardMarkup(game) {
+  function gameCardMarkup(game, preferMode) {
     const apk = safeUrl(state.liveMeta.apkUrl || game.apkUrl);
     const ios = safeUrl(game.iosUrl);
     const detailHash = "#game/" + encodeURIComponent(game.slug);
     const updDate = state.lang === "bn" ? state.liveMeta.lastUpdatedBn : state.liveMeta.lastUpdatedEn;
 
-    const tagsHtml = (game.tags || [])
-      .map((tg) => `<span class="mini-tag">${escapeHtml(tagLabel(tg))}</span>`)
-      .join("");
-
+    const tagsHtml = (game.tags || []).map((tg) => `<span class="mini-tag">${escapeHtml(tagLabel(tg))}</span>`).join("");
     const secText = state.liveMeta.sha256
       ? `SHA-256: ${state.liveMeta.sha256.slice(0, 16)}… · ${updDate}`
       : `${t("label_updated")} ${updDate} · HTTPS Verified`;
 
-    // Clear dual-action hierarchy: primary button adapts to Android vs iPhone
-    const actionsHtml = IS_IOS
+    const iosFirst = preferMode === "ios" || (preferMode !== "apk" && IS_IOS);
+    const actionsHtml = iosFirst
       ? `<a href="${escapeHtml(ios)}" class="btn btn-primary btn-sm">${iconSvg("play")}<span>${escapeHtml(t("btn_play_iphone"))}</span></a>
          <a href="${escapeHtml(apk)}" class="btn btn-secondary btn-sm">${iconSvg("download")}<span>${escapeHtml(t("btn_download_apk"))}</span></a>`
       : `<a href="${escapeHtml(apk)}" class="btn btn-primary btn-sm">${iconSvg("download")}<span>${escapeHtml(t("btn_download_apk"))}</span></a>
@@ -640,7 +595,6 @@
   }
 
   function comingCardMarkup(item) {
-    const mailHref = `mailto:${CFG.email}?subject=${encodeURIComponent("Notify me: " + item.title)}`;
     return `
       <article class="coming-card">
         <div class="coming-top">
@@ -655,7 +609,6 @@
         </div>
         <div class="coming-actions">
           <button type="button" class="btn btn-secondary btn-sm" data-open-teaser="${escapeHtml(item.id)}">${escapeHtml(t("btn_teaser"))}</button>
-          <a href="${escapeHtml(safeUrl(mailHref))}" class="btn btn-ghost btn-sm">${iconSvg("bell")}<span>${escapeHtml(t("btn_notify_me"))}</span></a>
         </div>
       </article>
     `;
@@ -664,20 +617,28 @@
   function bindTeaserButtons(scope) {
     if (!scope) return;
     scope.querySelectorAll("[data-open-teaser]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        openTeaserModal(btn.getAttribute("data-open-teaser"), e.currentTarget);
-      });
+      btn.addEventListener("click", (e) => openTeaserModal(btn.getAttribute("data-open-teaser"), e.currentTarget));
     });
   }
 
   function renderHome() {
     const gamesGrid = document.getElementById("home-games-grid");
     const comingRow = document.getElementById("home-coming-row");
-    if (gamesGrid) gamesGrid.innerHTML = GAMES.map(gameCardMarkup).join("");
+    if (gamesGrid) gamesGrid.innerHTML = GAMES.map((g) => gameCardMarkup(g)).join("");
     if (comingRow) {
       comingRow.innerHTML = COMING.map(comingCardMarkup).join("");
       bindTeaserButtons(comingRow);
     }
+  }
+
+  function renderApks() {
+    const grid = document.getElementById("apks-games-grid");
+    if (grid) grid.innerHTML = GAMES.map((g) => gameCardMarkup(g, "apk")).join("");
+  }
+
+  function renderIos() {
+    const grid = document.getElementById("ios-games-grid");
+    if (grid) grid.innerHTML = GAMES.map((g) => gameCardMarkup(g, "ios")).join("");
   }
 
   function renderLibrary() {
@@ -694,26 +655,17 @@
     const showSoon = state.filter === "all" || state.filter === "soon";
 
     let filteredGames = showLive
-      ? GAMES.filter((g) => {
-          const catOk = state.filter === "all" || g.category === state.filter;
-          return catOk && matchTag(g.tags) && matchText(g.title + " " + loc(g.shortDesc) + " " + loc(g.categoryLabel));
-        })
+      ? GAMES.filter((g) => (state.filter === "all" || g.category === state.filter) && matchTag(g.tags) && matchText(g.title + " " + loc(g.shortDesc) + " " + loc(g.categoryLabel)))
       : [];
 
-    if (state.sort === "name") {
-      filteredGames = [...filteredGames].sort((a, b) => a.title.localeCompare(b.title));
-    } else if (state.sort === "latest") {
-      filteredGames = [...filteredGames].sort((a, b) => b.releaseRank - a.releaseRank);
-    } else if (state.sort === "size") {
-      filteredGames = [...filteredGames].sort((a, b) => a.sizeMb - b.sizeMb);
-    }
+    if (state.sort === "name") filteredGames = [...filteredGames].sort((a, b) => a.title.localeCompare(b.title));
+    else if (state.sort === "latest") filteredGames = [...filteredGames].sort((a, b) => b.releaseRank - a.releaseRank);
+    else if (state.sort === "size") filteredGames = [...filteredGames].sort((a, b) => a.sizeMb - b.sizeMb);
 
-    const filteredSoon = showSoon
-      ? COMING.filter((c) => matchTag(c.tags) && matchText(c.title + " " + loc(c.desc)))
-      : [];
+    const filteredSoon = showSoon ? COMING.filter((c) => matchTag(c.tags) && matchText(c.title + " " + loc(c.desc))) : [];
 
     if (grid) {
-      grid.innerHTML = filteredGames.map(gameCardMarkup).join("");
+      grid.innerHTML = filteredGames.map((g) => gameCardMarkup(g)).join("");
       grid.style.display = filteredGames.length ? "" : "none";
     }
     if (comingWrap && comingRow) {
@@ -721,22 +673,15 @@
       comingWrap.style.display = filteredSoon.length ? "" : "none";
       bindTeaserButtons(comingRow);
     }
-    if (empty) {
-      empty.hidden = filteredGames.length > 0 || filteredSoon.length > 0;
-    }
+    if (empty) empty.hidden = filteredGames.length > 0 || filteredSoon.length > 0;
 
-    document.querySelectorAll("#games-filters .filter-pill").forEach((btn) => {
-      btn.classList.toggle("active", btn.getAttribute("data-filter") === state.filter);
-    });
-    document.querySelectorAll("#games-tag-filters .filter-pill").forEach((btn) => {
-      btn.classList.toggle("active", btn.getAttribute("data-tag") === state.tag);
-    });
+    document.querySelectorAll("#games-filters .filter-pill").forEach((btn) => btn.classList.toggle("active", btn.getAttribute("data-filter") === state.filter));
+    document.querySelectorAll("#games-tag-filters .filter-pill").forEach((btn) => btn.classList.toggle("active", btn.getAttribute("data-tag") === state.tag));
   }
 
   function renderGameDetail(slug) {
     const container = document.getElementById("game-detail-container");
     if (!container) return;
-
     const game = GAMES.find((g) => g.slug === slug) || GAMES[0];
     if (!game) return;
 
@@ -752,45 +697,24 @@
         : `<img src="${escapeHtml(safeUrl(current.src))}" alt="${escapeHtml(loc(current.caption))}" class="${current.portrait ? "portrait-shot" : ""}">`
       : "";
 
-    const thumbsMarkup = media
-      .map((item, i) => {
-        const isActive = i === safeIdx;
-        return `
-          <button type="button" class="thumb-btn ${isActive ? "active" : ""}" data-media-idx="${i}" aria-label="${escapeHtml(loc(item.caption))}" aria-pressed="${isActive ? "true" : "false"}">
-            <img src="${escapeHtml(safeUrl(item.thumb || item.src))}" alt="" loading="lazy">
-            ${item.type === "video" ? `<span class="thumb-play" aria-hidden="true">${iconSvg("play")}</span>` : ""}
-          </button>
-        `;
-      })
-      .join("");
+    const thumbsMarkup = media.map((item, i) => `
+      <button type="button" class="thumb-btn ${i === safeIdx ? "active" : ""}" data-media-idx="${i}" aria-label="${escapeHtml(loc(item.caption))}">
+        <img src="${escapeHtml(safeUrl(item.thumb || item.src))}" alt="" loading="lazy">
+        ${item.type === "video" ? `<span class="thumb-play" aria-hidden="true">${iconSvg("play")}</span>` : ""}
+      </button>
+    `).join("");
 
-    const featuresMarkup = (game.features || [])
-      .map((f) => `<li>${iconSvg("check")}<span>${escapeHtml(loc(f))}</span></li>`)
-      .join("");
-
-    const changelogMarkup = (game.changelog || [])
-      .map(
-        (c) => `
-          <li class="changelog-item">
-            <div class="changelog-ver">
-              <span class="ver-tag">v${escapeHtml(c.version)}</span>
-              <span class="ver-date">${escapeHtml(loc(c.date))}</span>
-            </div>
-            <p>${escapeHtml(loc(c.note))}</p>
-          </li>
-        `
-      )
-      .join("");
+    const featuresMarkup = (game.features || []).map((f) => `<li>${iconSvg("check")}<span>${escapeHtml(loc(f))}</span></li>`).join("");
+    const changelogMarkup = (game.changelog || []).map((c) => `
+      <li class="changelog-item">
+        <div class="changelog-ver"><span class="ver-tag">v${escapeHtml(c.version)}</span><span class="ver-date">${escapeHtml(loc(c.date))}</span></div>
+        <p>${escapeHtml(loc(c.note))}</p>
+      </li>
+    `).join("");
 
     const hashText = state.liveMeta.sha256
       ? `${escapeHtml(t("hash_verified_prefix"))} <code>${escapeHtml(state.liveMeta.sha256)}</code>`
       : escapeHtml(t("hash_pending"));
-
-    const primaryDetailActions = IS_IOS
-      ? `<a href="${escapeHtml(ios)}" class="btn btn-primary">${iconSvg("play")}<span>${escapeHtml(t("btn_play_iphone"))}</span></a>
-         <a href="${escapeHtml(apk)}" class="btn btn-secondary">${iconSvg("download")}<span>${escapeHtml(t("btn_download_apk"))}</span></a>`
-      : `<a href="${escapeHtml(apk)}" class="btn btn-primary">${iconSvg("download")}<span>${escapeHtml(t("btn_download_apk"))}</span></a>
-         <a href="${escapeHtml(ios)}" class="btn btn-secondary">${iconSvg("play")}<span>${escapeHtml(t("btn_play_iphone"))}</span></a>`;
 
     container.innerHTML = `
       <div class="detail-hero">
@@ -799,7 +723,6 @@
           <p class="gallery-caption">${current ? escapeHtml(loc(current.caption)) : ""}</p>
           <div class="gallery-thumbs">${thumbsMarkup}</div>
         </div>
-
         <div>
           <div class="detail-title-row">
             <img src="${escapeHtml(safeUrl(game.icon))}" alt="${escapeHtml(game.title)} logo" class="detail-icon">
@@ -808,46 +731,25 @@
               <p class="game-card-meta">${escapeHtml(loc(game.categoryLabel))} · ${escapeHtml(loc(game.badge))}</p>
             </div>
           </div>
-
           <p class="detail-tagline">${escapeHtml(loc(game.longDesc))}</p>
-
           <div class="detail-actions">
-            ${primaryDetailActions}
+            <a href="${escapeHtml(IS_IOS ? ios : apk)}" class="btn btn-primary">${iconSvg(IS_IOS ? "play" : "download")}<span>${escapeHtml(t(IS_IOS ? "btn_play_iphone" : "btn_download_apk"))}</span></a>
+            <a href="${escapeHtml(IS_IOS ? apk : ios)}" class="btn btn-secondary">${iconSvg(IS_IOS ? "download" : "play")}<span>${escapeHtml(t(IS_IOS ? "btn_download_apk" : "btn_play_iphone"))}</span></a>
             <button type="button" class="btn btn-ghost" id="copy-game-link-btn">${escapeHtml(t("btn_copy_link"))}</button>
           </div>
-
           <div class="detail-specs">
-            <div class="spec-box">
-              <div class="spec-label">${escapeHtml(t("label_version"))}</div>
-              <div class="spec-value">${escapeHtml(state.liveMeta.version)}</div>
-            </div>
-            <div class="spec-box">
-              <div class="spec-label">${escapeHtml(t("label_size"))}</div>
-              <div class="spec-value">${escapeHtml(state.liveMeta.size)}</div>
-            </div>
-            <div class="spec-box">
-              <div class="spec-label">${escapeHtml(t("label_platform"))}</div>
-              <div class="spec-value">${escapeHtml(game.androidReq)} / PWA</div>
-            </div>
-            <div class="spec-box">
-              <div class="spec-label">${escapeHtml(t("label_updated").replace(":", ""))}</div>
-              <div class="spec-value">${escapeHtml(state.lang === "bn" ? state.liveMeta.lastUpdatedBn : state.liveMeta.lastUpdatedEn)}</div>
-            </div>
+            <div class="spec-box"><div class="spec-label">${escapeHtml(t("label_version"))}</div><div class="spec-value">${escapeHtml(state.liveMeta.version)}</div></div>
+            <div class="spec-box"><div class="spec-label">${escapeHtml(t("label_size"))}</div><div class="spec-value">${escapeHtml(state.liveMeta.size)}</div></div>
+            <div class="spec-box"><div class="spec-label">${escapeHtml(t("label_platform"))}</div><div class="spec-value">${escapeHtml(game.androidReq)} / PWA</div></div>
+            <div class="spec-box"><div class="spec-label">${escapeHtml(t("label_updated").replace(":", ""))}</div><div class="spec-value">${escapeHtml(state.lang === "bn" ? state.liveMeta.lastUpdatedBn : state.liveMeta.lastUpdatedEn)}</div></div>
           </div>
-
           <p class="info-strip-hash" style="margin-bottom: 18px;">${escapeHtml(loc(game.packageNote))}<br>${hashText}</p>
-
           <h2 style="font-size: 1.28rem; margin-bottom: 12px;">${escapeHtml(t("detail_features_heading"))}</h2>
           <ul class="feature-list">${featuresMarkup}</ul>
         </div>
       </div>
-
       <div class="detail-panels section-divider">
-        <article class="panel-card">
-          <h2>${escapeHtml(t("detail_changelog_heading"))}</h2>
-          <ul class="changelog-list">${changelogMarkup}</ul>
-        </article>
-
+        <article class="panel-card"><h2>${escapeHtml(t("detail_changelog_heading"))}</h2><ul class="changelog-list">${changelogMarkup}</ul></article>
         <article class="panel-card">
           <h2>${escapeHtml(t("detail_iphone_heading"))}</h2>
           <p style="color: var(--text-secondary);">${escapeHtml(t("detail_iphone_intro"))}</p>
@@ -876,10 +778,7 @@
       copyBtn.addEventListener("click", () => {
         const shareUrl = `${window.location.origin}${window.location.pathname}#game/${encodeURIComponent(game.slug)}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard
-            .writeText(shareUrl)
-            .then(() => showToast(t("toast_copied")))
-            .catch(() => showToast(t("toast_copy_fail")));
+          navigator.clipboard.writeText(shareUrl).then(() => showToast(t("toast_copied"))).catch(() => showToast(t("toast_copy_fail")));
         } else {
           showToast(t("toast_copy_fail"));
         }
@@ -891,16 +790,7 @@
     const list = document.getElementById("faq-list");
     if (!list) return;
     const faqs = (I18N[state.lang] && I18N[state.lang].faqs) || I18N.en.faqs;
-    list.innerHTML = faqs
-      .map(
-        (item, idx) => `
-          <details class="faq-item"${idx === 0 ? " open" : ""}>
-            <summary>${escapeHtml(item.q)}</summary>
-            <div class="faq-body">${escapeHtml(item.a)}</div>
-          </details>
-        `
-      )
-      .join("");
+    list.innerHTML = faqs.map((item, idx) => `<details class="faq-item"${idx === 0 ? " open" : ""}><summary>${escapeHtml(item.q)}</summary><div class="faq-body">${escapeHtml(item.a)}</div></details>`).join("");
   }
 
   function renderPrivacyBody() {
@@ -914,14 +804,10 @@
     const body = document.getElementById("brand-modal-body");
     if (!body) return;
     const cards = BRAND_KIT.map((bk) => {
-      const links = bk.downloads
-        .map((d) => `<a href="${escapeHtml(safeUrl(d.href))}" download class="btn btn-secondary btn-sm">${iconSvg("download")}<span>${escapeHtml(d.label)}</span></a>`)
-        .join("");
+      const links = bk.downloads.map((d) => `<a href="${escapeHtml(safeUrl(d.href))}" download class="btn btn-secondary btn-sm">${iconSvg("download")}<span>${escapeHtml(d.label)}</span></a>`).join("");
       return `
         <div class="brand-kit-card">
-          <div class="brand-kit-preview">
-            <img src="${escapeHtml(safeUrl(bk.preview))}" alt="${escapeHtml(loc(bk.title))}">
-          </div>
+          <div class="brand-kit-preview"><img src="${escapeHtml(safeUrl(bk.preview))}" alt="${escapeHtml(loc(bk.title))}"></div>
           <h3 style="margin-top: 0;">${escapeHtml(loc(bk.title))}</h3>
           <p>${escapeHtml(loc(bk.desc))}</p>
           <div class="brand-kit-row">${links}</div>
@@ -946,9 +832,7 @@
       m.classList.remove("open");
       m.hidden = true;
     });
-    if (lastModalOpener && typeof lastModalOpener.focus === "function") {
-      lastModalOpener.focus();
-    }
+    if (lastModalOpener && typeof lastModalOpener.focus === "function") lastModalOpener.focus();
     lastModalOpener = null;
   }
 
@@ -958,7 +842,6 @@
     const bodyEl = document.getElementById("teaser-modal-body");
     if (!item || !titleEl || !bodyEl) return;
 
-    const mailHref = `mailto:${CFG.email}?subject=${encodeURIComponent("Notify me: " + item.title)}`;
     titleEl.textContent = item.title;
     bodyEl.innerHTML = `
       <div class="coming-top" style="margin-bottom: 16px;">
@@ -970,9 +853,6 @@
       </div>
       <p>${escapeHtml(loc(item.concept))}</p>
       <p style="font-size: 0.92rem; color: var(--text-muted);">${escapeHtml(t("teaser_notify_note"))}</p>
-      <div style="margin-top: 18px;">
-        <a href="${escapeHtml(safeUrl(mailHref))}" class="btn btn-primary">${iconSvg("bell")}<span>${escapeHtml(t("btn_notify_me"))}</span></a>
-      </div>
     `;
     openModal("teaser-modal", opener);
   }
@@ -980,13 +860,24 @@
   function parseRouteFromHash() {
     const raw = (window.location.hash || "#home").replace(/^#/, "").trim();
     if (!raw || raw === "home") return { route: "home", gameSlug: null };
-    if (["games", "vault", "ios", "apks"].includes(raw)) return { route: "games", gameSlug: null };
-    if (["install", "guide"].includes(raw)) return { route: "install", gameSlug: null };
+    if (raw === "games" || raw === "vault") return { route: "games", gameSlug: null };
+    if (raw === "apks" || raw === "android") return { route: "apks", gameSlug: null };
+    if (raw === "ios" || raw === "iphone") return { route: "ios", gameSlug: null };
+    if (raw === "faq" || raw === "install" || raw === "guide") return { route: "faq", gameSlug: null };
     if (raw.startsWith("game/")) {
       const slug = decodeURIComponent(raw.slice(5)).replace(/[^a-z0-9-]/gi, "");
       if (GAMES.some((g) => g.slug === slug)) return { route: "game-detail", gameSlug: slug };
     }
     return { route: "home", gameSlug: null };
+  }
+
+  function themeForRoute(route, slug) {
+    if (route === "games") return "games";
+    if (route === "apks") return "apks";
+    if (route === "ios") return "ios";
+    if (route === "faq") return "faq";
+    if (route === "game-detail") return slug === "royal-ludo" ? "faq" : "home";
+    return "home";
   }
 
   function closeMobileMenu() {
@@ -998,10 +889,11 @@
 
   function navigate() {
     const next = parseRouteFromHash();
-    const changedGame = next.gameSlug !== state.gameSlug;
+    if (next.gameSlug !== state.gameSlug) state.activeMediaIdx = 0;
     state.route = next.route;
     state.gameSlug = next.gameSlug;
-    if (changedGame) state.activeMediaIdx = 0;
+
+    document.body.setAttribute("data-theme", themeForRoute(state.route, state.gameSlug));
 
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
     const target = document.getElementById("view-" + state.route);
@@ -1014,6 +906,8 @@
 
     if (state.route === "home") renderHome();
     else if (state.route === "games") renderLibrary();
+    else if (state.route === "apks") renderApks();
+    else if (state.route === "ios") renderIos();
     else if (state.route === "game-detail") renderGameDetail(state.gameSlug);
 
     closeMobileMenu();
@@ -1022,11 +916,11 @@
 
   function toggleLanguage() {
     state.lang = state.lang === "en" ? "bn" : "en";
-    try {
-      localStorage.setItem("alifvolt_lang", state.lang);
-    } catch (_) {}
+    try { localStorage.setItem("alifvolt_lang", state.lang); } catch (_) {}
     applyStaticI18n();
     renderHome();
+    renderApks();
+    renderIos();
     if (state.route === "games") renderLibrary();
     if (state.route === "game-detail") renderGameDetail(state.gameSlug);
   }
@@ -1044,11 +938,13 @@
         if (typeof data.lastUpdatedBn === "string" && data.lastUpdatedBn.trim()) state.liveMeta.lastUpdatedBn = data.lastUpdatedBn.trim();
         if (typeof data.apkUrl === "string" && data.apkUrl.startsWith("https://")) state.liveMeta.apkUrl = data.apkUrl.trim();
         if (typeof data.apkSha256 === "string") {
-          const cleanHash = data.apkSha256.trim();
-          state.liveMeta.sha256 = /^[a-fA-F0-9]{64}$/.test(cleanHash) ? cleanHash.toLowerCase() : "";
+          const clean = data.apkSha256.trim();
+          state.liveMeta.sha256 = /^[a-fA-F0-9]{64}$/.test(clean) ? clean.toLowerCase() : "";
         }
         applyStaticI18n();
         renderHome();
+        renderApks();
+        renderIos();
         if (state.route === "games") renderLibrary();
         if (state.route === "game-detail") renderGameDetail(state.gameSlug);
       }
@@ -1057,20 +953,15 @@
 
   function initEvents() {
     window.addEventListener("hashchange", navigate);
+    window.addEventListener("scroll", () => {
+      const nav = document.getElementById("navbar");
+      if (nav) nav.classList.toggle("scrolled", window.scrollY > 12);
+    }, { passive: true });
 
-    window.addEventListener(
-      "scroll",
-      () => {
-        const nav = document.getElementById("navbar");
-        if (nav) nav.classList.toggle("scrolled", window.scrollY > 12);
-      },
-      { passive: true }
-    );
-
-    const langDesk = document.getElementById("lang-toggle-desktop");
-    const langMob = document.getElementById("lang-toggle-mobile");
-    if (langDesk) langDesk.addEventListener("click", toggleLanguage);
-    if (langMob) langMob.addEventListener("click", toggleLanguage);
+    const dLang = document.getElementById("lang-toggle-desktop");
+    const mLang = document.getElementById("lang-toggle-mobile");
+    if (dLang) dLang.addEventListener("click", toggleLanguage);
+    if (mLang) mLang.addEventListener("click", toggleLanguage);
 
     const menuBtn = document.getElementById("menu-toggle");
     const mobileMenu = document.getElementById("mobile-menu");
@@ -1082,42 +973,23 @@
     }
 
     const searchInput = document.getElementById("games-search");
-    if (searchInput) {
-      searchInput.addEventListener("input", (e) => {
-        state.query = e.target.value || "";
-        renderLibrary();
-      });
-    }
+    if (searchInput) searchInput.addEventListener("input", (e) => { state.query = e.target.value || ""; renderLibrary(); });
 
     const sortSelect = document.getElementById("games-sort");
-    if (sortSelect) {
-      sortSelect.addEventListener("change", (e) => {
-        state.sort = e.target.value || "featured";
-        renderLibrary();
-      });
-    }
+    if (sortSelect) sortSelect.addEventListener("change", (e) => { state.sort = e.target.value || "featured"; renderLibrary(); });
 
     document.querySelectorAll("#games-filters .filter-pill").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.filter = btn.getAttribute("data-filter") || "all";
-        renderLibrary();
-      });
+      btn.addEventListener("click", () => { state.filter = btn.getAttribute("data-filter") || "all"; renderLibrary(); });
     });
 
     document.querySelectorAll("#games-tag-filters .filter-pill").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.tag = btn.getAttribute("data-tag") || "all";
-        renderLibrary();
-      });
+      btn.addEventListener("click", () => { state.tag = btn.getAttribute("data-tag") || "all"; renderLibrary(); });
     });
 
     const resetBtn = document.getElementById("reset-filters-btn");
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
-        state.filter = "all";
-        state.tag = "all";
-        state.sort = "featured";
-        state.query = "";
+        state.filter = "all"; state.tag = "all"; state.sort = "featured"; state.query = "";
         if (searchInput) searchInput.value = "";
         if (sortSelect) sortSelect.value = "featured";
         renderLibrary();
@@ -1129,34 +1001,19 @@
     if (openPrivacy) openPrivacy.addEventListener("click", (e) => openModal("privacy-modal", e.currentTarget));
     if (openBrand) openBrand.addEventListener("click", (e) => openModal("brand-modal", e.currentTarget));
 
-    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
-      btn.addEventListener("click", closeAllModals);
-    });
-
-    document.querySelectorAll(".modal-backdrop").forEach((bd) => {
-      bd.addEventListener("click", (e) => {
-        if (e.target === bd) closeAllModals();
-      });
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        closeAllModals();
-        closeMobileMenu();
-      }
-    });
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => btn.addEventListener("click", closeAllModals));
+    document.querySelectorAll(".modal-backdrop").forEach((bd) => bd.addEventListener("click", (e) => { if (e.target === bd) closeAllModals(); }));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeAllModals(); closeMobileMenu(); } });
   }
 
   function init() {
+    initCursorOrb();
     applyStaticI18n();
     initEvents();
     navigate();
     syncLiveVersion();
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
