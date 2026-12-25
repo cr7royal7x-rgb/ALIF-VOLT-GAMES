@@ -413,7 +413,7 @@
   }
 
   /* ========================================================================
-     Sports Arena Preloader (Slow Logo Spin + Smooth Medium 1% → 100% Counter)
+     Sports Arena Preloader (Small Slow-Spin Logo + Wide Thin Steady 1% → 100%)
      ======================================================================== */
   function initPreloader() {
     const loader = document.getElementById("preloader");
@@ -423,19 +423,10 @@
     const kickerEl = document.getElementById("preloader-kicker");
     if (!loader) return;
 
-    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      if (bar) bar.style.width = "100%";
-      if (pctEl) pctEl.textContent = "100%";
-      loader.classList.add("hide");
-      setTimeout(() => loader.remove(), 120);
-      return;
-    }
-
     const isBn = state.lang === "bn";
     if (kickerEl) kickerEl.textContent = isBn ? "স্পোর্টস অ্যারেনা" : "SPORTS ARENA";
 
-    const duration = 4200; // Medium-slow pace: smooth 1% → 100% over 4.2s
+    const duration = 6000; // Calm steady medium-slow climb: 1% → 100% over 6 seconds
     const start = performance.now();
     let lastPct = 1;
 
@@ -458,15 +449,12 @@
 
     function step(now) {
       const tNorm = Math.min(1, (now - start) / duration);
-      // Gentle smooth progression (stays steady in the middle so 1→100 reads clearly)
-      const eased = tNorm < 0.5
-        ? 2 * tNorm * tNorm * 0.35 + tNorm * 0.65
-        : (1 - Math.pow(-2 * tNorm + 2, 2) / 2) * 0.35 + tNorm * 0.65;
-      const rawPct = Math.round(1 + eased * 99);
-      const pct = Math.min(100, Math.max(lastPct, rawPct));
+      // Steady linear progression so every step from 1% to 100% feels calm & even
+      const exactWidth = 1 + tNorm * 99;
+      const pct = Math.min(100, Math.max(lastPct, Math.floor(exactWidth + 0.0001)));
       lastPct = pct;
 
-      if (bar) bar.style.width = (1 + eased * 99).toFixed(2) + "%";
+      if (bar) bar.style.width = exactWidth.toFixed(2) + "%";
       if (pctEl) pctEl.textContent = pct + "%";
       if (statusEl) statusEl.textContent = statusText(pct);
 
@@ -478,21 +466,21 @@
         if (statusEl) statusEl.textContent = statusText(100);
         setTimeout(() => {
           loader.classList.add("hide");
-          setTimeout(() => loader.remove(), 650);
-        }, 260);
+          setTimeout(() => loader.remove(), 700);
+        }, 320);
       }
     }
     requestAnimationFrame(step);
   }
 
   /* ========================================================================
-     Animated Floating Glowing Balls / Orbs (Visible Behind Loader & Site!)
+     Vivid Floating Round Shadow Orbs / Bokeh Balls (Visible Behind Loader & Site!)
      ======================================================================== */
   function initFloatingOrbs() {
     const canvas = document.getElementById("bg-orbs-canvas");
     if (!canvas || !canvas.getContext) return;
     const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    const motionScale = reduced ? 0.3 : 1;
 
     const ctx = canvas.getContext("2d");
     const THEME_RGB = {
@@ -507,7 +495,7 @@
     let width = 0, height = 0, dpr = 1;
     let pointer = { x: -999, y: -999 };
     const isMobile = window.innerWidth < 720;
-    const count = isMobile ? 22 : 38;
+    const count = isMobile ? 24 : 42;
     const balls = [];
 
     function resize() {
@@ -528,8 +516,8 @@
     }, { passive: true });
     document.addEventListener("mouseleave", () => { pointer.x = -999; pointer.y = -999; });
 
-    const bigCount = isMobile ? 4 : 7;
-    const midCount = isMobile ? 8 : 13;
+    const bigCount = isMobile ? 6 : 10;
+    const midCount = isMobile ? 8 : 14;
 
     for (let i = 0; i < count; i++) {
       let tier = "dot";
@@ -540,17 +528,17 @@
         x: Math.random() * width,
         y: Math.random() * height,
         r: tier === "big"
-          ? 18 + Math.random() * 20
+          ? 28 + Math.random() * 34
           : tier === "mid"
-            ? 5.5 + Math.random() * 4.5
+            ? 6.5 + Math.random() * 5.5
             : 2.2 + Math.random() * 2.4,
-        vx: (Math.random() - 0.5) * (tier === "big" ? 0.36 : tier === "mid" ? 0.52 : 0.68),
-        vy: (Math.random() - 0.5) * (tier === "big" ? 0.36 : tier === "mid" ? 0.52 : 0.68) - 0.08,
+        vx: (Math.random() - 0.5) * (tier === "big" ? 0.34 : tier === "mid" ? 0.48 : 0.65) * motionScale,
+        vy: ((Math.random() - 0.5) * (tier === "big" ? 0.34 : tier === "mid" ? 0.48 : 0.65) - 0.06) * motionScale,
         alpha: tier === "big"
-          ? 0.22 + Math.random() * 0.14
+          ? 0.24 + Math.random() * 0.14
           : tier === "mid"
-            ? 0.55 + Math.random() * 0.28
-            : 0.58 + Math.random() * 0.34,
+            ? 0.58 + Math.random() * 0.26
+            : 0.62 + Math.random() * 0.30,
         tier,
         phase: Math.random() * Math.PI * 2
       });
@@ -568,47 +556,48 @@
 
       ctx.clearRect(0, 0, width, height);
 
-      // Update positions & draw layered glowing floating balls
+      // Update positions & draw vivid floating round shadow orbs + bright energy balls
       for (let i = 0; i < balls.length; i++) {
         const p = balls[i];
-        p.phase += 0.016;
-        p.x += p.vx + Math.sin(p.phase) * 0.14;
-        p.y += p.vy + Math.cos(p.phase * 0.9) * 0.14;
+        p.phase += 0.015 * motionScale;
+        p.x += p.vx + Math.sin(p.phase) * 0.12 * motionScale;
+        p.y += p.vy + Math.cos(p.phase * 0.9) * 0.12 * motionScale;
 
         // Gentle mouse repulsion so orbs react to the cursor crosshair
         const dxm = p.x - pointer.x;
         const dym = p.y - pointer.y;
         const dm = Math.hypot(dxm, dym);
-        if (dm > 1 && dm < 145) {
-          const push = (145 - dm) / 145 * 0.55;
+        if (dm > 1 && dm < 150) {
+          const push = (150 - dm) / 150 * 0.55;
           p.x += (dxm / dm) * push;
           p.y += (dym / dm) * push;
         }
 
-        if (p.x < -55) p.x = width + 55;
-        if (p.x > width + 55) p.x = -55;
-        if (p.y < -55) p.y = height + 55;
-        if (p.y > height + 55) p.y = -55;
+        if (p.x < -80) p.x = width + 80;
+        if (p.x > width + 80) p.x = -80;
+        if (p.y < -80) p.y = height + 80;
+        if (p.y > height + 80) p.y = -80;
 
-        const twinkle = 0.85 + Math.sin(p.phase * 1.4) * 0.15;
+        const twinkle = 0.88 + Math.sin(p.phase * 1.4) * 0.12;
 
         if (p.tier === "big") {
-          const outer = p.r * 2.2;
+          // Lush floating round glowing shadow / bokeh sphere
+          const outer = p.r * 1.6;
           const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, outer);
-          grad.addColorStop(0, `rgba(${r},${g},${b},${p.alpha * 1.4})`);
-          grad.addColorStop(0.5, `rgba(${r},${g},${b},${p.alpha * 0.45})`);
+          grad.addColorStop(0, `rgba(${r},${g},${b},${p.alpha * 1.35})`);
+          grad.addColorStop(0.55, `rgba(${r},${g},${b},${p.alpha * 0.55})`);
           grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(p.x, p.y, outer, 0, Math.PI * 2);
           ctx.fill();
         } else if (p.tier === "mid") {
-          // Crisp floating glowing energy ball with soft outer halo + bright inner core
-          const haloR = p.r * 2.4;
+          // Crisp floating glowing energy ball with soft outer shadow halo + bright core
+          const haloR = p.r * 2.5;
           const grad = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, haloR);
           grad.addColorStop(0, `rgba(255,255,255,${0.92 * twinkle})`);
           grad.addColorStop(0.28, `rgba(${r},${g},${b},${p.alpha * twinkle})`);
-          grad.addColorStop(0.65, `rgba(${r},${g},${b},${p.alpha * 0.35 * twinkle})`);
+          grad.addColorStop(0.65, `rgba(${r},${g},${b},${p.alpha * 0.38 * twinkle})`);
           grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
           ctx.fillStyle = grad;
           ctx.beginPath();
@@ -620,7 +609,7 @@
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = `rgba(255,255,255,${0.65 * twinkle})`;
+          ctx.fillStyle = `rgba(255,255,255,${0.70 * twinkle})`;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r * 0.45, 0, Math.PI * 2);
           ctx.fill();

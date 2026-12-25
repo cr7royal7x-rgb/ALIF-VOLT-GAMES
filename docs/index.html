@@ -59,42 +59,55 @@
   </script>
 </head>
 <body data-theme="home">
-  <!-- Sports Arena Loading Screen (Smaller Slow-Spinning Logo + 1%–100% Meter + Visible Orbs Behind) -->
+  <!-- Sports Arena Loading Screen (Centered Smaller Slow-Spin Logo + Wide Thin 1%–100% Bar) -->
   <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Loading AlifVolt Games">
     <div class="preloader-beams" aria-hidden="true">
       <span class="preloader-beam left"></span>
       <span class="preloader-beam right"></span>
     </div>
-    <div class="preloader-kicker" id="preloader-kicker">SPORTS ARENA</div>
-    <div class="preloader-stage">
-      <div class="preloader-ring" aria-hidden="true"></div>
-      <div class="preloader-ring-ticks" aria-hidden="true"></div>
-      <div class="preloader-ring-inner" aria-hidden="true"></div>
-      <img src="assets/alifvolt-icon-512.png" alt="AlifVolt Games Logo" class="preloader-logo" width="52" height="52">
-    </div>
-    <div class="preloader-brand">
-      <div class="preloader-title">ALIFVOLT</div>
-      <div class="preloader-sub">GAMES</div>
-    </div>
-    <div class="preloader-progress-box">
-      <div class="preloader-progress-meta">
-        <span class="preloader-status" id="preloader-status">WARMING UP</span>
-        <span class="preloader-percent" id="preloader-percent">1%</span>
+
+    <div class="preloader-center">
+      <div class="preloader-kicker" id="preloader-kicker">SPORTS ARENA</div>
+
+      <div class="preloader-stage">
+        <div class="preloader-ring" aria-hidden="true"></div>
+        <div class="preloader-ring-ticks" aria-hidden="true"></div>
+        <div class="preloader-ring-inner" aria-hidden="true"></div>
+        <img src="assets/alifvolt-icon-512.png" alt="AlifVolt Games Logo" class="preloader-logo" width="42" height="42">
       </div>
-      <div class="preloader-bar-wrap" aria-hidden="true">
-        <div class="preloader-bar-fill" id="preloader-bar"></div>
+
+      <div class="preloader-brand">
+        <div class="preloader-title">ALIFVOLT</div>
+        <div class="preloader-sub">GAMES</div>
+      </div>
+
+      <div class="preloader-progress-box">
+        <div class="preloader-progress-meta">
+          <span class="preloader-status" id="preloader-status">WARMING UP</span>
+          <span class="preloader-percent" id="preloader-percent">1%</span>
+        </div>
+        <div class="preloader-bar-wrap" aria-hidden="true">
+          <div class="preloader-bar-fill" id="preloader-bar"></div>
+        </div>
+        <div class="preloader-scale" aria-hidden="true">
+          <span>1%</span>
+          <span>50%</span>
+          <span>100%</span>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Theme-shifting glowing ambient lights, stadium beams & animated floating orbs canvas -->
+  <!-- Vivid Theme-Shifting Glowing Round Shadow Orbs + Stadium Beams + Floating Balls Canvas -->
   <div class="ambient-lights" aria-hidden="true">
     <div class="ambient-grid"></div>
     <div class="stadium-beam left"></div>
     <div class="stadium-beam right"></div>
-    <div class="ambient-orb left"></div>
-    <div class="ambient-orb right"></div>
-    <div class="ambient-orb bottom"></div>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+    <div class="ambient-orb orb-4"></div>
+    <div class="ambient-orb orb-5"></div>
     <canvas id="bg-orbs-canvas"></canvas>
   </div>
 
