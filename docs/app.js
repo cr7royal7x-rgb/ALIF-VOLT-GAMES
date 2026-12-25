@@ -413,43 +413,80 @@
   }
 
   /* ========================================================================
-     Fast Branded Preloader (Spinning Logo + Quick Progress -> Smooth Fade)
+     Sports Arena Preloader (Slow Logo Spin + Smooth Medium 1% → 100% Counter)
      ======================================================================== */
   function initPreloader() {
     const loader = document.getElementById("preloader");
     const bar = document.getElementById("preloader-bar");
+    const pctEl = document.getElementById("preloader-percent");
+    const statusEl = document.getElementById("preloader-status");
+    const kickerEl = document.getElementById("preloader-kicker");
     if (!loader) return;
 
     const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
+      if (bar) bar.style.width = "100%";
+      if (pctEl) pctEl.textContent = "100%";
       loader.classList.add("hide");
-      setTimeout(() => loader.remove(), 100);
+      setTimeout(() => loader.remove(), 120);
       return;
     }
 
-    let progress = 12;
-    if (bar) bar.style.width = progress + "%";
+    const isBn = state.lang === "bn";
+    if (kickerEl) kickerEl.textContent = isBn ? "স্পোর্টস অ্যারেনা" : "SPORTS ARENA";
+
+    const duration = 4200; // Medium-slow pace: smooth 1% → 100% over 4.2s
     const start = performance.now();
-    const duration = 950; // Crisp & fast ~1 second loading screen
+    let lastPct = 1;
+
+    function statusText(p) {
+      if (isBn) {
+        if (p < 35) return "প্রস্তুত হচ্ছে";
+        if (p < 70) return "অ্যারেনা লোড হচ্ছে";
+        if (p < 96) return "গেম সিঙ্ক হচ্ছে";
+        return "খেলার জন্য প্রস্তুত";
+      }
+      if (p < 35) return "WARMING UP";
+      if (p < 70) return "LOADING ARENA";
+      if (p < 96) return "SYNCING GAMES";
+      return "READY TO PLAY";
+    }
+
+    if (bar) bar.style.width = "1%";
+    if (pctEl) pctEl.textContent = "1%";
+    if (statusEl) statusEl.textContent = statusText(1);
 
     function step(now) {
-      const elapsed = now - start;
-      const pct = Math.min(100, Math.round(12 + (elapsed / duration) * 88));
-      if (bar) bar.style.width = pct + "%";
-      if (elapsed < duration) {
+      const tNorm = Math.min(1, (now - start) / duration);
+      // Gentle smooth progression (stays steady in the middle so 1→100 reads clearly)
+      const eased = tNorm < 0.5
+        ? 2 * tNorm * tNorm * 0.35 + tNorm * 0.65
+        : (1 - Math.pow(-2 * tNorm + 2, 2) / 2) * 0.35 + tNorm * 0.65;
+      const rawPct = Math.round(1 + eased * 99);
+      const pct = Math.min(100, Math.max(lastPct, rawPct));
+      lastPct = pct;
+
+      if (bar) bar.style.width = (1 + eased * 99).toFixed(2) + "%";
+      if (pctEl) pctEl.textContent = pct + "%";
+      if (statusEl) statusEl.textContent = statusText(pct);
+
+      if (tNorm < 1) {
         requestAnimationFrame(step);
       } else {
+        if (bar) bar.style.width = "100%";
+        if (pctEl) pctEl.textContent = "100%";
+        if (statusEl) statusEl.textContent = statusText(100);
         setTimeout(() => {
           loader.classList.add("hide");
-          setTimeout(() => loader.remove(), 460);
-        }, 120);
+          setTimeout(() => loader.remove(), 650);
+        }, 260);
       }
     }
     requestAnimationFrame(step);
   }
 
   /* ========================================================================
-     Animated Floating Glowing Balls / Orbs (Smoothly Change Color Per Tab!)
+     Animated Floating Glowing Balls / Orbs (Visible Behind Loader & Site!)
      ======================================================================== */
   function initFloatingOrbs() {
     const canvas = document.getElementById("bg-orbs-canvas");
@@ -470,7 +507,7 @@
     let width = 0, height = 0, dpr = 1;
     let pointer = { x: -999, y: -999 };
     const isMobile = window.innerWidth < 720;
-    const count = isMobile ? 16 : 30;
+    const count = isMobile ? 22 : 38;
     const balls = [];
 
     function resize() {
@@ -491,16 +528,30 @@
     }, { passive: true });
     document.addEventListener("mouseleave", () => { pointer.x = -999; pointer.y = -999; });
 
+    const bigCount = isMobile ? 4 : 7;
+    const midCount = isMobile ? 8 : 13;
+
     for (let i = 0; i < count; i++) {
-      const big = i < (isMobile ? 4 : 7);
+      let tier = "dot";
+      if (i < bigCount) tier = "big";
+      else if (i < bigCount + midCount) tier = "mid";
+
       balls.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        r: big ? 14 + Math.random() * 20 : 2.5 + Math.random() * 4.5,
-        vx: (Math.random() - 0.5) * (big ? 0.45 : 0.72),
-        vy: (Math.random() - 0.5) * (big ? 0.45 : 0.72),
-        alpha: big ? 0.14 + Math.random() * 0.14 : 0.35 + Math.random() * 0.45,
-        big,
+        r: tier === "big"
+          ? 18 + Math.random() * 20
+          : tier === "mid"
+            ? 5.5 + Math.random() * 4.5
+            : 2.2 + Math.random() * 2.4,
+        vx: (Math.random() - 0.5) * (tier === "big" ? 0.36 : tier === "mid" ? 0.52 : 0.68),
+        vy: (Math.random() - 0.5) * (tier === "big" ? 0.36 : tier === "mid" ? 0.52 : 0.68) - 0.08,
+        alpha: tier === "big"
+          ? 0.22 + Math.random() * 0.14
+          : tier === "mid"
+            ? 0.55 + Math.random() * 0.28
+            : 0.58 + Math.random() * 0.34,
+        tier,
         phase: Math.random() * Math.PI * 2
       });
     }
@@ -517,56 +568,76 @@
 
       ctx.clearRect(0, 0, width, height);
 
-      // Update positions & draw glowing floating balls
+      // Update positions & draw layered glowing floating balls
       for (let i = 0; i < balls.length; i++) {
         const p = balls[i];
-        p.phase += 0.015;
-        p.x += p.vx + Math.sin(p.phase) * 0.12;
-        p.y += p.vy + Math.cos(p.phase) * 0.12;
+        p.phase += 0.016;
+        p.x += p.vx + Math.sin(p.phase) * 0.14;
+        p.y += p.vy + Math.cos(p.phase * 0.9) * 0.14;
 
         // Gentle mouse repulsion so orbs react to the cursor crosshair
         const dxm = p.x - pointer.x;
         const dym = p.y - pointer.y;
         const dm = Math.hypot(dxm, dym);
-        if (dm > 1 && dm < 140) {
-          const push = (140 - dm) / 140 * 0.55;
+        if (dm > 1 && dm < 145) {
+          const push = (145 - dm) / 145 * 0.55;
           p.x += (dxm / dm) * push;
           p.y += (dym / dm) * push;
         }
 
-        if (p.x < -50) p.x = width + 50;
-        if (p.x > width + 50) p.x = -50;
-        if (p.y < -50) p.y = height + 50;
-        if (p.y > height + 50) p.y = -50;
+        if (p.x < -55) p.x = width + 55;
+        if (p.x > width + 55) p.x = -55;
+        if (p.y < -55) p.y = height + 55;
+        if (p.y > height + 55) p.y = -55;
 
-        if (p.big) {
-          const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r * 2.1);
-          grad.addColorStop(0, `rgba(${r},${g},${b},${p.alpha * 1.45})`);
-          grad.addColorStop(0.55, `rgba(${r},${g},${b},${p.alpha * 0.45})`);
+        const twinkle = 0.85 + Math.sin(p.phase * 1.4) * 0.15;
+
+        if (p.tier === "big") {
+          const outer = p.r * 2.2;
+          const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, outer);
+          grad.addColorStop(0, `rgba(${r},${g},${b},${p.alpha * 1.4})`);
+          grad.addColorStop(0.5, `rgba(${r},${g},${b},${p.alpha * 0.45})`);
           grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 2.1, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, outer, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.tier === "mid") {
+          // Crisp floating glowing energy ball with soft outer halo + bright inner core
+          const haloR = p.r * 2.4;
+          const grad = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, haloR);
+          grad.addColorStop(0, `rgba(255,255,255,${0.92 * twinkle})`);
+          grad.addColorStop(0.28, `rgba(${r},${g},${b},${p.alpha * twinkle})`);
+          grad.addColorStop(0.65, `rgba(${r},${g},${b},${p.alpha * 0.35 * twinkle})`);
+          grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          ctx.fillStyle = `rgba(${r},${g},${b},${p.alpha})`;
+          // Crisp glowing spark dot
+          ctx.fillStyle = `rgba(${r},${g},${b},${p.alpha * twinkle})`;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = `rgba(255,255,255,${0.65 * twinkle})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 0.45, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // Soft connecting lines between close smaller orbs
-      const maxDist = isMobile ? 95 : 135;
+      // Soft connecting energy lines between close orbs
+      const maxDist = isMobile ? 95 : 140;
       ctx.lineWidth = 1;
       for (let i = 0; i < balls.length; i++) {
         for (let j = i + 1; j < balls.length; j++) {
           const a = balls[i];
           const c = balls[j];
-          if (a.big && c.big) continue;
+          if (a.tier === "big" && c.tier === "big") continue;
           const dist = Math.hypot(a.x - c.x, a.y - c.y);
           if (dist < maxDist) {
-            const op = (1 - dist / maxDist) * 0.18;
+            const op = (1 - dist / maxDist) * 0.22;
             ctx.strokeStyle = `rgba(${r},${g},${b},${op})`;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
