@@ -372,9 +372,21 @@
     let mx = -300, my = -300;
     let rx = -300, ry = -300;
     let sx = -500, sy = -500;
+    let ringScale = 1;
+    let targetScale = 1;
+    let pressTimer = null;
     let active = false;
 
-    const interactiveSelector = "a, button, input, select, summary, .game-card, .trust-badge, .quick-chip, .why-card, .coming-card, .thumb-btn";
+    const interactiveSelector =
+      "a, button, input, select, textarea, summary, [role='button'], [role='tab'], .nav-link, .game-card, .trust-badge, .quick-chip, .why-card, .coming-card, .thumb-btn, .filter-pill, .switcher-tab, .footer-link, .modal-close";
+
+    function releasePress(delay) {
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(() => {
+        targetScale = 1;
+        ring.classList.remove("pressing");
+      }, delay);
+    }
 
     window.addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse") return;
@@ -390,8 +402,29 @@
       ring.classList.toggle("hovering", isHover);
     }, { passive: true });
 
+    // Shrink crosshair circle ONLY when pressing a real clickable element (never empty space)
+    window.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      const hit = e.target && e.target.closest && e.target.closest(interactiveSelector);
+      if (!hit) return;
+      clearTimeout(pressTimer);
+      targetScale = 0.52;
+      ring.classList.add("pressing");
+      // Always bounce back smoothly even if click triggers a quick view change
+      releasePress(220);
+    }, { passive: true });
+
+    window.addEventListener("pointerup", (e) => {
+      if (e.pointerType !== "mouse") return;
+      if (ring.classList.contains("pressing")) {
+        releasePress(110);
+      }
+    }, { passive: true });
+
     document.addEventListener("mouseleave", () => {
       active = false;
+      targetScale = 1;
+      ring.classList.remove("pressing");
       document.body.classList.remove("cursor-active");
     });
 
@@ -401,11 +434,12 @@
         ry += (my - ry) * 0.22;
         sx += (mx - sx) * 0.11;
         sy += (my - sy) * 0.11;
+        ringScale += (targetScale - ringScale) * 0.30;
 
         const rHalf = ring.offsetWidth / 2;
         dot.style.transform = `translate3d(${mx - 3.5}px, ${my - 3.5}px, 0)`;
-        ring.style.transform = `translate3d(${rx - rHalf}px, ${ry - rHalf}px, 0)`;
-        spot.style.transform = `translate3d(${sx - 170}px, ${sy - 170}px, 0)`;
+        ring.style.transform = `translate3d(${rx - rHalf}px, ${ry - rHalf}px, 0) scale(${ringScale.toFixed(3)})`;
+        spot.style.transform = `translate3d(${sx - 130}px, ${sy - 130}px, 0)`;
       }
       requestAnimationFrame(tick);
     }
@@ -474,7 +508,7 @@
   }
 
   /* ========================================================================
-     Vivid Floating Round Shadow Orbs / Bokeh Balls (Visible Behind Loader & Site!)
+     Minimal Small Floating Micro-Orbs (Clean Dark Esports Mode!)
      ======================================================================== */
   function initFloatingOrbs() {
     const canvas = document.getElementById("bg-orbs-canvas");
@@ -495,7 +529,7 @@
     let width = 0, height = 0, dpr = 1;
     let pointer = { x: -999, y: -999 };
     const isMobile = window.innerWidth < 720;
-    const count = isMobile ? 24 : 42;
+    const count = isMobile ? 14 : 22;
     const balls = [];
 
     function resize() {
@@ -516,30 +550,22 @@
     }, { passive: true });
     document.addEventListener("mouseleave", () => { pointer.x = -999; pointer.y = -999; });
 
-    const bigCount = isMobile ? 6 : 10;
-    const midCount = isMobile ? 8 : 14;
+    const softCount = isMobile ? 5 : 8;
 
     for (let i = 0; i < count; i++) {
-      let tier = "dot";
-      if (i < bigCount) tier = "big";
-      else if (i < bigCount + midCount) tier = "mid";
-
+      const isSoft = i < softCount;
       balls.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        r: tier === "big"
-          ? 28 + Math.random() * 34
-          : tier === "mid"
-            ? 6.5 + Math.random() * 5.5
-            : 2.2 + Math.random() * 2.4,
-        vx: (Math.random() - 0.5) * (tier === "big" ? 0.34 : tier === "mid" ? 0.48 : 0.65) * motionScale,
-        vy: ((Math.random() - 0.5) * (tier === "big" ? 0.34 : tier === "mid" ? 0.48 : 0.65) - 0.06) * motionScale,
-        alpha: tier === "big"
-          ? 0.24 + Math.random() * 0.14
-          : tier === "mid"
-            ? 0.58 + Math.random() * 0.26
-            : 0.62 + Math.random() * 0.30,
-        tier,
+        r: isSoft
+          ? 2.2 + Math.random() * 1.8
+          : 1.0 + Math.random() * 0.9,
+        vx: (Math.random() - 0.5) * (isSoft ? 0.24 : 0.36) * motionScale,
+        vy: ((Math.random() - 0.5) * (isSoft ? 0.24 : 0.36) - 0.04) * motionScale,
+        alpha: isSoft
+          ? 0.20 + Math.random() * 0.16
+          : 0.28 + Math.random() * 0.24,
+        isSoft,
         phase: Math.random() * Math.PI * 2
       });
     }
@@ -556,83 +582,47 @@
 
       ctx.clearRect(0, 0, width, height);
 
-      // Update positions & draw vivid floating round shadow orbs + bright energy balls
+      // Draw clean, small, low-glare floating Esports dots (no clutter, no web lines)
       for (let i = 0; i < balls.length; i++) {
         const p = balls[i];
-        p.phase += 0.015 * motionScale;
-        p.x += p.vx + Math.sin(p.phase) * 0.12 * motionScale;
-        p.y += p.vy + Math.cos(p.phase * 0.9) * 0.12 * motionScale;
+        p.phase += 0.012 * motionScale;
+        p.x += p.vx + Math.sin(p.phase) * 0.08 * motionScale;
+        p.y += p.vy + Math.cos(p.phase * 0.9) * 0.08 * motionScale;
 
-        // Gentle mouse repulsion so orbs react to the cursor crosshair
+        // Subtle mouse deflection near the cursor crosshair
         const dxm = p.x - pointer.x;
         const dym = p.y - pointer.y;
         const dm = Math.hypot(dxm, dym);
-        if (dm > 1 && dm < 150) {
-          const push = (150 - dm) / 150 * 0.55;
+        if (dm > 1 && dm < 110) {
+          const push = (110 - dm) / 110 * 0.35;
           p.x += (dxm / dm) * push;
           p.y += (dym / dm) * push;
         }
 
-        if (p.x < -80) p.x = width + 80;
-        if (p.x > width + 80) p.x = -80;
-        if (p.y < -80) p.y = height + 80;
-        if (p.y > height + 80) p.y = -80;
+        if (p.x < -20) p.x = width + 20;
+        if (p.x > width + 20) p.x = -20;
+        if (p.y < -20) p.y = height + 20;
+        if (p.y > height + 20) p.y = -20;
 
-        const twinkle = 0.88 + Math.sin(p.phase * 1.4) * 0.12;
+        const twinkle = 0.84 + Math.sin(p.phase * 1.2) * 0.16;
 
-        if (p.tier === "big") {
-          // Lush floating round glowing shadow / bokeh sphere
-          const outer = p.r * 1.6;
-          const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, outer);
-          grad.addColorStop(0, `rgba(${r},${g},${b},${p.alpha * 1.35})`);
-          grad.addColorStop(0.55, `rgba(${r},${g},${b},${p.alpha * 0.55})`);
-          grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, outer, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (p.tier === "mid") {
-          // Crisp floating glowing energy ball with soft outer shadow halo + bright core
-          const haloR = p.r * 2.5;
-          const grad = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, haloR);
-          grad.addColorStop(0, `rgba(255,255,255,${0.92 * twinkle})`);
-          grad.addColorStop(0.28, `rgba(${r},${g},${b},${p.alpha * twinkle})`);
-          grad.addColorStop(0.65, `rgba(${r},${g},${b},${p.alpha * 0.38 * twinkle})`);
+        if (p.isSoft) {
+          // Small soft floating ball with minimal gentle glow
+          const haloR = p.r * 1.9;
+          const grad = ctx.createRadialGradient(p.x, p.y, 0.4, p.x, p.y, haloR);
+          grad.addColorStop(0, `rgba(${r},${g},${b},${p.alpha * twinkle})`);
+          grad.addColorStop(0.5, `rgba(${r},${g},${b},${p.alpha * 0.35 * twinkle})`);
           grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          // Crisp glowing spark dot
+          // Tiny crisp Esports micro-dot
           ctx.fillStyle = `rgba(${r},${g},${b},${p.alpha * twinkle})`;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = `rgba(255,255,255,${0.70 * twinkle})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 0.45, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // Soft connecting energy lines between close orbs
-      const maxDist = isMobile ? 95 : 140;
-      ctx.lineWidth = 1;
-      for (let i = 0; i < balls.length; i++) {
-        for (let j = i + 1; j < balls.length; j++) {
-          const a = balls[i];
-          const c = balls[j];
-          if (a.tier === "big" && c.tier === "big") continue;
-          const dist = Math.hypot(a.x - c.x, a.y - c.y);
-          if (dist < maxDist) {
-            const op = (1 - dist / maxDist) * 0.22;
-            ctx.strokeStyle = `rgba(${r},${g},${b},${op})`;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(c.x, c.y);
-            ctx.stroke();
-          }
         }
       }
 

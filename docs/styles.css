@@ -6,7 +6,7 @@
 :root {
   --bg: #050507;
   --bg-elevated: #0a0b11;
-  --surface: rgba(12, 13, 21, 0.72);
+  --surface: rgba(11, 12, 19, 0.86);
   --surface-solid: #0f1018;
   --surface-hover: #171925;
   --border: rgba(255, 255, 255, 0.11);
@@ -112,9 +112,9 @@ html[lang="bn"] body {
   justify-content: center;
   padding: 24px;
   overflow: hidden;
-  /* Light translucent dark vignette so all glowing round shadow orbs & floating balls clearly shine through */
+  /* Calm dark Esports backdrop with subtle visibility for small floating dots behind */
   background:
-    radial-gradient(circle at 50% 50%, rgba(255, 45, 85, 0.14) 0%, rgba(5, 6, 12, 0.42) 55%, rgba(3, 4, 9, 0.62) 100%);
+    radial-gradient(circle at 50% 50%, rgba(255, 45, 85, 0.08) 0%, rgba(5, 6, 10, 0.72) 55%, rgba(3, 4, 8, 0.88) 100%);
   transition: opacity 0.65s var(--ease), visibility 0.65s var(--ease);
 }
 
@@ -147,11 +147,11 @@ html[lang="bn"] body {
 .preloader-beam {
   position: absolute;
   top: -30%;
-  width: 34vw;
-  min-width: 220px;
+  width: 30vw;
+  min-width: 200px;
   height: 150%;
-  opacity: 0.18;
-  filter: blur(22px);
+  opacity: 0.07;
+  filter: blur(32px);
   transform-origin: top center;
 }
 
@@ -386,11 +386,11 @@ html[lang="bn"] body {
 .stadium-beam {
   position: absolute;
   top: -28%;
-  width: 30vw;
-  min-width: 240px;
+  width: 26vw;
+  min-width: 200px;
   height: 145%;
-  opacity: 0.14;
-  filter: blur(28px);
+  opacity: 0.06;
+  filter: blur(36px);
   transform-origin: top center;
   z-index: 1;
   transition: background 0.65s var(--ease);
@@ -398,91 +398,92 @@ html[lang="bn"] body {
 
 .stadium-beam.left {
   left: -4%;
-  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.72) 0%, rgba(var(--accent-rgb), 0.08) 55%, transparent 100%);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.60) 0%, rgba(var(--accent-rgb), 0.05) 55%, transparent 100%);
   transform: rotate(-20deg);
-  animation: beamSweepLeft 9s ease-in-out infinite alternate;
+  animation: beamSweepLeft 11s ease-in-out infinite alternate;
 }
 
 .stadium-beam.right {
   right: -4%;
-  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.56) 0%, rgba(var(--accent-rgb), 0.06) 55%, transparent 100%);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.48) 0%, rgba(var(--accent-rgb), 0.04) 55%, transparent 100%);
   transform: rotate(20deg);
-  animation: beamSweepRight 11s ease-in-out infinite alternate;
+  animation: beamSweepRight 13s ease-in-out infinite alternate;
 }
 
-/* Large drifting glowing round shadow spheres clearly visible across viewport */
+/* Small subtle dark Esports ambient glow dots (clean, low-glare, color-shifting per tab) */
 .ambient-orb {
   position: absolute;
   border-radius: 50%;
   z-index: 1;
   will-change: transform;
-  background: radial-gradient(circle at 38% 36%, rgba(255, 255, 255, 0.24) 0%, rgba(var(--accent-rgb), 0.85) 36%, rgba(var(--accent-rgb), 0.28) 68%, transparent 100%);
-  box-shadow: 0 0 90px rgba(var(--accent-rgb), 0.55);
-  filter: blur(42px);
-  opacity: 0.58;
-  transition: background 0.65s var(--ease), box-shadow 0.65s var(--ease), opacity 0.65s var(--ease);
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.50) 0%, rgba(var(--accent-rgb), 0.12) 48%, transparent 76%);
+  filter: blur(36px);
+  opacity: 0.16;
+  transition: background 0.65s var(--ease), opacity 0.65s var(--ease);
 }
 
 @keyframes orbDrift1 {
   0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(55px, 42px, 0) scale(1.12); }
-  100% { transform: translate3d(-24px, 76px, 0) scale(0.96); }
+  50% { transform: translate3d(20px, 16px, 0) scale(1.05); }
+  100% { transform: translate3d(-12px, 26px, 0) scale(0.96); }
 }
 
 @keyframes orbDrift2 {
-  0% { transform: translate3d(0, 0, 0) scale(1.04); }
-  50% { transform: translate3d(-62px, 48px, 0) scale(0.94); }
-  100% { transform: translate3d(28px, -38px, 0) scale(1.14); }
+  0% { transform: translate3d(0, 0, 0) scale(1.02); }
+  50% { transform: translate3d(-22px, 18px, 0) scale(0.95); }
+  100% { transform: translate3d(12px, -16px, 0) scale(1.06); }
 }
 
 @keyframes orbDrift3 {
-  0% { transform: translate3d(0, 0, 0) scale(0.95); }
-  50% { transform: translate3d(46px, -54px, 0) scale(1.15); }
-  100% { transform: translate3d(-38px, -18px, 0) scale(1); }
+  0% { transform: translate3d(0, 0, 0) scale(0.96); }
+  50% { transform: translate3d(18px, -20px, 0) scale(1.05); }
+  100% { transform: translate3d(-14px, -8px, 0) scale(1); }
 }
 
 .ambient-orb.orb-1 {
-  width: 340px;
-  height: 340px;
-  top: 4%;
-  left: -70px;
-  animation: orbDrift1 13s ease-in-out infinite alternate;
+  width: 112px;
+  height: 112px;
+  top: 9%;
+  left: 4%;
+  opacity: 0.18;
+  animation: orbDrift1 16s ease-in-out infinite alternate;
 }
 
 .ambient-orb.orb-2 {
-  width: 380px;
-  height: 380px;
-  top: 12%;
-  right: -80px;
-  background: radial-gradient(circle at 38% 36%, rgba(255, 255, 255, 0.22) 0%, var(--accent-2) 38%, rgba(var(--accent-rgb), 0.24) 70%, transparent 100%);
-  animation: orbDrift2 15s ease-in-out infinite alternate;
+  width: 124px;
+  height: 124px;
+  top: 15%;
+  right: 5%;
+  opacity: 0.16;
+  background: radial-gradient(circle, var(--accent-2) 0%, rgba(var(--accent-rgb), 0.12) 52%, transparent 78%);
+  animation: orbDrift2 18s ease-in-out infinite alternate;
 }
 
 .ambient-orb.orb-3 {
-  width: 260px;
-  height: 260px;
-  top: 46%;
-  left: 36%;
-  opacity: 0.42;
-  animation: orbDrift3 17s ease-in-out infinite alternate;
+  width: 82px;
+  height: 82px;
+  top: 48%;
+  left: 44%;
+  opacity: 0.10;
+  animation: orbDrift3 20s ease-in-out infinite alternate;
 }
 
 .ambient-orb.orb-4 {
-  width: 320px;
-  height: 320px;
-  bottom: -60px;
-  right: 8%;
-  opacity: 0.52;
-  animation: orbDrift1 16s ease-in-out infinite alternate-reverse;
+  width: 104px;
+  height: 104px;
+  bottom: 8%;
+  right: 11%;
+  opacity: 0.15;
+  animation: orbDrift1 19s ease-in-out infinite alternate-reverse;
 }
 
 .ambient-orb.orb-5 {
-  width: 300px;
-  height: 300px;
-  bottom: 2%;
-  left: 6%;
-  opacity: 0.46;
-  animation: orbDrift2 14s ease-in-out infinite alternate-reverse;
+  width: 96px;
+  height: 96px;
+  bottom: 12%;
+  left: 9%;
+  opacity: 0.14;
+  animation: orbDrift2 17s ease-in-out infinite alternate-reverse;
 }
 
 /* Subtle sports arena diagonal speed-line & grid texture */
@@ -510,14 +511,14 @@ html[lang="bn"] body {
   position: fixed;
   top: 0;
   left: 0;
-  width: 340px;
-  height: 340px;
+  width: 260px;
+  height: 260px;
   border-radius: 50%;
   pointer-events: none;
   z-index: 900;
   opacity: 0;
   transform: translate3d(-500px, -500px, 0);
-  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.16) 0%, rgba(var(--accent-rgb), 0.05) 38%, transparent 70%);
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.09) 0%, rgba(var(--accent-rgb), 0.025) 42%, transparent 72%);
   transition: opacity 0.3s ease, background 0.45s var(--ease);
 }
 
@@ -579,6 +580,14 @@ html[lang="bn"] body {
   box-shadow:
     0 0 28px rgba(var(--accent-rgb), 0.85),
     inset 0 0 14px rgba(var(--accent-rgb), 0.35);
+}
+
+.cursor-ring.pressing {
+  border-color: #ffffff;
+  background-color: rgba(var(--accent-rgb), 0.24);
+  box-shadow:
+    0 0 22px rgba(var(--accent-rgb), 0.95),
+    inset 0 0 14px rgba(255, 255, 255, 0.35);
 }
 
 .cursor-dot {
