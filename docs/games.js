@@ -1,185 +1,273 @@
-// ============================================================
-// ALIFVOLT GAMES — EDITABLE GAME CATALOG
-// Add a new game anytime by copying an object into GAMES_CATALOG
-// and pasting its GitHub Release .apk URL.
-// ============================================================
+/* ==========================================================================
+   ALIFVOLT GAMES — Verified Game Catalog & Release Metadata
+   Synced with /docs/version.json (Royal Arena v4.1 · Android 7.0+ · iOS Web App)
+   ========================================================================== */
 
-window.STUDIO_CONFIG = {
-  brandName: "AlifVolt Games",
-  brandDisplayTop: "ALIFVOLT",
-  brandDisplayAccent: "GAMES",
-  brandShort: "AV",
-  siteUrl: "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/",
-  githubProfile: "https://github.com/cr7royal7x-rgb",
-  releasesUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/tag/v1.0-latest",
-  contactEmail: "alifenterprise456@gmail.com"
+window.ALIFVOLT_CONFIG = {
+  brand: "AlifVolt Games",
+  email: "alifenterprise456@gmail.com",
+  websiteUrl: "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/",
+  versionUrl: "./version.json",
+  apkUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk",
+  defaultVersion: "4.1",
+  defaultSize: "22.4 MB",
+  defaultLastUpdatedEn: "Dec 25, 2026",
+  defaultLastUpdatedBn: "২৫ ডিসেম্বর ২০২৬",
+  defaultAndroidReq: "Android 7.0+",
+  defaultSha256: ""
 };
 
-window.GAMES_CATALOG = [
+window.ALIFVOLT_GAMES = [
   {
     id: "royal-chess",
+    slug: "royal-chess",
+    status: "available",
+    category: "strategy",
+    categoryLabel: { en: "Strategy", bn: "কৌশল" },
     title: "Royal Chess",
-    tagline: {
-      en: "Luxury Grandmaster chess with Live Online Multiplayer, smart AI, 2-player local battles, and 20 daily puzzles.",
-      bn: "লাইভ অনলাইন মাল্টিপ্লেয়ার, স্মার্ট AI, লোকাল ২-প্লেয়ার ম্যাচ এবং ২০টি দৈনিক পাজল সহ প্রিমিয়াম দাবা।"
+    shortDesc: {
+      en: "Play online, challenge the AI, or solve daily puzzles.",
+      bn: "অনলাইনে খেলুন, AI-এর সাথে লড়ুন অথবা প্রতিদিন পাজল সমাধান করুন।"
     },
-    description: {
-      en: "Experience luxury Grandmaster chess built for zero clutter and sharp focus. Play live online matches with friends using 6-character room codes or open tables, challenge smart AI bots, pass-and-play locally on one phone, solve 20 daily auto-rotating checkmate puzzles with Undo, Hint & Resign controls, and unlock custom boards, piece sets, avatars, and royal frames.",
-      bn: "লাক্সারি গ্র্যান্ডমাস্টার ডিজাইনে অনলাইন ও অফলাইনে দাবা খেলো। রুম কোড দিয়ে বন্ধুদের সাথে লাইভ অনলাইন ম্যাচ খেলো, স্মার্ট AI-এর সাথে লড়ো, একই ফোনে ২-প্লেয়ার ম্যাচ খেলো, প্রতিদিন নতুন ২০টি চেকমেট পাজল সমাধান করো, আর কয়েন জিতে কাস্টম বোর্ড, গুটি ও রয়্যাল ফ্রেম আনলক করো।"
+    longDesc: {
+      en: "Royal Chess is part of the Royal Arena APK. It includes online matches, multiple AI difficulty levels, daily chess puzzles, and a separate iPhone web edition.",
+      bn: "Royal Chess এখন Royal Arena APK-এর অংশ। এতে অনলাইন ম্যাচ, বিভিন্ন লেভেলের AI, দৈনিক দাবা পাজল এবং আইফোনের জন্য আলাদা ওয়েব সংস্করণ রয়েছে।"
     },
-    category: "board",
-    categoryLabel: {
-      en: "Board & Strategy",
-      bn: "বোর্ড ও স্ট্র্যাটেজি"
-    },
-    status: "live",
-    featured: true,
     icon: "assets/royal-chess-emblem.jpg",
+    cover: "assets/chess-shot-arena.jpg",
+    badge: { en: "Android + iPhone", bn: "অ্যান্ড্রয়েড + আইফোন" },
+    apkUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk",
+    iosUrl: "ios-chess/",
     version: "4.1",
     size: "22.4 MB",
-    androidMin: "Android 7.0+",
-    sourceTag: "GITHUB RELEASE",
-    mode: {
-      en: "Live Online · AI · Local 2P",
-      bn: "লাইভ অনলাইন · AI · ২-প্লেয়ার"
+    androidReq: "Android 7.0+",
+    packageNote: {
+      en: "Included in the unified Royal Arena APK (with Royal Ludo).",
+      bn: "Royal Arena APK-এর ভেতরেই Royal Ludo-এর সাথে একসাথে রয়েছে।"
     },
-    updated: "Dec 2026",
-    order: 1,
-    apkUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk",
-    iosUrl: "ios-chess/index.html",
-    releaseUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/tag/v1.0-latest",
-    features: {
-      en: [
-        "Now includes Royal Ludo inside the same app with shared coins & Google Sign-In",
-        "Live Online Arena with Google Sign-In, private Room Codes & open tables",
-        "Exact warm wood Neo board with shaded 2D pieces & bold move quality badges",
-        "20 daily auto-rotating checkmate puzzles with tactical move feedback",
-        "Smart Computer AI with Easy, Medium, and Hard difficulty levels",
-        "Direct in-app APK updater for seamless one-tap version upgrades"
-      ],
-      bn: [
-        "একই অ্যাপে এখন Royal Ludo যুক্ত — একই কয়েন ও গুগল সাইন-ইন",
-        "লাইভ অনলাইন অ্যারেনা — গুগল সাইন-ইন, রুম কোড ও ওপেন টেবিল ম্যাচ",
-        "প্রিমিয়াম উড Neo বোর্ড, 2D শেডেড গুটি এবং মোটা আউটলাইন মুভ ব্যাজ",
-        "প্রতিদিন অটোমেটিক নতুন ২০টি চেকমেট পাজল",
-        "Easy, Medium ও Hard লেভেলের স্মার্ট কম্পিউটার AI",
-        "ডাইরেক্ট ইন-অ্যাপ APK আপডেটার — গেমের ভেতর থেকেই এক চাপে আপডেট"
-      ]
-    },
-    accent: "gold"
+    features: [
+      {
+        en: "Online matches with room codes and Google Sign-In sync",
+        bn: "রুম কোড দিয়ে অনলাইন ম্যাচ ও Google Sign-In সিঙ্ক"
+      },
+      {
+        en: "Smart AI opponents with selectable ratings and hints",
+        bn: "পছন্দমতো রেটিংসহ স্মার্ট AI ও হিন্ট সুবিধা"
+      },
+      {
+        en: "Daily chess puzzles to sharpen your tactics",
+        bn: "দক্ষতা বাড়ানোর জন্য প্রতিদিনের নতুন দাবা পাজল"
+      },
+      {
+        en: "Verified HTTPS + signature check before every update",
+        bn: "প্রতিটি আপডেটের আগে HTTPS ও সিগনেচার যাচাই"
+      }
+    ],
+    media: [
+      {
+        type: "video",
+        src: "assets/chess-gameplay.mp4",
+        poster: "assets/chess-shot-arena.jpg",
+        thumb: "assets/chess-shot-mobile.jpg",
+        portrait: true,
+        caption: {
+          en: "Real Android gameplay clip: starting a match against Royal Bot",
+          bn: "আসল অ্যান্ড্রয়েড গেমপ্লে ক্লিপ: Royal Bot-এর সাথে ম্যাচ শুরু"
+        }
+      },
+      {
+        type: "image",
+        src: "assets/chess-shot-arena.jpg",
+        portrait: false,
+        caption: {
+          en: "Royal Chess 3D dark arena showcase",
+          bn: "Royal Chess ডার্ক এরিনা প্রিভিউ"
+        }
+      },
+      {
+        type: "image",
+        src: "assets/chess-shot-mobile.jpg",
+        portrait: true,
+        caption: {
+          en: "Clean Android board layout with clocks and controls",
+          bn: "টাইমার ও কন্ট্রোলসহ অ্যান্ড্রয়েড বোর্ড স্ক্রিন"
+        }
+      },
+      {
+        type: "image",
+        src: "assets/chess-shot-vs.jpg",
+        portrait: true,
+        caption: {
+          en: "Matchmaking versus screen before the game starts",
+          bn: "খেলা শুরুর আগের ভার্সাস স্ক্রিন"
+        }
+      },
+      {
+        type: "image",
+        src: "assets/chess-shot-board.jpg",
+        portrait: false,
+        caption: {
+          en: "Classic wooden board theme for clear readability",
+          bn: "স্পষ্টভাবে খেলার জন্য ক্লাসিক কাঠের বোর্ড থিম"
+        }
+      }
+    ],
+    changelog: [
+      {
+        version: "4.1",
+        date: { en: "Dec 25, 2026", bn: "২৫ ডিসেম্বর ২০২৬" },
+        note: {
+          en: "Unified Royal Arena home screen with a dedicated 3D Royal Chess logo, quick launcher shortcut, HTTPS signature verification, and improved force-update reliability.",
+          bn: "আলাদা 3D Royal Chess লোগোসহ নতুন Royal Arena হোম স্ক্রিন, কুইক শর্টকাট, HTTPS সিগনেচার যাচাই এবং আরও নির্ভরযোগ্য ফোর্স-আপডেট।"
+        }
+      },
+      {
+        version: "4.0",
+        date: { en: "Dec 22, 2026", bn: "২২ ডিসেম্বর ২০২৬" },
+        note: {
+          en: "Hardened in-app APK updater to prevent 'App not installed' conflicts and added safer room code handling.",
+          bn: "'App not installed' সমস্যা কমাতে আপডেটার উন্নত করা হয়েছে এবং রুম কোড নিরাপত্তা বাড়ানো হয়েছে।"
+        }
+      },
+      {
+        version: "3.5",
+        date: { en: "Dec 18, 2026", bn: "১৮ ডিসেম্বর ২০২৬" },
+        note: {
+          en: "Launched the synced iPhone instant web edition with full board controls and offline-friendly layout.",
+          bn: "আইফোনের জন্য সিঙ্ক করা ইনস্ট্যান্ট ওয়েব সংস্করণ চালু করা হয়েছে।"
+        }
+      }
+    ]
   },
   {
     id: "royal-ludo",
-    title: "Royal Ludo",
-    tagline: {
-      en: "Grandmaster luxury Ludo with Live Online 2–4P rooms, Google Sign-In, Smart AI, 3D animated dice & Pass & Play.",
-      bn: "লাইভ অনলাইন ২–৪ প্লেয়ার রুম, গুগল সাইন-ইন, স্মার্ট AI, 3D ডাইস ও Pass & Play সহ হাই-প্রফেশনাল রয়্যাল লুডু।"
-    },
-    description: {
-      en: "Experience Royal Ludo crafted with obsidian & gold luxury visuals, crisp 15x15 canvas board, glossy jewel pawns, hopping physics, triple-six rules, safe star squares, real-time Firestore online multiplayer rooms, smart AI opponents, and instant iOS Safari play.",
-      bn: "অবসিডিয়ান ও গোল্ড লাক্সারি ডিজাইনে খেলো প্রফেশনাল রয়্যাল লুডু। রিয়েল-টাইম অনলাইন সার্ভার রুম (২–৪ প্লেয়ার), গুগল সাইন-ইন, স্মার্ট AI বট, Pass & Play, ট্রিপল-সিক্স ও সেফ স্টার রুল এবং সরাসরি আইফোন/ওয়েব খেলার সুবিধা।"
-    },
+    slug: "royal-ludo",
+    status: "available",
     category: "board",
-    categoryLabel: {
-      en: "Board & Strategy",
-      bn: "বোর্ড ও স্ট্র্যাটেজি"
+    categoryLabel: { en: "Board", bn: "বোর্ড" },
+    title: "Royal Ludo",
+    shortDesc: {
+      en: "Play online with up to 4 players, against the AI, or pass and play.",
+      bn: "৪ জন পর্যন্ত অনলাইনে, AI-এর সাথে অথবা এক ফোনে পাস অ্যান্ড প্লে খেলুন।"
     },
-    status: "live",
-    featured: true,
+    longDesc: {
+      en: "Royal Ludo is bundled inside the Royal Arena APK alongside Royal Chess. Jump into 4-player online rooms, challenge smart bots, or play locally with friends and family.",
+      bn: "Royal Ludo এখন Royal Arena APK-এর ভেতরেই Royal Chess-এর সাথে রয়েছে। ৪ জনের অনলাইন রুম, AI ম্যাচ অথবা বন্ধু-পরিবারের সাথে এক ফোনে খেলুন।"
+    },
     icon: "assets/royal-ludo-icon.jpg",
+    cover: "assets/ludo-shot-1.jpg",
+    badge: { en: "Android + iPhone", bn: "অ্যান্ড্রয়েড + আইফোন" },
+    apkUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk",
+    iosUrl: "ios-ludo/",
     version: "4.1",
     size: "22.4 MB",
-    androidMin: "Android 7.0+",
-    sourceTag: "GITHUB RELEASE",
-    mode: {
-      en: "Live Online 2–4P · AI · Local",
-      bn: "লাইভ অনলাইন ২–৪P · AI · লোকাল"
+    androidReq: "Android 7.0+",
+    packageNote: {
+      en: "Included in the unified Royal Arena APK (with Royal Chess).",
+      bn: "Royal Arena APK-এর ভেতরেই Royal Chess-এর সাথে একসাথে রয়েছে।"
     },
-    updated: "Dec 2026",
-    order: 2,
-    apkUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk",
-    iosUrl: "ios-ludo/index.html",
-    releaseUrl: "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/tag/v1.0-latest",
-    features: {
-      en: [
-        "Real-time Online Server multiplayer for 2–4 players with 6-character room codes",
-        "Google Sign-In & open live tables synced instantly via Cloud Firestore",
-        "Official rules: roll 6 to unlock, triple-six penalty, safe stars & capture bonus",
-        "Glossy jewel-toned pawns, animated 3D dice rattle & hopping physics",
-        "Smart AI bots (Easy, Medium, Hard) & Local Pass & Play (2P, 3P, 4P)",
-        "Instant iPhone / iPad Safari Web App — no App Store download required"
-      ],
-      bn: [
-        "রিয়েল-টাইম অনলাইন সার্ভার — ৬-অক্ষরের রুম কোড দিয়ে ২–৪ প্লেয়ার ম্যাচ",
-        "গুগল সাইন-ইন ও লাইভ ওপেন টেবিল লিস্ট (Firestore সার্ভার)",
-        "অফিসিয়াল রুলস: ৬ পড়লে বের হওয়া, তিনটা ৬ বাতিল, সেফ স্টার ও কাটার বোনাস রোল",
-        "গ্লসি জুয়েল গুটি, 3D ডাইস অ্যানিমেশন ও লাফিয়ে চলার সাউন্ড ইফেক্ট",
-        "স্মার্ট AI বট (Easy, Medium, Hard) এবং ২/৩/৪ প্লেয়ার Pass & Play",
-        "আইফোন / আইপ্যাডে Safari দিয়ে সরাসরি ইনস্ট্যান্ট খেলার সুবিধা"
-      ]
-    },
-    accent: "emerald"
-  },
+    features: [
+      {
+        en: "Online multiplayer rooms for 2 to 4 players",
+        bn: "২ থেকে ৪ জনের জন্য অনলাইন মাল্টিপ্লেয়ার রুম"
+      },
+      {
+        en: "AI bots and offline pass-and-play mode",
+        bn: "AI বট ও অফলাইন পাস অ্যান্ড প্লে মোড"
+      },
+      {
+        en: "Dedicated dice and player name badges for fast turns",
+        bn: "দ্রুত চালের জন্য আলাদা ডাইস ও প্লেয়ার নেম ব্যাজ"
+      },
+      {
+        en: "Verified force-update shield and safer input sanitization",
+        bn: "ভেরিফায়েড ফোর্স-আপডেট শিল্ড ও নিরাপদ ইনপুট ফিল্টার"
+      }
+    ],
+    media: [
+      {
+        type: "image",
+        src: "assets/ludo-shot-1.jpg",
+        portrait: false,
+        caption: {
+          en: "4-player Royal Ludo board with side dice and player seats",
+          bn: "৪ প্লেয়ার Royal Ludo বোর্ড ও প্লেয়ার সিট"
+        }
+      },
+      {
+        type: "image",
+        src: "assets/ludo-shot-closeup.jpg",
+        portrait: false,
+        caption: {
+          en: "Close-up of the star safe zones and royal center crown",
+          bn: "স্টার সেফ জোন ও রয়্যাল সেন্টার ক্রাউনের ক্লোজআপ"
+        }
+      },
+      {
+        type: "image",
+        src: "assets/ludo-shot-arena.jpg",
+        portrait: false,
+        caption: {
+          en: "Dark luxury arena edition with golden 3D dice",
+          bn: "সোনালি 3D ডাইসসহ ডার্ক এরিনা প্রিভিউ"
+        }
+      },
+      {
+        type: "image",
+        src: "assets/royal-ludo-icon.jpg",
+        portrait: false,
+        caption: {
+          en: "Dedicated Royal Ludo 3D emblem on the Royal Arena home screen",
+          bn: "Royal Arena হোম স্ক্রিনের আলাদা Royal Ludo 3D লোগো"
+        }
+      }
+    ],
+    changelog: [
+      {
+        version: "4.1",
+        date: { en: "Dec 25, 2026", bn: "২৫ ডিসেম্বর ২০২৬" },
+        note: {
+          en: "Separate 3D Royal Ludo logo on the home screen, launcher shortcut, stricter input validation for room codes, and verified force-update protection.",
+          bn: "হোম স্ক্রিনে আলাদা 3D Royal Ludo লোগো, কুইক শর্টকাট, রুম কোডের বাড়তি নিরাপত্তা ও ফোর্স-আপডেট সুরক্ষা।"
+        }
+      },
+      {
+        version: "4.0",
+        date: { en: "Dec 22, 2026", bn: "২২ ডিসেম্বর ২০২৬" },
+        note: {
+          en: "Added online room support, clearer side dice layout, and synced iPhone web edition.",
+          bn: "অনলাইন রুম সাপোর্ট, পরিষ্কার সাইড ডাইস লেআউট ও সিঙ্ক করা আইফোন ওয়েব সংস্করণ যোগ করা হয়েছে।"
+        }
+      },
+      {
+        version: "3.5",
+        date: { en: "Dec 18, 2026", bn: "১৮ ডিসেম্বর ২০২৬" },
+        note: {
+          en: "Improved pass-and-play turn flow and safer rendering for match results on iOS Safari.",
+          bn: "পাস অ্যান্ড প্লে টার্ন ফ্লো ও iOS Safari রেজাল্ট সুরক্ষা উন্নত করা হয়েছে।"
+        }
+      }
+    ]
+  }
+];
+
+window.ALIFVOLT_COMING_SOON = [
   {
-    id: "upcoming-puzzle",
+    id: "neon-tactics-lab",
     title: "Neon Tactics Lab",
-    tagline: {
-      en: "Upcoming rapid-fire brain teaser and logic challenge crafted by AlifVolt Games.",
-      bn: "AlifVolt Games-এর নতুন দ্রুতগতির লজিক ও ব্রেইন-টিজার পাজল আসছে।"
+    desc: {
+      en: "A quick logic puzzle game.",
+      bn: "দ্রুত খেলার একটি লজিক পাজল গেম।"
     },
-    description: {
-      en: "This vault slot is reserved for our next puzzle title. Once the signed Android APK builds on GitHub Releases, it will unlock here for instant free download.",
-      bn: "এই স্লটটি আমাদের পরবর্তী পাজল গেমের জন্য সংরক্ষিত। GitHub Releases-এ APK তৈরি হলেই এখান থেকে সরাসরি ফ্রি ডাউনলোড করা যাবে।"
-    },
-    category: "puzzle",
-    categoryLabel: {
-      en: "Puzzle",
-      bn: "পাজল"
-    },
-    status: "soon",
-    featured: false,
-    iconSymbol: "◆",
-    version: "TBA",
-    size: "TBA",
-    androidMin: "Android 7.0+",
-    sourceTag: "IN PLANNING",
-    mode: {
-      en: "In Development",
-      bn: "পরিকল্পনায় আছে"
-    },
-    updated: "Coming Soon",
-    order: 3,
-    accent: "sapphire"
+    icon: "grid"
   },
   {
-    id: "upcoming-arcade",
+    id: "volt-runner-zero",
     title: "Volt Runner Zero",
-    tagline: {
-      en: "High-speed reflexes arcade action tuned for crisp 60fps mobile play.",
-      bn: "মোবাইলে দ্রুত ও স্মুথ খেলার জন্য নতুন হাই-স্পিড আর্কেড গেম আসছে।"
+    desc: {
+      en: "A fast arcade action game.",
+      bn: "দ্রুতগতির একটি আর্কেড অ্যাকশন গেম।"
     },
-    description: {
-      en: "This vault slot is reserved for our upcoming arcade release. Bookmark AlifVolt Games and check back for the very first playable APK build.",
-      bn: "এই স্লটটি আমাদের পরবর্তী আর্কেড গেমের জন্য সংরক্ষিত। প্রথম APK রিলিজ পেতেই AlifVolt Games-এ যুক্ত করা হবে।"
-    },
-    category: "arcade",
-    categoryLabel: {
-      en: "Arcade",
-      bn: "আর্কেড"
-    },
-    status: "soon",
-    featured: false,
-    iconSymbol: "⚡",
-    version: "TBA",
-    size: "TBA",
-    androidMin: "Android 7.0+",
-    sourceTag: "PLANNED BUILD",
-    mode: {
-      en: "Planned",
-      bn: "আসছে শীঘ্রই"
-    },
-    updated: "Coming Soon",
-    order: 3,
-    accent: "emerald"
+    icon: "bolt"
   }
 ];

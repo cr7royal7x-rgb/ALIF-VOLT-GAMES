@@ -1,370 +1,394 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self';" />
-  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>AlifVolt Games — Official Android &amp; iOS Arena (Royal Ludo &amp; Royal Chess)</title>
-  <meta name="description" content="Official Android game repository of AlifVolt Games. Download Royal Chess and upcoming mobile games directly as clean, free APK files." />
-  <meta name="keywords" content="AlifVolt Games, AlifVolt, Royal Chess, Royal Chess APK, Android games, free APK download, offline chess game" />
-  <meta name="author" content="AlifVolt Games" />
-  <meta name="robots" content="index, follow" />
-  <meta name="google-site-verification" content="1tt0n3fUssxmG1Sj0ykgsx8Zeu7vLgKq4scKHx2PcwE" />
-  <link rel="canonical" href="https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; media-src 'self' https: data:; connect-src 'self' https:; base-uri 'self'; form-action 'none'; object-src 'none';">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#050505">
 
-  <!-- Open Graph / Social Preview -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="AlifVolt Games" />
-  <meta property="og:title" content="AlifVolt Games — Official Android Games &amp; Direct APK Vault" />
-  <meta property="og:description" content="Explore and download official Android &amp; iOS games from AlifVolt Games, starting with Royal Chess v3.1." />
-  <meta property="og:url" content="https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/" />
-  <meta property="og:image" content="https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/assets/royal-chess-square.png" />
+  <title>AlifVolt Games — Play Chess and Ludo for Free</title>
+  <meta name="description" content="Play Royal Chess and Royal Ludo for free on Android and iPhone. Official AlifVolt Games download portal with verified releases and instant iPhone web editions.">
+  <link rel="canonical" href="https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/">
+
+  <!-- Open Graph / Social Share Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AlifVolt Games">
+  <meta property="og:title" content="AlifVolt Games — Play Chess and Ludo for Free">
+  <meta property="og:description" content="Play solo or with friends on Android and iPhone. Download Royal Arena v4.1 APK or launch Royal Chess and Royal Ludo instantly on Safari.">
+  <meta property="og:url" content="https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/">
+  <meta property="og:image" content="https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/assets/og-banner.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="670">
 
   <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="AlifVolt Games — Official Android Games" />
-  <meta name="twitter:description" content="Download Royal Chess and upcoming Android games directly as APK files." />
-  <meta name="twitter:image" content="https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/assets/royal-chess-square.png" />
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AlifVolt Games — Play Chess and Ludo for Free">
+  <meta name="twitter:description" content="Play Royal Chess and Royal Ludo solo or with friends on Android and iPhone.">
+  <meta name="twitter:image" content="https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/assets/og-banner.jpg">
 
-  <meta name="theme-color" content="#030407" />
-  <link rel="icon" type="image/jpeg" href="assets/royal-arena-icon.jpg" />
-  <link rel="apple-touch-icon" href="assets/royal-arena-icon.jpg" />
+  <link rel="icon" type="image/jpeg" href="assets/royal-arena-icon.jpg">
+  <link rel="apple-touch-icon" href="assets/royal-arena-icon.jpg">
 
-  <!-- Premium Typography -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Two Primary Fonts (Space Grotesk + Plus Jakarta Sans) & Hind Siliguri for Bengali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css">
 
-  <!-- Structured Data for Google Search -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "name": "AlifVolt Games",
-        "url": "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/",
-        "logo": "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/assets/royal-chess-square.png",
-        "email": "alifenterprise456@gmail.com"
-      },
-      {
-        "@type": "SoftwareApplication",
-        "name": "Royal Chess",
-        "operatingSystem": "Android 7.0+ / iOS Safari",
-        "applicationCategory": "GameApplication",
-        "softwareVersion": "4.1",
-        "fileSize": "22.4 MB",
-        "downloadUrl": "https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        },
-        "author": {
-          "@type": "Organization",
-          "name": "AlifVolt Games"
-        }
-      }
-    ]
+    "@type": "SoftwareApplication",
+    "name": "Royal Arena — Royal Chess & Royal Ludo",
+    "operatingSystem": "Android 7.0+, iOS Safari",
+    "applicationCategory": "GameApplication",
+    "softwareVersion": "4.1",
+    "fileSize": "22.4 MB",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "AlifVolt Games",
+      "email": "alifenterprise456@gmail.com",
+      "url": "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/"
+    }
   }
   </script>
 </head>
-<body data-theme="crimson">
-  <!-- Ambient Atmosphere -->
-  <div class="bg-aura" aria-hidden="true"></div>
-  <div class="bg-grid" aria-hidden="true"></div>
-  <canvas id="bg-particles" class="bg-particles" aria-hidden="true"></canvas>
+<body>
+  <a href="#main-content" class="skip-link" data-i18n="skip_link">Skip to content</a>
 
-  <!-- Custom Glowing Crosshair Orb Cursor (Desktop) -->
-  <div id="cursor-orb" class="cursor-orb" aria-hidden="true"></div>
-  <div id="cursor-dot" class="cursor-dot" aria-hidden="true"></div>
-
-  <!-- Sticky Frosted Header -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="#home" data-view="home" aria-label="AlifVolt Games Home">
-        <span class="brand-mark" aria-hidden="true">AV</span>
-        <span>
-          <span class="brand-title">ALIF<em>VOLT</em></span>
-          <span class="brand-sub" data-i18n="brandSub">Official Game Hub</span>
+  <!-- 1. Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand" aria-label="AlifVolt Games Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L4 14h7l-1 8 10-12h-7l1-8z"></path>
+          </svg>
         </span>
+        <span class="brand-text">AlifVolt <span>Games</span></span>
       </a>
 
-      <nav class="nav-pill-bar" aria-label="Primary navigation">
-        <button type="button" class="nav-tab active" data-view="home" data-i18n="navHome">Home</button>
-        <button type="button" class="nav-tab" data-view="games" data-i18n="navGames">Games</button>
-        <button type="button" class="nav-tab" data-view="vault" data-i18n="navVault">Free APKs</button>
-        <button type="button" class="nav-tab" data-view="ios" data-i18n="navIos">iPhone / iOS</button>
-        <button type="button" class="nav-tab" data-view="install" data-i18n="navInstall">Install &amp; FAQ</button>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#home" class="nav-link active" data-route="home" data-i18n="nav_home">Home</a>
+        <a href="#games" class="nav-link" data-route="games" data-i18n="nav_games">Games</a>
+        <a href="#install" class="nav-link" data-route="install" data-i18n="nav_install">Install Guide</a>
+        <button type="button" class="lang-btn" id="lang-toggle-desktop" aria-label="Switch language">বাংলা</button>
       </nav>
 
-      <div class="header-actions">
-        <button id="lang-toggle" class="lang-toggle" type="button" data-i18n="langBtn">বাংলা</button>
+      <div class="nav-controls-mobile">
+        <button type="button" class="lang-btn" id="lang-toggle-mobile" aria-label="Switch language">বাংলা</button>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
       </div>
     </div>
 
-    <!-- Mobile Tab Bar -->
-    <nav class="mobile-nav" aria-label="Mobile navigation">
-      <button type="button" class="nav-tab active" data-view="home" data-i18n="navHome">Home</button>
-      <button type="button" class="nav-tab" data-view="games" data-i18n="navGames">Games</button>
-      <button type="button" class="nav-tab" data-view="vault" data-i18n="navVault">Free APKs</button>
-      <button type="button" class="nav-tab" data-view="ios" data-i18n="navIos">iPhone / iOS</button>
-      <button type="button" class="nav-tab" data-view="install" data-i18n="navInstall">Install &amp; FAQ</button>
-    </nav>
+    <div class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation">
+      <a href="#home" class="nav-link active" data-route="home" data-i18n="nav_home">Home</a>
+      <a href="#games" class="nav-link" data-route="games" data-i18n="nav_games">Games</a>
+      <a href="#install" class="nav-link" data-route="install" data-i18n="nav_install">Install Guide</a>
+    </div>
   </header>
 
-  <main>
-    <!-- ==================== VIEW: HOME ==================== -->
-    <section id="view-home" class="view-panel active">
-      <div class="container hero">
-        <span class="hero-eyebrow">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span data-i18n="eyebrow">Official Android Game Repository</span>
-        </span>
-
-        <h1 class="hero-wordmark">
-          <span class="line-1">ALIFVOLT</span>
-          <span class="line-2">GAMES</span>
-        </h1>
-
-        <p class="hero-lead" data-i18n="heroLead">
-          Next-gen indie mobile games crafted for zero clutter and sharp performance. Browse the vault, tap Download APK, and install straight onto your Android phone.
-        </p>
-
-        <div class="hero-ctas">
-          <button type="button" class="btn btn-primary" data-view="games">
-            <span data-i18n="heroPrimary">Explore Game Vault</span>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
-          <a class="btn btn-glass" href="https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk" download>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-            <span data-i18n="heroSecondary">Android APK</span>
-          </a>
-          <a class="btn btn-glass" href="ios-chess/index.html">
-            <span data-i18n="heroIos">iPhone / iOS Play</span>
-          </a>
-        </div>
-
-        <div class="metrics-strip">
-          <div class="metric-card spotlight-track">
-            <span class="metric-value">02</span>
-            <span class="metric-label" data-i18n="metric1Label">Official Games</span>
-          </div>
-          <div class="metric-card spotlight-track">
-            <span class="metric-value">HTTPS</span>
-            <span class="metric-label" data-i18n="metric2Label">Verified Safe</span>
-          </div>
-          <div class="metric-card spotlight-track">
-            <span class="metric-value">7.0+</span>
-            <span class="metric-label" data-i18n="metric3Label">Android &amp; iOS</span>
-          </div>
-        </div>
-
-        <article id="spotlight-card" class="spotlight-shell spotlight-track" aria-label="Featured game"></article>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW: GAMES REPOSITORY ==================== -->
-    <section id="view-games" class="view-panel">
-      <div class="container section-wrap">
-        <span class="section-kicker" data-i18n="gamesKicker">AlifVolt Repository</span>
-        <h2 class="section-title" data-i18n="gamesTitle">Game Library</h2>
-        <p class="section-subtitle" data-i18n="gamesSubtitle">
-          Search, filter, and sort every title. Released builds download directly from our official GitHub Releases.
-        </p>
-
-        <div class="repo-toolbar">
-          <div class="search-wrap">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="search-input" class="search-input" type="search" placeholder="Search games by title or category..." aria-label="Search games" />
-          </div>
-          <select id="sort-select" class="sort-select" aria-label="Sort games">
-            <option value="featured">Featured</option>
-            <option value="az">Name (A–Z)</option>
-            <option value="live">Available First</option>
-          </select>
-        </div>
-
-        <div class="filter-pills" role="group" aria-label="Game categories">
-          <button type="button" class="pill active" data-filter="all" data-i18n="filterAll">All Games</button>
-          <button type="button" class="pill" data-filter="board" data-i18n="filterBoard">Board &amp; Strategy</button>
-          <button type="button" class="pill" data-filter="puzzle" data-i18n="filterPuzzle">Puzzle</button>
-          <button type="button" class="pill" data-filter="arcade" data-i18n="filterArcade">Arcade</button>
-          <button type="button" class="pill" data-filter="soon" data-i18n="filterSoon">Coming Soon</button>
-        </div>
-
-        <div id="games-grid" class="games-grid"></div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW: FREE APK VAULT ==================== -->
-    <section id="view-vault" class="view-panel">
-      <div class="container section-wrap">
-        <span class="section-kicker" data-i18n="vaultKicker">Community Archive</span>
-        <h2 class="section-title" data-i18n="vaultTitle">Free APK Vault</h2>
-        <p class="section-subtitle" data-i18n="vaultSubtitle">
-          Direct, clean Android APK packages hosted straight from GitHub Releases. Copy any link to share with friends.
-        </p>
-
-        <div id="vault-grid" class="vault-grid"></div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW: IPHONE / IOS EDITION ==================== -->
-    <section id="view-ios" class="view-panel">
-      <div class="container section-wrap">
-        <span class="section-kicker" data-i18n="iosKicker">Any iOS Version · No App Store Needed</span>
-        <h2 class="section-title" data-i18n="iosTitle">iPhone &amp; iPad Edition</h2>
-        <p class="section-subtitle" data-i18n="iosSubtitle">
-          Apple devices cannot install Android .apk files directly. Play our dedicated Royal Chess iOS Web App on any iPhone or iPad and add it to your Home Screen like a native app!
-        </p>
-
-        <article class="spotlight-shell spotlight-track" style="margin-bottom:28px;">
-          <div class="spotlight-art">
-            <img class="spotlight-icon" src="assets/royal-chess-emblem.jpg" alt="Royal Chess iOS icon" style="object-fit:cover;" />
-          </div>
-          <div>
-            <span class="spotlight-tag" data-i18n="iosBadge">iOS Instant App · v4.1</span>
-            <h3 class="spotlight-title">Royal Chess — iPhone &amp; iPad</h3>
-            <p class="spotlight-desc" data-i18n="iosCardDesc">
-              Works on every iOS version directly in Safari — Smart AI, 2-Player Local, Undo, Hint &amp; Resign controls, and crisp wooden sound effects.
+  <main id="main-content">
+    <!-- ==================== HOME VIEW (7 Focused Sections) ==================== -->
+    <section id="view-home" class="view active" aria-label="Home">
+      <!-- 2. Hero -->
+      <div class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <h1>
+              <span data-i18n="hero_title_before">Play Chess and Ludo for</span>
+              <span class="accent" data-i18n="hero_title_accent">Free</span>
+            </h1>
+            <p class="hero-subtitle" data-i18n="hero_subtitle">
+              Play solo or with friends on Android and iPhone.
             </p>
-            <div class="spec-row">
-              <span class="spec-chip" data-i18n="iosChip1">All iOS Versions</span>
-              <span class="spec-chip" data-i18n="iosChip2">0 MB Download</span>
-              <span class="spec-chip" data-i18n="iosChip3">Add to Home Screen</span>
+            <div class="hero-actions">
+              <a
+                href="https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk"
+                class="btn btn-primary"
+                id="hero-primary-cta"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v12"></path>
+                  <path d="M7 10l5 5 5-5"></path>
+                  <path d="M5 20h14"></path>
+                </svg>
+                <span id="hero-primary-cta-label" data-i18n="btn_download_apk">Download APK</span>
+              </a>
+              <a href="#games" class="btn btn-secondary" data-i18n="btn_view_all_games">View All Games</a>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:12px;">
-              <a class="btn btn-primary" href="ios-chess/index.html" data-i18n="iosPlayBtn">Open &amp; Play on iPhone</a>
-              <button type="button" class="btn btn-glass" data-copy-url="https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/ios-chess/" data-i18n="iosCopyBtn">Copy iOS Link</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="spotlight-shell spotlight-track" style="margin-bottom:28px;">
-          <div class="spotlight-art">
-            <img class="spotlight-icon" src="assets/royal-ludo-icon.jpg" alt="Royal Ludo iOS icon" style="object-fit:cover;" />
-          </div>
-          <div>
-            <span class="spotlight-tag">iOS Instant App · v4.1</span>
-            <h3 class="spotlight-title">Royal Ludo — iPhone &amp; iPad</h3>
-            <p class="spotlight-desc">
-              Play luxury 15×15 Royal Ludo directly in Safari — Smart AI (2P/4P), Local Pass &amp; Play, animated 3D dice, star safe squares, triple-six rules &amp; crisp sound foley.
+            <p class="hero-meta" id="hero-meta-line">
+              <span data-i18n="hero_meta_free">Free</span>
+              <span class="dot" aria-hidden="true"></span>
+              <span id="hero-meta-platform" data-i18n="hero_meta_android">Android 7.0+</span>
             </p>
-            <div class="spec-row">
-              <span class="spec-chip">All iOS Versions</span>
-              <span class="spec-chip">0 MB Download</span>
-              <span class="spec-chip">2P &amp; 4P Modes</span>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:12px;">
-              <a class="btn btn-primary" href="ios-ludo/index.html">Play Royal Ludo Now</a>
-              <button type="button" class="btn btn-glass" data-copy-url="https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/ios-ludo/">Copy Ludo Link</button>
-            </div>
           </div>
-        </article>
 
-        <div class="steps-grid">
-          <div class="step-card spotlight-track">
-            <div class="step-num">01</div>
-            <h3 data-i18n="iosStep1Title">Open in Safari</h3>
-            <p data-i18n="iosStep1Body">Tap "Open &amp; Play on iPhone" above using Safari on your iPhone or iPad.</p>
+          <div class="hero-media">
+            <div class="hero-stage">
+              <img
+                src="assets/og-banner.jpg"
+                alt="Royal Chess and Royal Ludo black and red arena boards"
+                class="hero-backdrop-img"
+                width="1200"
+                height="670"
+                decoding="async"
+              >
+              <div class="hero-live-pill">
+                <span class="hero-live-dot" aria-hidden="true"></span>
+                <span data-i18n="hero_preview_label">Gameplay Preview</span>
+              </div>
+              <div class="hero-phone-clip" aria-label="Royal Chess Android gameplay video preview">
+                <video
+                  src="assets/chess-gameplay.mp4"
+                  poster="assets/chess-shot-mobile.jpg"
+                  autoplay
+                  muted
+                  loop
+                  playsinline
+                  preload="metadata"
+                ></video>
+              </div>
+            </div>
           </div>
-          <div class="step-card spotlight-track">
-            <div class="step-num">02</div>
-            <h3 data-i18n="iosStep2Title">Tap Share → Add to Home Screen</h3>
-            <p data-i18n="iosStep2Body">Tap the bottom Share button (↑) and pick "Add to Home Screen" — works on any iOS version.</p>
+        </div>
+      </div>
+
+      <!-- 3. Our Games (2 Side-by-Side Cards) -->
+      <section class="section section-divider" aria-labelledby="heading-our-games">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-heading" id="heading-our-games" data-i18n="our_games_heading">Our Games</h2>
+              <p class="section-sub" data-i18n="our_games_sub">
+                Choose a game to download for Android or launch instantly on iPhone.
+              </p>
+            </div>
+            <a href="#games" class="text-link">
+              <span data-i18n="btn_view_all_games">View All Games</span>
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
-          <div class="step-card spotlight-track">
-            <div class="step-num">03</div>
-            <h3 data-i18n="iosStep3Title">Play Like a Native App</h3>
-            <p data-i18n="iosStep3Body">The gold Royal Chess icon appears on your Home Screen and launches fullscreen instantly!</p>
+          <div class="games-grid" id="home-games-grid"></div>
+        </div>
+      </section>
+
+      <!-- 4. Coming Soon (Compact 1-Row) -->
+      <section class="section-tight section-divider" aria-labelledby="heading-coming-soon">
+        <div class="container">
+          <div class="section-header">
+            <h2 class="section-heading" id="heading-coming-soon" data-i18n="coming_soon_heading">Coming Soon</h2>
           </div>
+          <div class="coming-row" id="home-coming-row"></div>
+        </div>
+      </section>
+
+      <!-- 5. Install in 3 Steps -->
+      <section class="section section-divider" aria-labelledby="heading-install-steps">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-heading" id="heading-install-steps" data-i18n="install_steps_heading">Install in 3 Steps</h2>
+              <p class="section-sub" data-i18n="install_steps_sub">
+                Quick setup for Android phones. On iPhone, tap “Play on iPhone” to play in Safari.
+              </p>
+            </div>
+            <a href="#install" class="text-link">
+              <span data-i18n="install_read_full">Full Install Guide</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <div class="steps-grid">
+            <article class="step-card">
+              <div class="step-num" aria-hidden="true">1</div>
+              <h3 class="step-title" data-i18n="step1_title">Download</h3>
+              <p class="step-desc" data-i18n="step1_desc">Tap “Download APK”.</p>
+            </article>
+            <article class="step-card">
+              <div class="step-num" aria-hidden="true">2</div>
+              <h3 class="step-title" data-i18n="step2_title">Open</h3>
+              <p class="step-desc" data-i18n="step2_desc">Open the downloaded file.</p>
+            </article>
+            <article class="step-card">
+              <div class="step-num" aria-hidden="true">3</div>
+              <h3 class="step-title" data-i18n="step3_title">Play</h3>
+              <p class="step-desc" data-i18n="step3_desc">Allow installation if asked, then start playing.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Before You Download -->
+      <section class="section-tight" aria-labelledby="heading-before-download">
+        <div class="container">
+          <div class="info-strip">
+            <div>
+              <h2 class="info-strip-title" id="heading-before-download" data-i18n="before_dl_heading">Before You Download</h2>
+              <div class="info-strip-facts">
+                <span><strong data-i18n="label_version">Version</strong> <span id="meta-version">4.1</span></span>
+                <span class="sep" aria-hidden="true">·</span>
+                <span><strong data-i18n="label_size">Size</strong> <span id="meta-size">22.4 MB</span></span>
+                <span class="sep" aria-hidden="true">·</span>
+                <span><strong data-i18n="label_updated">Last updated:</strong> <span id="meta-updated">Dec 25, 2026</span></span>
+              </div>
+              <p class="info-strip-hash" id="meta-hash-line"></p>
+            </div>
+            <div class="info-strip-contact">
+              <span class="info-strip-contact-label" data-i18n="questions_contact">Questions? Contact us:</span>
+              <a href="mailto:alifenterprise456@gmail.com" class="email-link">alifenterprise456@gmail.com</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== UNIFIED GAMES VIEW (Games + Free APKs) ==================== -->
+    <section id="view-games" class="view" aria-label="All Games">
+      <div class="page-hero">
+        <div class="container">
+          <span class="eyebrow" data-i18n="games_page_eyebrow">Official Library</span>
+          <h1 data-i18n="games_page_title">All Games &amp; Downloads</h1>
+          <p class="section-sub" data-i18n="games_page_sub">
+            Browse every AlifVolt Games release for Android APK and iPhone instant play in one place.
+          </p>
+        </div>
+      </div>
+
+      <div class="container section-tight">
+        <div class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M21 21l-4.3-4.3"></path>
+            </svg>
+            <label for="games-search" class="sr-only" data-i18n="search_label">Search games</label>
+            <input type="search" id="games-search" class="search-input" placeholder="Search games..." autocomplete="off">
+          </div>
+          <div class="filter-pills" role="group" aria-label="Filter games by category" id="games-filters">
+            <button type="button" class="filter-pill active" data-filter="all" data-i18n="filter_all">All</button>
+            <button type="button" class="filter-pill" data-filter="strategy" data-i18n="filter_strategy">Strategy</button>
+            <button type="button" class="filter-pill" data-filter="board" data-i18n="filter_board">Board</button>
+            <button type="button" class="filter-pill" data-filter="soon" data-i18n="filter_soon">Coming Soon</button>
+          </div>
+        </div>
+
+        <div class="games-grid" id="library-games-grid"></div>
+        <div id="library-coming-wrap" class="section-tight">
+          <h2 class="section-heading" data-i18n="coming_soon_heading">Coming Soon</h2>
+          <div class="coming-row" id="library-coming-row"></div>
+        </div>
+        <div id="library-empty" class="empty-state" hidden>
+          <h3 data-i18n="empty_title">No games found</h3>
+          <p data-i18n="empty_sub">Try another search word or reset the filter.</p>
+          <button type="button" class="btn btn-secondary" id="reset-filters-btn" data-i18n="btn_reset_filters">Show All Games</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW: INSTALL & FAQ ==================== -->
-    <section id="view-install" class="view-panel">
-      <div class="container section-wrap">
-        <span class="section-kicker" data-i18n="installKicker">Quick Setup Guide</span>
-        <h2 class="section-title" data-i18n="installTitle">Install &amp; FAQ</h2>
-        <p class="section-subtitle" data-i18n="installSubtitle">
-          Get any AlifVolt Games APK running on your Android phone in under a minute.
-        </p>
-
-        <div class="steps-grid">
-          <div class="step-card spotlight-track">
-            <div class="step-num">01</div>
-            <h3 data-i18n="step1Title">Tap Download APK</h3>
-            <p data-i18n="step1Body">Select any live game and tap Download APK. Chrome will save the official .apk file straight to your phone.</p>
-          </div>
-          <div class="step-card spotlight-track">
-            <div class="step-num">02</div>
-            <h3 data-i18n="step2Title">Open Downloaded File</h3>
-            <p data-i18n="step2Body">Tap the download notification or open your Files / Downloads folder and choose the APK file.</p>
-          </div>
-          <div class="step-card spotlight-track">
-            <div class="step-num">03</div>
-            <h3 data-i18n="step3Title">Allow Once &amp; Play</h3>
-            <p data-i18n="step3Body">Enable 'Allow from this source' if Android asks, finish installing, and jump straight into the game.</p>
-          </div>
+    <!-- ==================== DEDICATED GAME DETAIL VIEW ==================== -->
+    <section id="view-game-detail" class="view" aria-label="Game Details">
+      <div class="container">
+        <div class="back-row">
+          <a href="#games" class="text-link">
+            <span aria-hidden="true">←</span>
+            <span data-i18n="btn_back_games">Back to Games</span>
+          </a>
         </div>
+        <div id="game-detail-container"></div>
+      </div>
+    </section>
 
-        <div class="faq-list">
-          <details class="faq-item" open>
-            <summary data-i18n="faq1Q">Are all games on AlifVolt Games free?</summary>
-            <div class="faq-body" data-i18n="faq1A">Yes. Every published APK here is 100% free to download and share with friends.</div>
-          </details>
-          <details class="faq-item">
-            <summary data-i18n="faq2Q">Why does Android ask to allow unknown apps?</summary>
-            <div class="faq-body" data-i18n="faq2A">Because these APK files come directly from our official website instead of the Play Store. You only enable it once for your browser.</div>
-          </details>
-          <details class="faq-item">
-            <summary data-i18n="faq3Q">Does Royal Chess work completely offline?</summary>
-            <div class="faq-body" data-i18n="faq3A">Yes. Computer AI, 2-Player local matches, all 20 daily checkmate puzzles, Undo &amp; Hint controls, coins, and the shop all work without internet.</div>
-          </details>
-          <details class="faq-item">
-            <summary data-i18n="faq4Q">How do I update when a new version launches?</summary>
-            <div class="faq-body" data-i18n="faq4A">Return to AlifVolt Games anytime and tap Download APK — every button always links to the latest GitHub Release.</div>
-          </details>
+    <!-- ==================== INSTALL GUIDE VIEW ==================== -->
+    <section id="view-install" class="view" aria-label="Install Guide">
+      <div class="page-hero">
+        <div class="container">
+          <span class="eyebrow" data-i18n="install_page_eyebrow">Setup &amp; Help</span>
+          <h1 data-i18n="install_page_title">How to Install &amp; Play</h1>
+          <p class="section-sub" data-i18n="install_page_sub">
+            Simple steps for Android APK installation and instant play on iPhone Safari.
+          </p>
+        </div>
+      </div>
+
+      <div class="container section-tight">
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-num" aria-hidden="true">1</div>
+            <h2 class="step-title" data-i18n="step1_title">Download</h2>
+            <p class="step-desc" data-i18n="step1_desc">Tap “Download APK”.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num" aria-hidden="true">2</div>
+            <h2 class="step-title" data-i18n="step2_title">Open</h2>
+            <p class="step-desc" data-i18n="step2_desc">Open the downloaded file.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num" aria-hidden="true">3</div>
+            <h2 class="step-title" data-i18n="step3_title">Play</h2>
+            <p class="step-desc" data-i18n="step3_desc">Allow installation if asked, then start playing.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="container section-tight section-divider">
+        <div class="section-header">
+          <h2 class="section-heading" data-i18n="faq_heading">Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-list" id="faq-list"></div>
+      </div>
+
+      <div class="container section-tight">
+        <div class="info-strip">
+          <div>
+            <h2 class="info-strip-title" data-i18n="install_need_help">Need help installing?</h2>
+            <p class="section-sub" data-i18n="install_help_sub">
+              Reach out with your phone model and Android or iOS version.
+            </p>
+          </div>
+          <div class="info-strip-contact">
+            <a href="mailto:alifenterprise456@gmail.com" class="email-link">alifenterprise456@gmail.com</a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <!-- 7. Footer -->
+  <footer class="footer">
     <div class="container footer-inner">
-      <div data-i18n="footerCopy">&copy; 2026 AlifVolt Games. All rights reserved.</div>
       <div class="footer-links">
-        <a href="#games" data-view="games" data-i18n="navGames">Games</a>
-        <a href="#vault" data-view="vault" data-i18n="navVault">Free APKs</a>
-        <a href="#ios" data-view="ios" data-i18n="navIos">iPhone / iOS</a>
-        <a href="https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/tag/v1.0-latest" target="_blank" rel="noopener noreferrer" data-i18n="footerReleases">GitHub Releases</a>
-        <a href="mailto:alifenterprise456@gmail.com" data-i18n="footerEmail">Contact</a>
+        <button type="button" class="footer-link" id="open-privacy-btn" data-i18n="footer_privacy">Privacy Policy</button>
+        <a href="mailto:alifenterprise456@gmail.com" class="footer-link" data-i18n="footer_contact">Contact</a>
       </div>
+      <p class="footer-copy">© 2026 AlifVolt Games</p>
     </div>
   </footer>
 
-  <!-- Game Detail Modal -->
-  <div id="modal-backdrop" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
-    <div class="modal-panel">
-      <button id="modal-close" class="modal-close" type="button" aria-label="Close dialog">&times;</button>
-      <div id="modal-content"></div>
+  <!-- Privacy Policy Modal -->
+  <div class="modal-backdrop" id="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="privacy-modal-title" data-i18n="privacy_title">Privacy Policy</h2>
+        <button type="button" class="modal-close" id="close-privacy-btn" aria-label="Close privacy policy">×</button>
+      </div>
+      <div class="modal-body" id="privacy-modal-body"></div>
     </div>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <noscript>
-    <div style="text-align:center;padding:24px;color:#fff;">
-      Download <a href="https://github.com/cr7royal7x-rgb/ALIF-VOLT-GAMES/releases/download/v1.0-latest/Royal-Chess.apk" style="color:#f5c84c;">Royal Chess APK directly here</a>.
-    </div>
-  </noscript>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="games.js"></script>
   <script src="app.js"></script>
