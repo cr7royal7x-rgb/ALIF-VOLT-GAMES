@@ -344,7 +344,7 @@
         </div>
       </a>
       <div class="top-actions">
-        <button id="btn-install-pc" class="pill-btn install-pc-btn" type="button" hidden>⬇ PC</button>
+        <button id="btn-install-pc" class="pill-btn install-pc-btn" type="button">⬇ PC</button>
         <button id="btn-sound" class="pill-btn" type="button" aria-label="Toggle sound">🔊</button>
         <button id="btn-new" class="pill-btn" type="button">New</button>
         <a class="pill-btn" href="../index.html#ios">Back</a>
@@ -414,6 +414,20 @@
       <h2>Update Available</h2>
       <p>A newer version of Royal Ludo is ready! Tap below to open the latest iOS Instant App.</p>
       <a id="ios-update-link" href="../index.html#ios" class="btn-gold" style="display:flex;align-items:center;justify-content:center;text-decoration:none;">Open Update</a>
+    </div>
+  </div>
+
+  <div class="modal" id="pc-install-modal">
+    <div class="modal-card">
+      <div style="font-size:38px;margin-bottom:6px;">💻</div>
+      <h2>Install Royal Ludo</h2>
+      <p style="text-align:left;line-height:1.55;">
+        <strong>Windows / Linux / Chromebook (Chrome বা Edge):</strong><br>
+        অ্যাড্রেস বারের ডানদিকে ছোট <strong>Install (⊕)</strong> আইকনে ক্লিক করে <strong>Install</strong> চাপুন — ডেস্কটপে আলাদা <strong>Royal Ludo</strong> অ্যাপ বসে যাবে!<br><br>
+        <strong>Mac (Safari):</strong> <em>File → Add to Dock</em><br>
+        <strong>iPhone / iPad (Safari):</strong> <em>Share (↑) → Add to Home Screen</em>
+      </p>
+      <button id="pc-install-modal-close" class="btn-gold" type="button">Got It</button>
     </div>
   </div>
 
@@ -995,7 +1009,10 @@
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
     const installPcBtn = document.getElementById("btn-install-pc");
+    const pcInstallModal = document.getElementById("pc-install-modal");
+    const pcInstallClose = document.getElementById("pc-install-modal-close");
     const isStandaloneMode = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+    if (isStandaloneMode && installPcBtn) installPcBtn.hidden = true;
     let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -1004,16 +1021,27 @@
     });
     if (installPcBtn) {
       installPcBtn.addEventListener("click", async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice.catch(() => {});
-        deferredInstallPrompt = null;
-        installPcBtn.hidden = true;
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+          deferredInstallPrompt = null;
+          if (choice && choice.outcome === "accepted") installPcBtn.hidden = true;
+        } else if (pcInstallModal) {
+          pcInstallModal.classList.add("open");
+        }
       });
+    }
+    if (pcInstallClose && pcInstallModal) {
+      pcInstallClose.addEventListener("click", () => pcInstallModal.classList.remove("open"));
+      pcInstallModal.addEventListener("click", (e) => { if (e.target === pcInstallModal) pcInstallModal.classList.remove("open"); });
+    }
+    if (!isStandaloneMode && new URLSearchParams(window.location.search).get("install") === "1" && pcInstallModal) {
+      setTimeout(() => { if (!deferredInstallPrompt) pcInstallModal.classList.add("open"); }, 900);
     }
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
       if (installPcBtn) installPcBtn.hidden = true;
+      if (pcInstallModal) pcInstallModal.classList.remove("open");
       iosTip.classList.add("hidden");
     });
 

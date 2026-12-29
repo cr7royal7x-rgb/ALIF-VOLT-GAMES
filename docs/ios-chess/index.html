@@ -596,7 +596,7 @@
         </div>
       </a>
       <div class="topbar-actions">
-        <button id="btn-install-pc" class="back-link install-pc-btn" type="button" hidden>⬇ Install PC</button>
+        <button id="btn-install-pc" class="back-link install-pc-btn" type="button">⬇ Install PC</button>
         <a class="back-link" href="../index.html">← Hub</a>
       </div>
     </header>
@@ -741,6 +741,23 @@
       <h3>নতুন আপডেট এসেছে!</h3>
       <p>Royal Chess-এর নতুন iOS ভার্সন তৈরি। নিচের Update বাটনে চাপ দিলে সরাসরি iOS স্লটে চলে যাবেন।</p>
       <a id="ios-update-link" class="modal-btn gold" style="width:100%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;" href="https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/#ios">Update</a>
+    </div>
+  </div>
+
+  <!-- Standalone PC / Laptop Install Guide Modal -->
+  <div id="pc-install-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="result-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </div>
+      <h3>Install Royal Chess</h3>
+      <p style="text-align:left;line-height:1.55;">
+        <strong>Windows / Linux / Chromebook (Chrome বা Edge):</strong><br>
+        অ্যাড্রেস বারের ডানদিকে ছোট <strong>Install (⊕)</strong> আইকনে ক্লিক করে <strong>Install</strong> চাপুন — ডেস্কটপে আলাদা <strong>Royal Chess</strong> অ্যাপ বসে যাবে!<br><br>
+        <strong>Mac (Safari):</strong> <em>File → Add to Dock</em><br>
+        <strong>iPhone / iPad (Safari):</strong> <em>Share (↑) → Add to Home Screen</em>
+      </p>
+      <button id="pc-install-modal-close" class="modal-btn gold" type="button" style="width:100%;">Got It</button>
     </div>
   </div>
 
@@ -1624,6 +1641,9 @@
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
     const installPcBtn = document.getElementById("btn-install-pc");
+    const pcInstallModal = document.getElementById("pc-install-modal");
+    const pcInstallClose = document.getElementById("pc-install-modal-close");
+    if (isStandalone && installPcBtn) installPcBtn.hidden = true;
     let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -1632,16 +1652,27 @@
     });
     if (installPcBtn) {
       installPcBtn.addEventListener("click", async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice.catch(() => {});
-        deferredInstallPrompt = null;
-        installPcBtn.hidden = true;
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+          deferredInstallPrompt = null;
+          if (choice && choice.outcome === "accepted") installPcBtn.hidden = true;
+        } else if (pcInstallModal) {
+          pcInstallModal.classList.add("open");
+        }
       });
+    }
+    if (pcInstallClose && pcInstallModal) {
+      pcInstallClose.addEventListener("click", () => pcInstallModal.classList.remove("open"));
+      pcInstallModal.addEventListener("click", (e) => { if (e.target === pcInstallModal) pcInstallModal.classList.remove("open"); });
+    }
+    if (!isStandalone && new URLSearchParams(window.location.search).get("install") === "1" && pcInstallModal) {
+      setTimeout(() => { if (!deferredInstallPrompt) pcInstallModal.classList.add("open"); }, 900);
     }
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
       if (installPcBtn) installPcBtn.hidden = true;
+      if (pcInstallModal) pcInstallModal.classList.remove("open");
       iosTip.classList.add("hidden");
     });
 
