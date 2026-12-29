@@ -6,9 +6,29 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self';" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Royal Chess — iOS &amp; Instant Play | AlifVolt Games</title>
-  <meta name="description" content="Play Royal Chess instantly on any iPhone, iPad, or iOS version. Smart AI, 2-Player Local, Undo, Hint &amp; Resign." />
+  <title>Royal Chess — iOS &amp; Instant Play | AlifVolt Games (Alif Volt Games)</title>
+  <meta name="description" content="Play Royal Chess instantly on iPhone, iPad, Windows PC, Mac, Linux, Chromebook, or Android browser by AlifVolt Games (Alif Volt Games / alif volt games / ALIF VOLT GAMES / আলিফ ভোল্ট গেমস). Smart AI, 2-Player Local, Undo, Hint &amp; Resign." />
+  <meta name="keywords" content="Royal Chess, AlifVolt Games, Alif Volt Games, alif volt games, ALIF VOLT GAMES, alifvolt games, ALIFVOLT GAMES, alif volt, alif board games, alif bolt games, আলিফ ভোল্ট গেমস, আলিফভোল্ট গেমস, chess PC, desktop chess PWA" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/ios-chess/" />
   <meta name="theme-color" content="#0B0C10" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Royal Chess — AlifVolt Games",
+    "url": "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/ios-chess/",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Windows, macOS, Linux, ChromeOS, iOS Safari, Android, Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": {
+      "@type": "Organization",
+      "name": "AlifVolt Games",
+      "alternateName": ["Alif Volt Games", "alif volt games", "ALIF VOLT GAMES", "alifvolt games", "ALIFVOLT GAMES", "ALIF-VOLT-GAMES", "alif volt", "ALIF VOLT", "alif board games", "alif bolt games", "আলিফ ভোল্ট গেমস", "আলিফভোল্ট গেমস"],
+      "url": "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/"
+    }
+  }
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Royal Chess" />
@@ -85,6 +105,12 @@
       text-transform: uppercase;
       color: var(--gold-bright);
     }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .back-link {
       font-size: 12px;
       font-weight: 700;
@@ -97,6 +123,15 @@
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .back-link[hidden] { display: none; }
+    .back-link.install-pc-btn {
+      color: var(--gold-bright);
+      border-color: var(--border);
+      background: rgba(212, 175, 55, 0.14);
     }
     .mode-row {
       display: grid;
@@ -560,7 +595,10 @@
           <div class="brand-sub">iOS Instant Edition</div>
         </div>
       </a>
-      <a class="back-link" href="../index.html">← Hub</a>
+      <div class="topbar-actions">
+        <button id="btn-install-pc" class="back-link install-pc-btn" type="button" hidden>⬇ Install PC</button>
+        <a class="back-link" href="../index.html">← Hub</a>
+      </div>
     </header>
 
     <div class="mode-row">
@@ -1580,6 +1618,31 @@
     document.getElementById("tip-close").addEventListener("click", () => {
       iosTip.classList.add("hidden");
       localStorage.setItem("rc_ios_tip_hidden", "1");
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    const installPcBtn = document.getElementById("btn-install-pc");
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandalone && installPcBtn) installPcBtn.hidden = false;
+    });
+    if (installPcBtn) {
+      installPcBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => {});
+        deferredInstallPrompt = null;
+        installPcBtn.hidden = true;
+      });
+    }
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (installPcBtn) installPcBtn.hidden = true;
+      iosTip.classList.add("hidden");
     });
 
     render();

@@ -1,0 +1,31 @@
+{
+  "name": "AlifVolt Games — Chess & Ludo Portal",
+  "short_name": "AlifVolt Games",
+  "description": "Official AlifVolt Games (alif volt games / ALIF VOLT GAMES) portal. Play and install Royal Chess and Royal Ludo on Android, iPhone, Laptop, and PC.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050507",
+  "theme_color": "#050507",
+  "icons": [
+    {
+      "src": "assets/alifvolt-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/alifvolt-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/alifvolt-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

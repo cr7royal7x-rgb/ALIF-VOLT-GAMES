@@ -6,9 +6,29 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self';" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Royal Ludo — iOS &amp; Instant Play | AlifVolt Games</title>
-  <meta name="description" content="Play Royal Ludo instantly on iPhone, iPad, or any browser. Smart AI, 2P &amp; 4P Local Pass &amp; Play, 3D animated dice, star safe squares &amp; sound foley." />
+  <title>Royal Ludo — iOS &amp; Instant Play | AlifVolt Games (Alif Volt Games)</title>
+  <meta name="description" content="Play Royal Ludo instantly on iPhone, iPad, Windows PC, Mac, Linux, Chromebook, or Android browser by AlifVolt Games (Alif Volt Games / alif volt games / ALIF VOLT GAMES / আলিফ ভোল্ট গেমস). Smart AI, 2P &amp; 4P Pass &amp; Play, 3D dice &amp; sound foley." />
+  <meta name="keywords" content="Royal Ludo, AlifVolt Games, Alif Volt Games, alif volt games, ALIF VOLT GAMES, alifvolt games, ALIFVOLT GAMES, alif volt, alif board games, alif bolt games, আলিফ ভোল্ট গেমস, আলিফভোল্ট গেমস, ludo PC, desktop ludo PWA" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/ios-ludo/" />
   <meta name="theme-color" content="#0B0C10" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Royal Ludo — AlifVolt Games",
+    "url": "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/ios-ludo/",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Windows, macOS, Linux, ChromeOS, iOS Safari, Android, Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": {
+      "@type": "Organization",
+      "name": "AlifVolt Games",
+      "alternateName": ["Alif Volt Games", "alif volt games", "ALIF VOLT GAMES", "alifvolt games", "ALIFVOLT GAMES", "ALIF-VOLT-GAMES", "alif volt", "ALIF VOLT", "alif board games", "alif bolt games", "আলিফ ভোল্ট গেমস", "আলিফভোল্ট গেমস"],
+      "url": "https://cr7royal7x-rgb.github.io/ALIF-VOLT-GAMES/"
+    }
+  }
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Royal Ludo" />
@@ -98,6 +118,14 @@
       background: var(--surface);
       border: 1px solid rgba(255,255,255,0.1);
       cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .pill-btn[hidden] { display: none; }
+    .pill-btn.install-pc-btn {
+      color: var(--gold-bright);
+      border-color: var(--border);
+      background: rgba(212, 175, 55, 0.14);
     }
     .mode-row {
       display: grid;
@@ -316,6 +344,7 @@
         </div>
       </a>
       <div class="top-actions">
+        <button id="btn-install-pc" class="pill-btn install-pc-btn" type="button" hidden>⬇ PC</button>
         <button id="btn-sound" class="pill-btn" type="button" aria-label="Toggle sound">🔊</button>
         <button id="btn-new" class="pill-btn" type="button">New</button>
         <a class="pill-btn" href="../index.html#ios">Back</a>
@@ -962,6 +991,32 @@
       drawBoard();
       animId = requestAnimationFrame(loop);
     }
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    const installPcBtn = document.getElementById("btn-install-pc");
+    const isStandaloneMode = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandaloneMode && installPcBtn) installPcBtn.hidden = false;
+    });
+    if (installPcBtn) {
+      installPcBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => {});
+        deferredInstallPrompt = null;
+        installPcBtn.hidden = true;
+      });
+    }
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (installPcBtn) installPcBtn.hidden = true;
+      iosTip.classList.add("hidden");
+    });
+
     setupMode("ai4");
     animId = requestAnimationFrame(loop);
   })();

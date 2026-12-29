@@ -18,7 +18,7 @@
       nav_home: "Home",
       nav_games: "Games",
       nav_apks: "Android APK",
-      nav_ios: "iPhone / iOS",
+      nav_ios: "iPhone & PC",
       nav_faq: "Install & FAQ",
       lang_switch_label: "বাংলা",
       hero_eyebrow: "Official Game Vault",
@@ -32,6 +32,7 @@
       btn_explore_vault: "Explore Game Vault",
       btn_android_apk: "Android APK",
       btn_ios_play: "iPhone / iOS Play",
+      btn_pc_install: "Install on PC / Laptop",
       btn_download_apk: "Download APK",
       btn_play_iphone: "Play on iPhone",
       btn_open_details: "Details",
@@ -78,8 +79,18 @@
       apks_title: "Free Android APKs",
       apks_sub: "Official Royal Arena APK includes both Royal Chess and Royal Ludo with separate 3D home logos and HTTPS signature verification.",
       ios_eyebrow: "Instant Web App · PWA Ready",
-      ios_title: "Play on iPhone & iPad",
-      ios_sub: "No App Store wait. Launch Royal Chess or Royal Ludo directly in Safari and optionally add them to your Home Screen.",
+      ios_title: "Play on iPhone, Laptop & PC",
+      ios_sub: "No App Store or installer exe needed. Play Royal Chess & Royal Ludo on iPhone Safari, Windows, Mac, Linux, or Chromebook and install as a real desktop app.",
+      pc_card_heading: "Desktop / Laptop (Windows · Mac · Chromebook)",
+      pc_card_intro: "Install AlifVolt Games, Royal Chess, or Royal Ludo directly from Google Chrome or Microsoft Edge as a real standalone app — opens in its own window with offline support.",
+      pc_step1: "Open this portal, Royal Chess, or Royal Ludo in Google Chrome or Microsoft Edge on your laptop or computer.",
+      pc_step2: "Click the “Install PC” button in the top bar (or the small Install icon inside the browser address bar).",
+      pc_step3: "Launch anytime from your Desktop shortcut, Windows Start Menu, or Mac Dock — works fast and even offline.",
+      btn_install_portal: "Install AlifVolt Hub on PC",
+      btn_open_chess_pc: "Launch Royal Chess",
+      btn_open_ludo_pc: "Launch Royal Ludo",
+      toast_pc_installed: "AlifVolt Games installed on your device!",
+      toast_pc_guide: "Open in Chrome or Edge on PC/Laptop and click the Install icon in the address bar.",
       search_label: "Search games",
       search_placeholder: "Search games...",
       sort_label: "Sort games",
@@ -122,7 +133,7 @@
       toast_copied: "Game link copied!",
       toast_copy_fail: "Could not copy link.",
       faqs: [
-        { q: "What is AlifVolt Games?", a: "AlifVolt Games builds Royal Chess and Royal Ludo for Android and iPhone. Both games are free to play online, against AI, or with friends." },
+        { q: "What is AlifVolt Games?", a: "AlifVolt Games (also searched as alif volt games, ALIF VOLT GAMES, Alif Volt Games, Alif Board Games, Alif Bolt Games, or আলিফ ভোল্ট গেমস) builds Royal Chess and Royal Ludo for Android, iPhone, laptop, and desktop PC. Both games are free to play online, against AI, or with friends." },
         { q: "Why do Royal Chess and Royal Ludo share the same APK?", a: "On Android, both games live together inside one verified Royal Arena APK (22.4 MB). Each game has its own logo on the home screen and its own quick shortcut." },
         { q: "How do I avoid 'App not installed' when updating?", a: "Always download updates directly from this official site or from the in-app updater. Never install modified copies from third-party websites." },
         { q: "What does Instant Web App / PWA Ready mean for iPhone?", a: "You can tap “Play on iPhone” to start immediately in Safari with no App Store install, then use Share → Add to Home Screen if you want a full-screen icon." },
@@ -140,7 +151,7 @@
       nav_home: "হোম",
       nav_games: "গেমস",
       nav_apks: "অ্যান্ড্রয়েড APK",
-      nav_ios: "আইফোন / iOS",
+      nav_ios: "আইফোন ও PC",
       nav_faq: "ইনস্টল ও FAQ",
       lang_switch_label: "English",
       hero_eyebrow: "অফিসিয়াল গেম ভল্ট",
@@ -154,6 +165,7 @@
       btn_explore_vault: "গেম ভল্ট দেখুন",
       btn_android_apk: "অ্যান্ড্রয়েড APK",
       btn_ios_play: "আইফোন / iOS প্লে",
+      btn_pc_install: "PC ও ল্যাপটপে নিন",
       btn_download_apk: "ডাউনলোড APK",
       btn_play_iphone: "আইফোনে খেলুন",
       btn_open_details: "বিস্তারিত",
@@ -200,8 +212,18 @@
       apks_title: "ফ্রি অ্যান্ড্রয়েড APK",
       apks_sub: "Royal Arena APK-এর ভেতরেই আলাদা 3D লোগো ও HTTPS সিগনেচার যাচাইসহ Royal Chess এবং Royal Ludo রয়েছে।",
       ios_eyebrow: "Instant Web App · PWA Ready",
-      ios_title: "আইফোন ও আইপ্যাডে খেলুন",
-      ios_sub: "App Store লাগবে না। Safari-তে সরাসরি Royal Chess ও Royal Ludo চালু করুন এবং চাইলে হোম স্ক্রিনে যোগ করুন।",
+      ios_title: "আইফোন, ল্যাপটপ ও কম্পিউটারে খেলুন",
+      ios_sub: "App Store বা আলাদা exe ফাইল লাগবে না। আইফোন Safari, Windows, Mac, Linux বা Chromebook-এ সরাসরি খেলুন এবং অ্যাপ হিসেবে ইনস্টল করুন।",
+      pc_card_heading: "ডেস্কটপ / ল্যাপটপ (Windows · Mac · Chromebook)",
+      pc_card_intro: "Google Chrome বা Microsoft Edge থেকে AlifVolt Games, Royal Chess বা Royal Ludo সরাসরি আলাদা অ্যাপ হিসেবে ইনস্টল করুন — অফলাইনেও চলে।",
+      pc_step1: "ল্যাপটপ বা কম্পিউটারে Google Chrome বা Microsoft Edge দিয়ে এই সাইট, Royal Chess বা Royal Ludo খুলুন।",
+      pc_step2: "উপরের “Install PC” বাটনে (অথবা ব্রাউজারের অ্যাড্রেস বারের ডানদিকের Install আইকনে) ক্লিক করুন।",
+      pc_step3: "ইনস্টল হলে Desktop শর্টকাট, Start Menu বা Mac Dock থেকে সরাসরি ওপেন করে খেলুন।",
+      btn_install_portal: "AlifVolt Hub PC-তে ইনস্টল",
+      btn_open_chess_pc: "Royal Chess চালু করুন",
+      btn_open_ludo_pc: "Royal Ludo চালু করুন",
+      toast_pc_installed: "AlifVolt Games সফলভাবে ইনস্টল হয়েছে!",
+      toast_pc_guide: "PC বা ল্যাপটপে Chrome/Edge দিয়ে খুলে অ্যাড্রেস বারের Install আইকনে ক্লিক করুন।",
       search_label: "গেম খুঁজুন",
       search_placeholder: "গেমের নাম লিখুন...",
       sort_label: "সাজান",
@@ -233,7 +255,7 @@
       install_page_sub: "অ্যান্ড্রয়েড APK ইনস্টল এবং আইফোন Safari-তে Instant Web App (PWA Ready) খেলার সহজ নিয়ম।",
       faq_heading: "সাধারণ প্রশ্নোত্তর",
       install_need_help: "ইনস্টল করতে সাহায্য লাগবে?",
-      install_help_sub: "আপনার ফোনের মডেল এবং Android বা iOS ভার্সনসহ ইমেইল করুন।",
+      install_help_sub: "আপনার ফোনের মডেল এবং Android, iOS বা PC ব্রাউজার ভার্সন চেক করে ইনস্টল ধাপগুলো অনুসরণ করুন।",
       footer_brand_kit: "ব্র্যান্ড লোগো",
       footer_privacy: "প্রাইভেসি পলিসি",
       footer_contact: "যোগাযোগ",
@@ -244,7 +266,7 @@
       toast_copied: "গেমের লিংক কপি হয়েছে!",
       toast_copy_fail: "লিংক কপি করা যায়নি।",
       faqs: [
-        { q: "AlifVolt Games কী?", a: "AlifVolt Games অ্যান্ড্রয়েড ও আইফোনের জন্য Royal Chess এবং Royal Ludo তৈরি করে। দুটো গেমই অনলাইনে, AI-এর সাথে অথবা বন্ধুদের সাথে ফ্রি খেলা যায়।" },
+        { q: "AlifVolt Games কী?", a: "AlifVolt Games (alif volt games, ALIF VOLT GAMES, Alif Volt Games, Alif Board Games, Alif Bolt Games, আলিফভোল্ট গেমস বা আলিফ ভোল্ট গেমস) অ্যান্ড্রয়েড, আইফোন, ল্যাপটপ ও কম্পিউটারের জন্য Royal Chess এবং Royal Ludo তৈরি করে। দুটো গেমই অনলাইনে, AI-এর সাথে অথবা বন্ধুদের সাথে ফ্রি খেলা যায়।" },
         { q: "Royal Chess আর Royal Ludo একই APK কেন?", a: "অ্যান্ড্রয়েডে দুটো গেমই একটি ভেরিফায়েড Royal Arena APK (22.4 MB)-এর ভেতর আছে। হোম স্ক্রিনে দুটো গেমের আলাদা লোগো ও কুইক শর্টকাট রয়েছে।" },
         { q: "আপডেট করার সময় 'App not installed' এড়াব কীভাবে?", a: "সবসময় এই অফিসিয়াল ওয়েবসাইট বা অ্যাপের ভেতরের আপডেটার থেকেই নতুন ভার্সন ডাউনলোড করুন। অন্য সাইটের কপি ইনস্টল করবেন না।" },
         { q: "আইফোনে Instant Web App / PWA Ready মানে কী?", a: "App Store ছাড়াই “আইফোনে খেলুন” বাটনে চাপ দিলে Safari-তে সরাসরি চালু হবে, আর Share → Add to Home Screen করে আইকন যোগ করতে পারবেন।" },
@@ -1225,12 +1247,44 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeAllModals(); closeMobileMenu(); } });
   }
 
+  function initDesktopInstall() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      showToast(t("toast_pc_installed"));
+    });
+    const triggerInstall = async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        try {
+          await deferredPrompt.userChoice;
+        } catch (_) {}
+        deferredPrompt = null;
+      } else {
+        if (window.location.hash !== "#ios") window.location.hash = "#ios";
+        showToast(t("toast_pc_guide"));
+      }
+    };
+    const heroPcBtn = document.getElementById("hero-pc-btn");
+    const portalPcBtn = document.getElementById("install-portal-pc-btn");
+    if (heroPcBtn) heroPcBtn.addEventListener("click", triggerInstall);
+    if (portalPcBtn) portalPcBtn.addEventListener("click", triggerInstall);
+  }
+
   function init() {
     initPreloader();
     initFloatingOrbs();
     initCursorOrb();
     applyStaticI18n();
     initEvents();
+    initDesktopInstall();
     navigate();
     syncLiveVersion();
   }
