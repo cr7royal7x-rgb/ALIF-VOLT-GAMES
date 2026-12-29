@@ -1488,6 +1488,29 @@ html[lang="bn"] .trust-badge-value {
   flex: 1 1 145px;
 }
 
+.btn-desktop-pc {
+  width: 100%;
+  margin-top: 10px;
+  justify-content: center;
+  background: rgba(6, 182, 212, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.42);
+  color: #67e8f9;
+  font-weight: 700;
+}
+
+.btn-desktop-pc:hover {
+  background: rgba(6, 182, 212, 0.24);
+  border-color: rgba(103, 232, 249, 0.72);
+  color: #ecfeff;
+  box-shadow: 0 0 18px rgba(6, 182, 212, 0.26);
+  transform: translateY(-1px);
+}
+
+.detail-actions .btn-desktop-pc {
+  width: auto;
+  margin-top: 0;
+}
+
 .game-card-footer-link {
   margin-top: 12px;
   display: inline-flex;

@@ -89,7 +89,7 @@
       btn_install_portal: "Install AlifVolt Hub on PC",
       btn_open_chess_pc: "Install Royal Chess on PC",
       btn_open_ludo_pc: "Install Royal Ludo on PC",
-      btn_install_game_pc: "Install on PC",
+      btn_install_game_pc: "Download for Windows / Desktop",
       pc_separate_note: "All 3 apps install separately with their own Desktop icon and window — full AlifVolt Hub, standalone Royal Chess, and standalone Royal Ludo.",
       toast_pc_installed: "AlifVolt Games installed on your device!",
       toast_pc_guide: "Open in Chrome or Edge on PC/Laptop and click the Install icon in the address bar.",
@@ -224,7 +224,7 @@
       btn_install_portal: "AlifVolt Hub PC-তে ইনস্টল",
       btn_open_chess_pc: "Royal Chess আলাদা PC ইনস্টল",
       btn_open_ludo_pc: "Royal Ludo আলাদা PC ইনস্টল",
-      btn_install_game_pc: "PC-তে ইনস্টল",
+      btn_install_game_pc: "উইন্ডোজ / ডেস্কটপ / ল্যাপটপ ডাউনলোড",
       pc_separate_note: "তিনটাই আলাদা আলাদা আইকন ও উইন্ডোসহ ডেস্কটপ/ল্যাপটপে ইনস্টল হবে — পুরো AlifVolt Hub, আলাদা Royal Chess, আর আলাদা Royal Ludo।",
       toast_pc_installed: "AlifVolt Games সফলভাবে ইনস্টল হয়েছে!",
       toast_pc_guide: "PC বা ল্যাপটপে Chrome/Edge দিয়ে খুলে অ্যাড্রেস বারের Install আইকনে ক্লিক করুন।",
@@ -377,6 +377,7 @@
       check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>',
       shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>',
       phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18h2"></path></svg>',
+      desktop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>',
       bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 01-3.46 0"></path></svg>'
     };
     return map[kind] || "";
@@ -830,7 +831,7 @@
           <div class="card-tags">${tagsHtml}</div>
           <p class="game-card-security">${escapeHtml(secText)}</p>
           <div class="game-card-actions">${actionsHtml}</div>
-          <a href="${escapeHtml(ios)}?install=1" class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%;justify-content:center;">${escapeHtml(t("btn_install_game_pc"))} — ${escapeHtml(game.title)}</a>
+          <a href="${escapeHtml(ios)}?install=1" class="btn btn-desktop-pc btn-sm">${iconSvg("desktop")}<span>${escapeHtml(t("btn_install_game_pc"))}</span></a>
           <a href="${detailHash}" class="game-card-footer-link">
             <span>${escapeHtml(t("btn_view_details"))}</span>
             <span aria-hidden="true">→</span>
@@ -981,7 +982,7 @@
           <div class="detail-actions">
             <a href="${escapeHtml(IS_IOS ? ios : apk)}" class="btn btn-primary">${iconSvg(IS_IOS ? "play" : "download")}<span>${escapeHtml(t(IS_IOS ? "btn_play_iphone" : "btn_download_apk"))}</span></a>
             <a href="${escapeHtml(IS_IOS ? apk : ios)}" class="btn btn-secondary">${iconSvg(IS_IOS ? "download" : "play")}<span>${escapeHtml(t(IS_IOS ? "btn_download_apk" : "btn_play_iphone"))}</span></a>
-            <a href="${escapeHtml(ios)}?install=1" class="btn btn-ghost">${escapeHtml(t("btn_install_game_pc"))}</a>
+            <a href="${escapeHtml(ios)}?install=1" class="btn btn-desktop-pc">${iconSvg("desktop")}<span>${escapeHtml(t("btn_install_game_pc"))}</span></a>
             <button type="button" class="btn btn-ghost" id="copy-game-link-btn">${escapeHtml(t("btn_copy_link"))}</button>
           </div>
           <div class="detail-specs">
