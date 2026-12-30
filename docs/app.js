@@ -831,7 +831,7 @@
           <div class="card-tags">${tagsHtml}</div>
           <p class="game-card-security">${escapeHtml(secText)}</p>
           <div class="game-card-actions">${actionsHtml}</div>
-          <a href="${escapeHtml(ios)}?install=1" class="btn btn-desktop-pc btn-sm">${iconSvg("desktop")}<span>${escapeHtml(t("btn_install_game_pc"))}</span></a>
+          <a href="${escapeHtml(safeUrl(game.winUrl || ios + "?install=1"))}" class="btn btn-desktop-pc btn-sm">${iconSvg("desktop")}<span>${escapeHtml(game.winBtnLabel || t("btn_install_game_pc"))}</span></a>
           <a href="${detailHash}" class="game-card-footer-link">
             <span>${escapeHtml(t("btn_view_details"))}</span>
             <span aria-hidden="true">→</span>
@@ -982,7 +982,7 @@
           <div class="detail-actions">
             <a href="${escapeHtml(IS_IOS ? ios : apk)}" class="btn btn-primary">${iconSvg(IS_IOS ? "play" : "download")}<span>${escapeHtml(t(IS_IOS ? "btn_play_iphone" : "btn_download_apk"))}</span></a>
             <a href="${escapeHtml(IS_IOS ? apk : ios)}" class="btn btn-secondary">${iconSvg(IS_IOS ? "download" : "play")}<span>${escapeHtml(t(IS_IOS ? "btn_download_apk" : "btn_play_iphone"))}</span></a>
-            <a href="${escapeHtml(ios)}?install=1" class="btn btn-desktop-pc">${iconSvg("desktop")}<span>${escapeHtml(t("btn_install_game_pc"))}</span></a>
+            <a href="${escapeHtml(safeUrl(game.winUrl || ios + "?install=1"))}" class="btn btn-desktop-pc">${iconSvg("desktop")}<span>${escapeHtml(game.winBtnLabel || t("btn_install_game_pc"))}</span></a>
             <button type="button" class="btn btn-ghost" id="copy-game-link-btn">${escapeHtml(t("btn_copy_link"))}</button>
           </div>
           <div class="detail-specs">

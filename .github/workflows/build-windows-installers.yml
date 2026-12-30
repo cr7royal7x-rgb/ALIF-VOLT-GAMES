@@ -1,0 +1,81 @@
+name: Build Standalone Windows Installers (Chess & Ludo)
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - "windows-apps/**"
+      - ".github/workflows/build-windows-installers.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        app:
+          - name: royal-chess
+            exe: Royal-Chess-Setup.exe
+          - name: royal-ludo
+            exe: Royal-Ludo-Setup.exe
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        working-directory: windows-apps/${{ matrix.app.name }}
+        run: npm install --no-audit --no-fund
+
+      - name: Build Windows NSIS installer
+        working-directory: windows-apps/${{ matrix.app.name }}
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app.name }}-windows-installer
+          path: windows-apps/${{ matrix.app.name }}/dist/${{ matrix.app.exe }}
+
+  publish-release:
+    needs: build-windows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Royal Chess installer
+        uses: actions/download-artifact@v4
+        with:
+          name: royal-chess-windows-installer
+          path: release-files
+
+      - name: Download Royal Ludo installer
+        uses: actions/download-artifact@v4
+        with:
+          name: royal-ludo-windows-installer
+          path: release-files
+
+      - name: Publish separate Windows EXE Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-latest
+          name: Royal Chess & Royal Ludo — Standalone Windows Installers
+          body: |
+            Separate standalone Windows (.exe) installers built from `windows-apps/`:
+            - **Royal-Chess-Setup.exe** — ONLY Royal Chess (own name, icon & desktop shortcut)
+            - **Royal-Ludo-Setup.exe** — ONLY Royal Ludo (own name, icon & desktop shortcut)
+          files: |
+            release-files/Royal-Chess-Setup.exe
+            release-files/Royal-Ludo-Setup.exe
+          prerelease: false
+          make_latest: "false"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
