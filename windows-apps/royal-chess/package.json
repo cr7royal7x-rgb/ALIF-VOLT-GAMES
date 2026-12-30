@@ -7,7 +7,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis --x64"
+    "dist": "electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
     "electron": "^35.0.0",
@@ -37,6 +37,7 @@
         }
       ],
       "icon": "build/icon.ico",
+      "forceCodeSigning": false,
       "artifactName": "Royal-Chess-Setup.exe"
     },
     "nsis": {

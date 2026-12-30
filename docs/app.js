@@ -144,7 +144,8 @@
       privacy_sections: [
         { h: "Data Collection", p: "This website does not require an account, does not show ads, and does not sell personal information. Only your chosen language (English or Bengali) is stored locally in your browser." },
         { h: "Game Accounts & Cloud Sync", p: "Inside the Android app, signing in with Google is optional and used only to sync online matches, player profiles, and room codes securely over HTTPS." },
-        { h: "Download Verification", p: "Official APKs are served over HTTPS from GitHub Releases and checked by the app’s built-in signature and update verification system." }
+        { h: "Third-Party Cookies Blocked", p: "This website, Royal Chess, and Royal Ludo use zero third-party cookies, zero ad trackers, and zero analytics scripts. Network requests send no cookies or referrer data, and the Windows desktop apps block all cookies and external requests completely." },
+        { h: "Download Verification", p: "Official APKs and Windows installers are served over HTTPS from GitHub Releases and checked by the app’s built-in signature and update verification system." }
       ]
     },
     bn: {
@@ -279,7 +280,8 @@
       privacy_sections: [
         { h: "তথ্য সংগ্রহ", p: "এই ওয়েবসাইটে কোনো অ্যাকাউন্ট লাগে না, কোনো বিজ্ঞাপন নেই এবং কোনো ব্যক্তিগত তথ্য বিক্রি করা হয় না। শুধু আপনার নির্বাচিত ভাষা (English বা বাংলা) ব্রাউজারে সেভ থাকে।" },
         { h: "গেম অ্যাকাউন্ট ও সিঙ্ক", p: "অ্যান্ড্রয়েড অ্যাপে Google Sign-In ঐচ্ছিক এবং এটি শুধু HTTPS-এর মাধ্যমে নিরাপদভাবে অনলাইন ম্যাচ ও প্রোফাইল সিঙ্ক করতে ব্যবহৃত হয়।" },
-        { h: "ডাউনলোড যাচাই", p: "অফিসিয়াল APK ফাইলগুলো GitHub Releases থেকে HTTPS-এ আসে এবং অ্যাপের সিগনেচার যাচাই সিস্টেমের মাধ্যমে চেক করা হয়।" }
+        { h: "থার্ড-পার্টি কুকিজ ব্লকড", p: "এই ওয়েবসাইট, Royal Chess ও Royal Ludo-তে কোনো থার্ড-পার্টি কুকি, বিজ্ঞাপন ট্র্যাকার বা অ্যানালিটিক্স স্ক্রিপ্ট নেই। কোনো নেটওয়ার্ক রিকোয়েস্টে কুকি বা রেফারার পাঠানো হয় না, আর Windows ডেস্কটপ অ্যাপগুলোতে সব কুকি ও বাইরের রিকোয়েস্ট সম্পূর্ণ ব্লক করা থাকে।" },
+        { h: "ডাউনলোড যাচাই", p: "অফিসিয়াল APK ও Windows ইনস্টলার GitHub Releases থেকে HTTPS-এ আসে এবং অ্যাপের সিগনেচার যাচাই সিস্টেমের মাধ্যমে চেক করা হয়।" }
       ]
     }
   };
@@ -336,11 +338,12 @@
   function safeUrl(raw) {
     if (!raw || typeof raw !== "string") return "#";
     const trimmed = raw.trim();
-    if (trimmed.startsWith("#") || trimmed.startsWith("./") || trimmed.startsWith("../")) return trimmed;
+    if (trimmed.startsWith("../")) return "#";
+    if (trimmed.startsWith("#") || trimmed.startsWith("./")) return trimmed;
     if (/^[a-zA-Z0-9/_.-]+\/?$/.test(trimmed)) return trimmed;
     try {
       const parsed = new URL(trimmed, window.location.href);
-      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      if (parsed.protocol === "https:" || (parsed.protocol === "http:" && parsed.origin === window.location.origin)) {
         return parsed.href;
       }
     } catch (_) {
@@ -1176,7 +1179,7 @@
   async function syncLiveVersion() {
     if (!CFG.versionUrl) return;
     try {
-      const res = await fetch(CFG.versionUrl, { cache: "no-store" });
+      const res = await fetch(CFG.versionUrl, { cache: "no-store", credentials: "omit" });
       if (!res.ok) return;
       const data = await res.json();
       if (data && typeof data === "object") {

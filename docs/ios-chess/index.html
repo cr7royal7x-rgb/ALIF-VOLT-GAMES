@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self';" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="referrer" content="no-referrer" />
   <title>Royal Chess — iOS &amp; Instant Play | AlifVolt Games (Alif Volt Games)</title>
   <meta name="description" content="Play Royal Chess instantly on iPhone, iPad, Windows PC, Mac, Linux, Chromebook, or Android browser by AlifVolt Games (Alif Volt Games / alif volt games / ALIF VOLT GAMES / আলিফ ভোল্ট গেমস). Smart AI, 2-Player Local, Undo, Hint &amp; Resign." />
   <meta name="keywords" content="Royal Chess, AlifVolt Games, Alif Volt Games, alif volt games, ALIF VOLT GAMES, alifvolt games, ALIFVOLT GAMES, alif volt, alif board games, alif bolt games, আলিফ ভোল্ট গেমস, আলিফভোল্ট গেমস, chess PC, desktop chess PWA" />
@@ -1614,7 +1614,7 @@
 
     // Check version.json on launch and route iOS updates straight to the #ios slot
     const CURRENT_IOS_VERSION = 7;
-    fetch("../version.json?t=" + Date.now(), { cache: "no-store" })
+    fetch("../version.json?t=" + Date.now(), { cache: "no-store", credentials: "omit" })
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
         if (data && Number(data.iosVersionCode) > CURRENT_IOS_VERSION) {
