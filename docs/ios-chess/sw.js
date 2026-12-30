@@ -1,4 +1,4 @@
-const CACHE_NAME = "royal-chess-pwa-v1";
+const CACHE_NAME = "royal-chess-pwa-v2";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -30,7 +30,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("version.json")) {
+  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith(".json") || url.pathname.endsWith(".js")) {
     event.respondWith(
       fetch(req)
         .then((res) => {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "alifvolt-portal-v1";
+const CACHE_NAME = "alifvolt-portal-v2";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -33,8 +33,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Always network-first for HTML and version.json so updates arrive immediately
-  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("version.json")) {
+  // Always network-first for HTML, JS, CSS, manifest and version.json so updates arrive immediately
+  if (
+    req.mode === "navigate" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".json")
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {

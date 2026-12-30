@@ -751,13 +751,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
       </div>
       <h3>Install Royal Chess</h3>
-      <p style="text-align:left;line-height:1.55;">
-        <strong>Windows / Linux / Chromebook (Chrome বা Edge):</strong><br>
-        অ্যাড্রেস বারের ডানদিকে ছোট <strong>Install (⊕)</strong> আইকনে ক্লিক করে <strong>Install</strong> চাপুন — ডেস্কটপে আলাদা <strong>Royal Chess</strong> অ্যাপ বসে যাবে!<br><br>
-        <strong>Mac (Safari):</strong> <em>File → Add to Dock</em><br>
-        <strong>iPhone / iPad (Safari):</strong> <em>Share (↑) → Add to Home Screen</em>
-      </p>
-      <button id="pc-install-modal-close" class="modal-btn gold" type="button" style="width:100%;">Got It</button>
+      <p style="line-height:1.5;">উপরের অ্যাড্রেস বারের <strong>Install (⊕)</strong> আইকনে ক্লিক করে <strong>Install</strong> চাপুন।</p>
+      <button id="pc-install-modal-close" class="modal-btn gold" type="button" style="width:100%;">OK</button>
     </div>
   </div>
 
@@ -1648,7 +1643,12 @@
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      if (!isStandalone && installPcBtn) installPcBtn.hidden = false;
+      if (!isStandalone && installPcBtn) {
+        installPcBtn.hidden = false;
+        installPcBtn.textContent = "⬇ Install Now";
+        installPcBtn.style.background = "linear-gradient(135deg, var(--gold-bright), var(--gold))";
+        installPcBtn.style.color = "var(--gold-ink)";
+      }
     });
     if (installPcBtn) {
       installPcBtn.addEventListener("click", async () => {
@@ -1665,9 +1665,6 @@
     if (pcInstallClose && pcInstallModal) {
       pcInstallClose.addEventListener("click", () => pcInstallModal.classList.remove("open"));
       pcInstallModal.addEventListener("click", (e) => { if (e.target === pcInstallModal) pcInstallModal.classList.remove("open"); });
-    }
-    if (!isStandalone && new URLSearchParams(window.location.search).get("install") === "1" && pcInstallModal) {
-      setTimeout(() => { if (!deferredInstallPrompt) pcInstallModal.classList.add("open"); }, 900);
     }
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
